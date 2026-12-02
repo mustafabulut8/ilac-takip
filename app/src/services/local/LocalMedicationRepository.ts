@@ -1,4 +1,4 @@
-import type { Medication } from '@/models';
+import type { ArchivedMedication, Medication } from '@/models';
 
 import type { Loaded, MedicationRepository } from '../repositories';
 import type { LocalDeviceStore } from './LocalDeviceStore';
@@ -25,9 +25,12 @@ export class LocalMedicationRepository implements MedicationRepository {
     );
   }
 
+  /** Silinen ilaç arşive taşınır; Geçmiş silinmeden önceki dozlarını gösterir (ADR-036). */
   remove(id: string) {
-    return this.device.writeMedications((medications) =>
-      medications.filter((item) => item.id !== id),
-    );
+    return this.device.archiveMedication(id);
+  }
+
+  loadArchived(): Promise<ArchivedMedication[]> {
+    return this.device.readArchive();
   }
 }

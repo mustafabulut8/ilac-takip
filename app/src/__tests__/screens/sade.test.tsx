@@ -47,6 +47,7 @@ async function renderHome(medications: Medication[]) {
       add: jest.fn(),
       update: jest.fn(),
       remove: jest.fn(),
+      loadArchived: jest.fn().mockResolvedValue([]),
     },
     doses,
   };

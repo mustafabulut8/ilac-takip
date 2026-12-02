@@ -69,6 +69,7 @@ export class FakeStorage {
       this.write();
       this.medications = this.medications.filter((item) => item.id !== id);
     },
+    loadArchived: async () => [],
   };
 
   readonly doseLogRepository: DoseLogRepository = {
@@ -89,7 +90,7 @@ export class FakeStorage {
 
   /** Açılıştaki okuma; kanca testlerindeki sahte `load` için. */
   async load(): Promise<StoredData> {
-    return { medications: this.medications, doseLogs: this.doseLogs, warnings: [] };
+    return { medications: this.medications, doseLogs: this.doseLogs, archived: [], warnings: [] };
   }
 
   private write() {

@@ -117,6 +117,10 @@ export class OfflineFirstMedicationRepository implements MedicationRepository {
     return this.local.load();
   }
 
+  loadArchived() {
+    return this.local.loadArchived();
+  }
+
   async add(medication: Medication) {
     await this.local.add(medication);
     if (this.enabled()) await this.outbox.enqueue({ kind: 'medication', id: medication.id });

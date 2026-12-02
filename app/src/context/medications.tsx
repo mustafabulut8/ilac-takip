@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 
 import { userMessageOf } from '@/errors';
-import type { DoseLog, Medication, NewMedication } from '@/models';
+import type { ArchivedMedication, DoseLog, Medication, NewMedication } from '@/models';
 import {
   doseService as defaultDoseService,
   medicationService as defaultMedicationService,
@@ -18,7 +18,7 @@ import { logger } from '@/utils/logger';
  * böylece testte tip zorlaması olmadan sahte nesne verilebilir.
  */
 export type MedicationsServices = {
-  medications: Pick<MedicationService, 'load' | 'add' | 'update' | 'remove'>;
+  medications: Pick<MedicationService, 'load' | 'add' | 'update' | 'remove' | 'loadArchived'>;
   doses: Pick<DoseService, 'confirmDose'>;
   /** Eşitleme telefondaki listeyi değiştirince (aile ekledi, düzeltti, sildi) haber verir. */
   changes?: Pick<SyncService, 'subscribe'>;
@@ -28,6 +28,8 @@ type MedicationsContextValue = {
   isLoaded: boolean;
   medications: Medication[];
   doseLogs: DoseLog[];
+  /** Silinmiş ilaçlar; yalnızca Geçmiş kullanır (ADR-036). */
+  archived: ArchivedMedication[];
   addMedication: (input: NewMedication) => Promise<void>;
   updateMedication: (id: string, changes: MedicationChanges) => Promise<void>;
   removeMedication: (id: string) => Promise<void>;
@@ -61,6 +63,7 @@ export function MedicationsProvider({
   const [isLoaded, setIsLoaded] = useState(false);
   const [medications, setMedications] = useState<Medication[]>([]);
   const [doseLogs, setDoseLogs] = useState<DoseLog[]>([]);
+  const [archived, setArchived] = useState<ArchivedMedication[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [storageWarnings, setStorageWarnings] = useState<string[]>([]);
 
@@ -70,6 +73,7 @@ export function MedicationsProvider({
       .then((data) => {
         setMedications(data.medications);
         setDoseLogs(data.doseLogs);
+        setArchived(data.archived);
         setStorageWarnings(data.warnings);
       })
       .catch((error) => {
@@ -82,7 +86,15 @@ export function MedicationsProvider({
       .finally(() => setIsLoaded(true));
   }, [services]);
 
-  useEffect(() => services.changes?.subscribe(setMedications), [services]);
+  // Eşitleme bir ilacı silmiş olabilir (aile sildi); arşiv de yenilenir.
+  useEffect(
+    () =>
+      services.changes?.subscribe((list) => {
+        setMedications(list);
+        void services.medications.loadArchived().then(setArchived);
+      }),
+    [services],
+  );
 
   const addMedication = async (input: NewMedication) => {
     const result = await services.medications.add(medications, input);
@@ -100,6 +112,7 @@ export function MedicationsProvider({
     const result = await services.medications.remove(medications, id);
     setMedications(result.medications);
     setNotice(result.notice);
+    setArchived(await services.medications.loadArchived());
   };
 
   const confirmDose = async (medicationId: string, date: string, time: string) => {
@@ -120,6 +133,7 @@ export function MedicationsProvider({
         isLoaded,
         medications,
         doseLogs,
+        archived,
         addMedication,
         updateMedication,
         removeMedication,

@@ -305,3 +305,51 @@ describe('migrations', () => {
     expect(result.medications).toEqual([null, 'x']);
   });
 });
+
+describe('cihaz repository’leri: silinen ilaçların arşivi (ADR-036)', () => {
+  const archived = { ...migratedMedication, deletedAt: '2026-11-15T10:00:00.000Z' };
+
+  it('silme ilacı arşive taşır; iki anahtar tek seferde yazılır', async () => {
+    const { store, medications } = setup({
+      medications: JSON.stringify([migratedMedication]),
+      schemaVersion: String(CURRENT_SCHEMA_VERSION),
+    });
+    await medications.load();
+    const before = store.multiSetCalls;
+
+    await medications.remove('m1');
+
+    expect(store.multiSetCalls).toBe(before + 1);
+    expect((await medications.load()).items).toEqual([]);
+    expect(await medications.loadArchived()).toEqual([
+      expect.objectContaining({ id: 'm1', name: 'Aspirin', deletedAt: NOW.toISOString() }),
+    ]);
+  });
+
+  it('listede olmayan ilaç silinirse hiçbir şey yazılmaz', async () => {
+    const { store, medications } = setup();
+    await medications.remove('yok');
+    expect(store.data.has('medicationArchive')).toBe(false);
+  });
+
+  it('silinme anı okunamayan kayıt atlanır, bozuk veri yedeklenir', async () => {
+    const text = JSON.stringify([archived, { ...archived, id: 'm2', deletedAt: 'dün' }]);
+    const { store, medications } = setup({ medicationArchive: text });
+
+    expect((await medications.loadArchived()).map((item) => item.id)).toEqual(['m1']);
+    expect(store.data.get(`medicationArchive.yedek-${NOW.getTime()}`)).toBe(text);
+  });
+
+  it('arşiv JSON dizisi değilse boş döner ve yedeklenir', async () => {
+    const { store, medications } = setup({ medicationArchive: '{bozuk' });
+
+    expect(await medications.loadArchived()).toEqual([]);
+    expect(store.data.get(`medicationArchive.yedek-${NOW.getTime()}`)).toBe('{bozuk');
+  });
+
+  it('arşiv okunamazsa boş döner', async () => {
+    const { store, medications } = setup();
+    store.failReads = true;
+    expect(await medications.loadArchived()).toEqual([]);
+  });
+});

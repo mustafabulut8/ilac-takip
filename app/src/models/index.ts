@@ -6,3 +6,4 @@ export * from './medication-draft';
 export * from './schedule';
 export * from './profile';
 export * from './care';
+export * from './archived-medication';

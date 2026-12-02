@@ -26,6 +26,7 @@ export function makeMedicationsHarness(
       add: jest.fn().mockResolvedValue({ medications, notice: 'İlaç kaydedildi' }),
       update: jest.fn().mockResolvedValue({ medications, notice: 'Değişiklik kaydedildi' }),
       remove: jest.fn().mockResolvedValue({ medications: [], notice: 'İlaç silindi' }),
+      loadArchived: jest.fn().mockResolvedValue([]),
     },
     doses: new DoseService(storage.doseLogRepository, snoozes, new DoseCalculator(), now),
   };

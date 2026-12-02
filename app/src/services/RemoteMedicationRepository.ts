@@ -1,5 +1,5 @@
 import { StaleWriteError } from '@/errors';
-import type { Medication } from '@/models';
+import type { ArchivedMedication, Medication } from '@/models';
 import { isRecord } from '@/utils/json';
 import { parseMedicationRow, toMedicationRow } from '@/validation/medication-rows';
 
@@ -40,6 +40,14 @@ export class RemoteMedicationRepository implements MedicationRepository {
     const items = rows.map(parseMedicationRow).filter((item): item is Medication => !!item);
     const invalid = rows.length - items.length;
     return { items, warnings: invalid > 0 ? [`Sunucudaki ${invalid} ilaç okunamadı.`] : [] };
+  }
+
+  /**
+   * Sunucuda silinen ilaç `deleted_at` ile durur. Aile tarafında silinmiş ilaçların
+   * geçmişi yalnızca PDF raporunda gerekir; okunması raporla birlikte gelecek (tur3-plan G).
+   */
+  async loadArchived(): Promise<ArchivedMedication[]> {
+    return [];
   }
 
   add(medication: Medication) {

@@ -130,7 +130,7 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 ## Bilinen Eksikler
 
 - 1. tur simülatörde yalnızca görüntü olarak denendi; dokunma, kamera, bildirim, titreşim ve Android elle denenmedi.
-- Silinen ilacın dozları Geçmiş'te görünmez (kayıtlar durur, ilaç adı yok).
+- ~~Silinen ilacın dozları Geçmiş'te görünmez.~~ 2 Aralık'ta düzeltildi (ADR-036).
 - iOS 64 bildirim sınırı: uzun ve çok saatli kürün son günleri ancak uygulama açılınca kurulur. Son bildirim "Uygulamayı açın" der; aile 48 saat kala uyarılır (ADR-026).
 - 6 ekran tasarlanacak (`arayuz-tasarimi.md`).
 - #3 uçak modu testi yapılmadı. Issue açık ve panoda Yapılıyor sütununda.

@@ -26,6 +26,7 @@ function fakeServices() {
       add: jest.fn().mockResolvedValue({ medications: [aspirin, aspirin], notice: 'eklendi' }),
       update: jest.fn().mockResolvedValue({ medications: [], notice: 'güncellendi' }),
       remove: jest.fn().mockResolvedValue({ medications: [], notice: 'silindi' }),
+      loadArchived: jest.fn().mockResolvedValue([]),
     },
     doses: {
       confirmDose: jest.fn().mockResolvedValue({ medications: [aspirin], doseLogs: [log] }),
@@ -78,9 +79,13 @@ describe('MedicationsProvider', () => {
 
     await act(() => result.current.updateMedication('ilac1', { stock: 3 }));
     expect(result.current.notice).toBe('güncellendi');
+    const deleted = { ...aspirin, deletedAt: '2026-11-16T09:00:00.000Z' };
+    services.medications.loadArchived.mockResolvedValue([deleted]);
     await act(() => result.current.removeMedication('ilac1'));
     expect(result.current.notice).toBe('silindi');
     expect(result.current.medications).toEqual([]);
+    // Geçmiş silinen ilacın eski dozlarını gösterebilsin diye arşiv de yenilenir.
+    expect(result.current.archived).toEqual([deleted]);
 
     await act(() => result.current.clearNotice());
     expect(result.current.notice).toBeNull();
@@ -118,5 +123,13 @@ describe('MedicationsProvider: eşitlemeden gelen değişiklik', () => {
       'Aspirin',
       'Ailenin eklediği',
     ]);
+  });
+
+  it('aile bir ilacı silince arşiv de yenilenir', async () => {
+    const { result, services } = await setup();
+    const deleted = { ...aspirin, deletedAt: '2026-11-16T09:00:00.000Z' };
+    services.medications.loadArchived.mockResolvedValue([deleted]);
+    await act(async () => services.changes.listener?.([]));
+    await waitFor(() => expect(result.current.archived).toEqual([deleted]));
   });
 });

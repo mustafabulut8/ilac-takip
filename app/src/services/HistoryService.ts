@@ -1,4 +1,10 @@
-import type { Dose, DoseLog, Medication } from '@/models';
+import {
+  historicalMedications,
+  type ArchivedMedication,
+  type Dose,
+  type DoseLog,
+  type Medication,
+} from '@/models';
 import { addDays, formatDate } from '@/utils/date';
 
 import type { DoseCalculator } from './DoseCalculator';
@@ -24,13 +30,33 @@ export class HistoryService {
     this.doses = doses;
   }
 
-  /** Bu günden önce eklenmiş ilaç var mı? (Geçmiş'te daha geri gidilebilir mi) */
-  hasHistoryBefore(day: Date, medications: Medication[]): boolean {
-    return medications.some((medication) => new Date(medication.createdAt) < day);
+  /**
+   * Bu günden önce eklenmiş ilaç var mı? (Geçmiş'te daha geri gidilebilir mi) Silinmiş
+   * ilaçlar da sayılır.
+   */
+  hasHistoryBefore(
+    day: Date,
+    medications: Medication[],
+    archived: ArchivedMedication[] = [],
+    doseLogs: DoseLog[] = [],
+  ): boolean {
+    return [...medications, ...historicalMedications(medications, archived, doseLogs)].some(
+      (medication) => new Date(medication.createdAt) < day,
+    );
   }
 
-  /** Pazartesiden başlayan haftanın günleri ve uyum oranı. */
-  getWeek(monday: Date, medications: Medication[], doseLogs: DoseLog[], now: Date): HistoryWeek {
+  /**
+   * Pazartesiden başlayan haftanın günleri ve uyum oranı. Silinmiş ilaçların silinmeden
+   * önceki dozları da hesaba girer (ADR-036).
+   */
+  getWeek(
+    monday: Date,
+    active: Medication[],
+    doseLogs: DoseLog[],
+    now: Date,
+    archived: ArchivedMedication[] = [],
+  ): HistoryWeek {
+    const medications = [...active, ...historicalMedications(active, archived, doseLogs)];
     const days = Array.from({ length: 7 }, (_, offset): HistoryDay => {
       const day = addDays(monday, offset);
       const doses = this.doses

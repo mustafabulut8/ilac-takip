@@ -243,7 +243,7 @@ class AlertDispatcher                        // kanalları sırayla dener; biri 
    - Sunucu tarafında ilaç zaten yumuşak siliniyor (`deleted_at`); aile tarafı satırı arşiv olarak okur.
    - Arayüz: Geçmiş'te ilaç adının yanında "(silindi)".
 
-- `MedicationRepository` arayüzüne dokunulmaz; arşiv ayrı küçük arayüz: `MedicationArchive { load(); archive(medication, at) }` (ISP; ikinci uygulaması sunucu tarafı).
+- **Uygulamada değişti:** ayrı arayüz yerine `MedicationRepository`'ye `loadArchived()` eklendi; silme zaten bu deponun işi (ADR-036).
 
 **ADR-036:** Silinen ilaçların arşivi (ADR-012'deki "Silinen ilaç" satırını günceller).
 

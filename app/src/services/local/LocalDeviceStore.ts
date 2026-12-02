@@ -1,8 +1,12 @@
 import { StorageError } from '@/errors';
-import type { DoseLog, Medication } from '@/models';
+import type { ArchivedMedication, DoseLog, Medication } from '@/models';
 import { logger } from '@/utils/logger';
 import { safeJsonParse } from '@/utils/json';
-import { parseDoseLogRecord, parseMedicationRecord } from '@/validation/stored-records';
+import {
+  parseArchivedMedicationRecord,
+  parseDoseLogRecord,
+  parseMedicationRecord,
+} from '@/validation/stored-records';
 
 import { CURRENT_SCHEMA_VERSION, runMigrations, type RawStoredData } from '../migrations';
 import type { Clock } from '../ports';
@@ -33,7 +37,17 @@ const KEYS = {
   medications: 'medications',
   doseLogs: 'doseLogs',
   schemaVersion: 'schemaVersion',
+  /** Silinen ilaçlar (ADR-036); Geçmiş ve rapor silinmeden önceki dozları gösterir. */
+  medicationArchive: 'medicationArchive',
 } as const;
+
+/** Anahtarın değeri JSON dizisi değilse gösterilecek uyarı. */
+const ARRAY_WARNINGS: Record<string, string> = {
+  [KEYS.medications]:
+    'Kayıtlı ilaç listeniz okunamadı. Bozuk veri yedeklendi; lütfen ilaçlarınızı kontrol edin.',
+  [KEYS.doseLogs]: 'Geçmiş doz kayıtlarınız okunamadı. Bozuk veri yedeklendi.',
+  [KEYS.medicationArchive]: 'Silinen ilaçların kaydı okunamadı. Bozuk veri yedeklendi.',
+};
 
 const READ_FAILED_MESSAGE =
   'Kayıtlı veriler telefondan okunamadı. Verilerinizin üzerine yazılmaması için yeni kayıt kapatıldı. Lütfen uygulamayı kapatıp yeniden açın.';
@@ -83,6 +97,48 @@ export class LocalDeviceStore {
     const next = change(medications);
     await this.write([[KEYS.medications, JSON.stringify(next)]]);
     this.current = { medications: next, doseLogs };
+  }
+
+  /**
+   * İlacı listeden çıkarır ve silinme anıyla arşive ekler; iki anahtar tek `multiSet` ile
+   * yazılır. Doz kayıtları silinmez. İlaç listede yoksa hiçbir şey yazılmaz.
+   */
+  async archiveMedication(id: string) {
+    this.assertWritable();
+    const { medications, doseLogs } = await this.snapshot();
+    const medication = medications.find((item) => item.id === id);
+    if (!medication) return;
+    const archive = await this.readArchive();
+    const archived: ArchivedMedication = { ...medication, deletedAt: this.now().toISOString() };
+    const next = medications.filter((item) => item.id !== id);
+    await this.write([
+      [KEYS.medications, JSON.stringify(next)],
+      [
+        KEYS.medicationArchive,
+        JSON.stringify([...archive.filter((item) => item.id !== id), archived]),
+      ],
+    ]);
+    this.current = { medications: next, doseLogs };
+  }
+
+  /** Arşivdeki ilaçlar. Bozuk veri yedeklenir, okunamayan kayıt atlanır. */
+  async readArchive(): Promise<ArchivedMedication[]> {
+    let text: string | null;
+    try {
+      text = await this.store.getItem(KEYS.medicationArchive);
+    } catch (error) {
+      logger.warn('Silinen ilaçların arşivi okunamadı:', error);
+      return [];
+    }
+    const json = await this.parseArray(KEYS.medicationArchive, text);
+    const records = await this.parseRecords(
+      KEYS.medicationArchive,
+      text,
+      json.items,
+      parseArchivedMedicationRecord,
+      (count) => `Silinen ${count} ilacın kaydı okunamadı.`,
+    );
+    return records.items;
   }
 
   /** Doz kaydını ve ilacın yeni halini tek `multiSet` ile birlikte yazar. */
@@ -191,10 +247,7 @@ export class LocalDeviceStore {
     await this.backup(key, text);
     return {
       items: [],
-      warning:
-        key === KEYS.medications
-          ? 'Kayıtlı ilaç listeniz okunamadı. Bozuk veri yedeklendi; lütfen ilaçlarınızı kontrol edin.'
-          : 'Geçmiş doz kayıtlarınız okunamadı. Bozuk veri yedeklendi.',
+      warning: ARRAY_WARNINGS[key],
     };
   }
 

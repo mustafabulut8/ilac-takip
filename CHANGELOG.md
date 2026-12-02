@@ -4,6 +4,10 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ## [Yayımlanmadı]
 
+### 3. parça (`feature/tur3`)
+
+- **Düzeltildi:** Silinen ilacın dozları Geçmiş'te görünmüyordu. Silinen ilaç artık telefonda arşive taşınıyor; Geçmiş'te silinmeden önceki alınan ve kaçırılan dozları "(silindi)" notuyla gösteriliyor. Arşivden önce silinmiş ilaçların alınan dozları "Silinmiş ilaç" adıyla görünüyor.
+
 ### Ad biçimi (`feature/rapor-uml`)
 
 - **Düzeltildi:** Kullanıcı adı küçük harfle yazılınca selamlamada, Ayarlar'da, Aile Paneli'nde ve "<ad> için" başlıklarında küçük görünüyordu. Ad artık kayıtta Türkçe kurallarla baş harfi büyük saklanıyor ("ilker" → "İlker"); eski kayıtlar da okunurken aynı biçimde gösteriliyor.

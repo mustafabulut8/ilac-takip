@@ -9,37 +9,38 @@ Projede alınan teknik kararlar, ADR (Architecture Decision Record, mimari karar
 
 Numaralar eski numaralarla aynıdır: "N. karar", ADR-0NN demektir. Yeni karar en sona, sıradaki numarayla eklenir; eski kayıt silinmez, durumu güncellenir.
 
-| No      | Başlık                                                              | Durum                                                   |
-| ------- | ------------------------------------------------------------------- | ------------------------------------------------------- |
-| ADR-001 | iOS Push Notifications yetkisi kaldırıldı                           | Kabul edildi                                            |
-| ADR-002 | Modüler ve OOP yapıya geçiş                                         | Kabul edildi; ADR-019 ve ADR-020 ile genişletildi       |
-| ADR-003 | Yaşlı kullanıcı da ilaç ekleyebilir                                 | ADR-015 ile daraltıldı                                  |
-| ADR-004 | 9 adımlı sihirbaz                                                   | Kabul edildi                                            |
-| ADR-005 | On ilaç formu ve yarım tablet                                       | Kabul edildi                                            |
-| ADR-006 | Kullanım sıklığı ve süresi                                          | Kabul edildi                                            |
-| ADR-007 | Üç sekmeli alt menü                                                 | Kabul edildi                                            |
-| ADR-008 | Uygulama tavsiye vermez                                             | Kabul edildi                                            |
-| ADR-009 | Özgün logo                                                          | Kabul edildi                                            |
-| ADR-010 | Arayüz ölçüleri ve renkleri                                         | Kabul edildi                                            |
-| ADR-011 | Başarı ve kaçırıldı renkleri                                        | Kabul edildi                                            |
-| ADR-012 | Veri modeli v2                                                      | Kabul edildi                                            |
-| ADR-013 | Hatırlatma planlaması ve erteleme                                   | Kabul edildi                                            |
-| ADR-014 | 1. tur ekran kararları                                              | Kabul edildi; iki satırı ADR-015 ve ADR-018 ile değişti |
-| ADR-015 | Üç rol                                                              | Kabul edildi                                            |
-| ADR-016 | Supabase anahtarları ve veri bölgesi                                | Kabul edildi                                            |
-| ADR-017 | Prototipte e-posta doğrulaması kapalı                               | Kabul edildi (yalnızca prototip)                        |
-| ADR-018 | Hesap, oturum ve rol yönlendirmesi                                  | Kabul edildi                                            |
-| ADR-019 | SOLID, TDD ve otomatik kalite kuralları                             | Kabul edildi                                            |
-| ADR-020 | Repository, saf alan katmanı, sınır doğrulaması ve commit standardı | Kabul edildi                                            |
-| ADR-021 | Sağlık verisi için açık rıza (KVKK)                                 | Kabul edildi                                            |
-| ADR-022 | Bulut eşitleme ve outbox                                            | Kabul edildi                                            |
-| ADR-023 | Davet kodu ve aile bağlantısı                                       | Kabul edildi                                            |
-| ADR-024 | İlaç fotoğrafı deposu                                               | Kabul edildi                                            |
-| ADR-025 | Aile paneli ve telefonun durumu (`reminders_until`)                 | Kabul edildi                                            |
-| ADR-026 | Bildirim bütçesi (64 sınırı)                                        | Kabul edildi                                            |
-| ADR-027 | Hesaba özel yerel veri                                              | Kabul edildi                                            |
-| ADR-028 | Güvenilirlik ilkesi: tıbbi yorum yok                                | Kabul edildi                                            |
-| ADR-029 | WhatsApp bildirimi kapsam dışı                                      | Kabul edildi (gelecek çalışma)                          |
+| No      | Başlık                                                              | Durum                                                        |
+| ------- | ------------------------------------------------------------------- | ------------------------------------------------------------ |
+| ADR-001 | iOS Push Notifications yetkisi kaldırıldı                           | Kabul edildi                                                 |
+| ADR-002 | Modüler ve OOP yapıya geçiş                                         | Kabul edildi; ADR-019 ve ADR-020 ile genişletildi            |
+| ADR-003 | Yaşlı kullanıcı da ilaç ekleyebilir                                 | ADR-015 ile daraltıldı                                       |
+| ADR-004 | 9 adımlı sihirbaz                                                   | Kabul edildi                                                 |
+| ADR-005 | On ilaç formu ve yarım tablet                                       | Kabul edildi                                                 |
+| ADR-006 | Kullanım sıklığı ve süresi                                          | Kabul edildi                                                 |
+| ADR-007 | Üç sekmeli alt menü                                                 | Kabul edildi                                                 |
+| ADR-008 | Uygulama tavsiye vermez                                             | Kabul edildi                                                 |
+| ADR-009 | Özgün logo                                                          | Kabul edildi                                                 |
+| ADR-010 | Arayüz ölçüleri ve renkleri                                         | Kabul edildi                                                 |
+| ADR-011 | Başarı ve kaçırıldı renkleri                                        | Kabul edildi                                                 |
+| ADR-012 | Veri modeli v2                                                      | Kabul edildi                                                 |
+| ADR-013 | Hatırlatma planlaması ve erteleme                                   | Kabul edildi                                                 |
+| ADR-014 | 1. tur ekran kararları                                              | Kabul edildi; iki satırı ADR-015 ve ADR-018 ile değişti      |
+| ADR-015 | Üç rol                                                              | Kabul edildi                                                 |
+| ADR-016 | Supabase anahtarları ve veri bölgesi                                | Kabul edildi                                                 |
+| ADR-017 | Prototipte e-posta doğrulaması kapalı                               | Kabul edildi (yalnızca prototip)                             |
+| ADR-018 | Hesap, oturum ve rol yönlendirmesi                                  | Kabul edildi                                                 |
+| ADR-019 | SOLID, TDD ve otomatik kalite kuralları                             | Kabul edildi                                                 |
+| ADR-020 | Repository, saf alan katmanı, sınır doğrulaması ve commit standardı | Kabul edildi                                                 |
+| ADR-021 | Sağlık verisi için açık rıza (KVKK)                                 | Kabul edildi                                                 |
+| ADR-022 | Bulut eşitleme ve outbox                                            | Kabul edildi                                                 |
+| ADR-023 | Davet kodu ve aile bağlantısı                                       | Kabul edildi                                                 |
+| ADR-024 | İlaç fotoğrafı deposu                                               | Kabul edildi                                                 |
+| ADR-025 | Aile paneli ve telefonun durumu (`reminders_until`)                 | Kabul edildi                                                 |
+| ADR-026 | Bildirim bütçesi (64 sınırı)                                        | Kabul edildi                                                 |
+| ADR-027 | Hesaba özel yerel veri                                              | Kabul edildi                                                 |
+| ADR-028 | Güvenilirlik ilkesi: tıbbi yorum yok                                | Kabul edildi                                                 |
+| ADR-029 | WhatsApp bildirimi kapsam dışı                                      | Kabul edildi (gelecek çalışma)                               |
+| ADR-036 | Silinen ilaçların arşivi                                            | Kabul edildi; ADR-012'nin "Silinen ilaç" satırını değiştirir |
 
 ## ADR-001: iOS Push Notifications yetkisi kaldırıldı
 
@@ -300,19 +301,19 @@ Sıklık, süre, yarım doz ve formlar (ADR-005, ADR-006) yeni alanlar gerektiri
 
 İlaca `amount`, `unit`, `location`, `mealTiming`, `schedule`, `duration`, `startDate`, `lowStockThreshold`, `markedLow` ve `pastPlans` alanları eklendi (`schemaVersion` 2). Eski anahtar ve alan adları değişmedi.
 
-| Konu                   | Karar                                                            | Gerekçe                                                                                                                |
-| ---------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Eski kayıtlar          | 1 adet, her gün, sürekli, "aç veya tok", sınır 5                 | Davranışları değişmez; göç kayıtta olan hiçbir alanın üzerine yazmaz.                                                  |
-| `dose` metni           | Korundu; yeni alanlardan üretilip yazılır                        | Eski kayıtların serbest metni ("500 mg") kaybolmaz. Düzenlemede kullanıcı yeni doz seçene kadar aynı kalır.            |
-| `pastPlans`            | Saat, sıklık veya süre değişince eski plan bitiş anıyla saklanır | Saklanmasaydı bugünkü değişiklik geçmiş günleri de değiştirir, alınmış günler "kaçırıldı" görünürdü.                   |
-| Süre başlangıcı        | İlk dozun günü                                                   | Akşam eklenen 7 günlük ilaç ilk gününü kaybetmez. Süren kür uzatılırsa başlangıç aynı kalır, biten kür yeniden başlar. |
-| Bozuk sıklık veya süre | "Her gün, sürekli" sayılır                                       | Hatırlatma sessizce kaybolmasın.                                                                                       |
-| Düşük stok sınırı      | Varsayılan 5; kapalıysa `null`                                   | #12. Sprey için sınır da puf sayısıdır.                                                                                |
-| "Aç veya tok"          | Kartlarda yazılmaz                                               | Eski kayıtlarda bu bilgi hiç sorulmadı; verilmemiş bilgi gösterilmez.                                                  |
-| Fotoğraf               | İsteğe bağlı oldu                                                | Stitch'te "Fotoğrafsız devam et" var. Fotoğraf yoksa form ikonu görünür.                                               |
-| Fotoğraf değişikliği   | Yeni dosya adıyla yazılır, eskisi ancak kayıttan sonra silinir   | Aynı ad ekranda eski görseli bırakırdı; kayıt başarısızsa fotoğraf kaybolmaz.                                          |
-| Düzenleme              | Yalnızca değişen alanlar kaydedilir                              | Düzenleme açıkken doz onaylanırsa düşen stok ezilmez.                                                                  |
-| Silinen ilaç           | Doz onayları silinmez ama Geçmiş'te görünmez                     | Onay kaydında ilaç adı yok. Geçmişte gösterilmesi istenirse ayrıca ele alınır.                                         |
+| Konu                   | Karar                                                            | Gerekçe                                                                                                                    |
+| ---------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Eski kayıtlar          | 1 adet, her gün, sürekli, "aç veya tok", sınır 5                 | Davranışları değişmez; göç kayıtta olan hiçbir alanın üzerine yazmaz.                                                      |
+| `dose` metni           | Korundu; yeni alanlardan üretilip yazılır                        | Eski kayıtların serbest metni ("500 mg") kaybolmaz. Düzenlemede kullanıcı yeni doz seçene kadar aynı kalır.                |
+| `pastPlans`            | Saat, sıklık veya süre değişince eski plan bitiş anıyla saklanır | Saklanmasaydı bugünkü değişiklik geçmiş günleri de değiştirir, alınmış günler "kaçırıldı" görünürdü.                       |
+| Süre başlangıcı        | İlk dozun günü                                                   | Akşam eklenen 7 günlük ilaç ilk gününü kaybetmez. Süren kür uzatılırsa başlangıç aynı kalır, biten kür yeniden başlar.     |
+| Bozuk sıklık veya süre | "Her gün, sürekli" sayılır                                       | Hatırlatma sessizce kaybolmasın.                                                                                           |
+| Düşük stok sınırı      | Varsayılan 5; kapalıysa `null`                                   | #12. Sprey için sınır da puf sayısıdır.                                                                                    |
+| "Aç veya tok"          | Kartlarda yazılmaz                                               | Eski kayıtlarda bu bilgi hiç sorulmadı; verilmemiş bilgi gösterilmez.                                                      |
+| Fotoğraf               | İsteğe bağlı oldu                                                | Stitch'te "Fotoğrafsız devam et" var. Fotoğraf yoksa form ikonu görünür.                                                   |
+| Fotoğraf değişikliği   | Yeni dosya adıyla yazılır, eskisi ancak kayıttan sonra silinir   | Aynı ad ekranda eski görseli bırakırdı; kayıt başarısızsa fotoğraf kaybolmaz.                                              |
+| Düzenleme              | Yalnızca değişen alanlar kaydedilir                              | Düzenleme açıkken doz onaylanırsa düşen stok ezilmez.                                                                      |
+| Silinen ilaç           | Doz onayları silinmez ama Geçmiş'te görünmez                     | Onay kaydında ilaç adı yok. Geçmişte gösterilmesi istenirse ayrıca ele alınır. **ADR-036 ile değişti:** Geçmiş'te görünür. |
 
 ### Sonuçlar
 
@@ -775,3 +776,27 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 
 - WhatsApp ileride tek bir kanal sınıfı eklenerek, diğer kodlar değişmeden desteklenebilir (gelecek çalışma).
 - Bitirme projesinde ücretli bir hizmete ve dış onay sürecine bağımlılık olmaz.
+
+## ADR-036: Silinen ilaçların arşivi
+
+**Tarih:** 2 Aralık 2026 · **Durum:** Kabul edildi; ADR-012'deki "Silinen ilaç" satırını değiştirir
+
+### Bağlam
+
+- Silinen ilacın doz onayları telefonda duruyordu ama Geçmiş'te görünmüyordu: ilaç listeden tamamen çıkıyordu, doz kaydında ilaç adı ve planı yok. Doz durumları hesaplandığı için (ADR-012) ilaç olmadan doz da üretilemiyordu.
+- Doktor için PDF raporu (3. parça) da silinmiş ilaçların geçmiş dozlarını içermeli.
+
+### Karar
+
+- **Arşiv:** Silinen ilaç `medications`'tan çıkarılıp silinme anıyla (`deletedAt`) kullanıcıya özel yeni `medicationArchive` anahtarına yazılır. İki anahtar tek `multiSet` ile yazılır (`LocalDeviceStore.archiveMedication`). Mevcut anahtar ve alan adları değişmez.
+- Silme hangi yoldan gelirse gelsin (kullanıcı sildi ya da eşitleme ailenin silmesini getirdi) aynı yerden geçer: `LocalMedicationRepository.remove`.
+- **Hesap değişmez:** Arşivdeki ilacın son planı, silinme anında biten eski plan (`pastPlans`) olur, geçerli planın saati kalmaz (`historicalMedications`). `DoseCalculator` hiç değişmeden silinme anına kadarki alınan, kaçırılan dozları üretir, sonrasını üretmez.
+- **Eski veri:** Arşivden önce silinmiş ilaçların sahipsiz kayıtları "Silinmiş ilaç" adıyla yalnızca "Alındı" olarak gösterilir; planı bilinmediği için kaçırılan doz hesaplanamaz.
+- Arşivi yalnızca Geçmiş (ve rapor) kullanır; Bugün ekranı, hatırlatmalar ve ilaç listesi kullanmaz. Ekranda adın yanında "(silindi)" yazar, fotoğraf (silindiği için) gösterilmez.
+- `MedicationRepository` arayüzüne `loadArchived()` eklendi: silme zaten bu deponun işi; ayrı bir arayüz, aynı veriyi iki yerden yönetmek olurdu. Aile tarafı (`RemoteMedicationRepository`) şimdilik boş liste döner; sunucuda silinen ilaç `deleted_at` ile durduğu için rapor parçasında oradan okunacak.
+
+### Sonuçlar
+
+- Önce hatayı gösteren başarısız test yazıldı (`deleted-medication-history.integration.test.ts`), sonra düzeltildi.
+- Bozuk arşiv verisi diğer anahtarlar gibi yedeklenir, okunamayan kayıt atlanır; uygulama açılır.
+- Arşiv silinmez, zamanla büyür (ilaç başına bir kayıt).

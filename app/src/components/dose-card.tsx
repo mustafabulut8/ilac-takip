@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Colors, MinTouchSize, Radius, Shadow, Spacing } from '@/constants/theme';
-import { getMedicationForm, MEAL_TIMING_LABELS, type Dose } from '@/models';
+import { displayNameOf, getMedicationForm, MEAL_TIMING_LABELS, type Dose } from '@/models';
 import { formatDate } from '@/utils/date';
 import { DAY_PERIOD_LABELS, dayPeriodOf } from '@/utils/time';
 
@@ -44,6 +44,7 @@ export function DoseCard({ dose, onPress, isNext, now }: DoseCardProps) {
   const look = statusLook(dose);
   const detail = detailOf(medication);
   const times = timeTextsOf(dose, now);
+  const name = displayNameOf(medication);
 
   return (
     <View style={[styles.card, isNext && styles.next]}>
@@ -51,7 +52,7 @@ export function DoseCard({ dose, onPress, isNext, now }: DoseCardProps) {
       <Pressable
         accessibilityRole={onPress ? 'button' : undefined}
         accessible
-        accessibilityLabel={`${medication.name}, ${detail}, ${times.spoken}, ${look.label}`}
+        accessibilityLabel={`${name}, ${detail}, ${times.spoken}, ${look.label}`}
         disabled={!onPress || dose.status === 'yarin'}
         onPress={onPress}
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
@@ -61,7 +62,7 @@ export function DoseCard({ dose, onPress, isNext, now }: DoseCardProps) {
             <Pill label="Sıradaki doz" color={Colors.text} background={Colors.accentSoft} />
           )}
           <AppText size="subtitle" weight="bold">
-            {medication.name}
+            {name}
           </AppText>
           {detail !== '' && <AppText color={Colors.textSecondary}>{detail}</AppText>}
           <View style={styles.time}>

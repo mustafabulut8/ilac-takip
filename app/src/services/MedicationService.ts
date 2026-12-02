@@ -1,5 +1,5 @@
 import { AppError, StorageError, userMessageOf } from '@/errors';
-import type { DoseLog, DosePlan, Medication, NewMedication } from '@/models';
+import type { ArchivedMedication, DoseLog, DosePlan, Medication, NewMedication } from '@/models';
 import { formatDate } from '@/utils/date';
 import { createId } from '@/utils/id';
 import { logger } from '@/utils/logger';
@@ -19,6 +19,8 @@ export type { MedicationChanges };
 export type StoredData = {
   medications: Medication[];
   doseLogs: DoseLog[];
+  /** Silinmiş ilaçlar; yalnızca Geçmiş ve rapor kullanır (ADR-036). */
+  archived: ArchivedMedication[];
   warnings: string[];
 };
 
@@ -56,17 +58,29 @@ export class MedicationService {
 
   /** Kayıtlı ilaçları ve doz onaylarını getirir; hatırlatmaları arka planda eşitler. */
   async load(): Promise<StoredData> {
-    const [medications, doseLogs] = await Promise.all([
+    const [medications, doseLogs, archived] = await Promise.all([
       this.medications.load(),
       this.doseLogs.load(),
+      this.loadArchived(),
     ]);
     // Örneğin izin sonradan verildiyse eksik hatırlatmalar burada tamamlanır.
     this.syncReminders(medications.items);
     return {
       medications: medications.items,
       doseLogs: doseLogs.items,
+      archived,
       warnings: [...medications.warnings, ...doseLogs.warnings],
     };
+  }
+
+  /** Silinmiş ilaçlar. Okunamazsa Geçmiş yalnızca onları göstermez; uygulama açılır. */
+  async loadArchived(): Promise<ArchivedMedication[]> {
+    try {
+      return await this.medications.loadArchived();
+    } catch (error) {
+      logger.warn('Silinen ilaçlar okunamadı:', error);
+      return [];
+    }
   }
 
   /** Hatırlatmaları arka planda eşitler; izin yoksa uygulama çalışmaya devam eder. */
