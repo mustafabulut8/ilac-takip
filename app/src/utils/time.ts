@@ -1,3 +1,5 @@
+import { formatPersonName } from './name';
+
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** "08:30" gibi 24 saatlik HH:mm biçimi mi? */
@@ -50,10 +52,10 @@ export function greetingOf(now: Date) {
   return hour >= 11 && hour < 17 ? 'İyi günler' : 'İyi akşamlar';
 }
 
-/** "Günaydın Mustafa"; ad bilinmiyorsa yalnızca selamlama. Addaki fazla boşluklar atılır. */
+/** "Günaydın Mustafa"; ad bilinmiyorsa yalnızca selamlama. Ad `formatPersonName`'den geçer. */
 export function greetingFor(now: Date, name?: string | null) {
-  const trimmed = name?.trim().replace(/\s+/g, ' ');
-  return trimmed ? `${greetingOf(now)} ${trimmed}` : greetingOf(now);
+  const formatted = formatPersonName(name ?? '');
+  return formatted ? `${greetingOf(now)} ${formatted}` : greetingOf(now);
 }
 
 /** Süreyi okunur yazar: 45 → "45 dakika", 120 → "2 saat", 130 → "2 saat 10 dakika". */

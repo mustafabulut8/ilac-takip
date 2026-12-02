@@ -40,6 +40,11 @@ describe('greetingFor', () => {
     expect(greetingFor(at(8), null)).toBe('Günaydın');
     expect(greetingFor(at(8))).toBe('Günaydın');
   });
+
+  it('küçük harfle kaydedilmiş eski adları da baş harfi büyük gösterir', () => {
+    expect(greetingFor(at(8), 'ilker')).toBe('Günaydın İlker');
+    expect(greetingFor(at(8), ' ayşe nur ')).toBe('Günaydın Ayşe Nur');
+  });
 });
 
 describe('formatMinutes', () => {

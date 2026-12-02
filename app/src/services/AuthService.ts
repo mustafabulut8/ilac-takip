@@ -3,6 +3,7 @@ import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { AuthError } from '@/errors';
 import { isUserRole, type Profile, type SignUpInput, type UserRole } from '@/models';
 import { logger } from '@/utils/logger';
+import { formatPersonName } from '@/utils/name';
 import {
   normalizeEmail,
   validateEmail,
@@ -59,7 +60,7 @@ export class AuthService {
     const { data, error } = await this.auth.signUp({
       email: normalizeEmail(input.email),
       password: input.password,
-      options: { data: { ad: input.name.trim(), rol: input.role } },
+      options: { data: { ad: formatPersonName(input.name), rol: input.role } },
     });
     if (error) throw toAuthError(error);
     if (!data.session || !data.user) {

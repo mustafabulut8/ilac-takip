@@ -1,8 +1,20 @@
 # İlerleme
 
-**Son güncelleme:** 28 Kasım 2026
+**Son güncelleme:** 2 Aralık 2026
 
-## Bugün Tamamlananlar (28 Kasım)
+## Bugün Tamamlananlar (2 Aralık)
+
+### Rapor 7. bölüm (UML) ve ad düzeltmesi
+
+- **UML (tamamlandı):** Rapor 7. bölüm için 19 diyagram `docs/uml/` altında (Mermaid kaynağı, SVG ve PNG): kullanım durumu, sınıf, sıra ve etkinlik diyagramları.
+- **Ad biçimi (TDD):** Kullanıcı adı Türkçe kurallarla baş harfi büyük saklanıyor ve gösteriliyor ("ilker" → "İlker"). Saf `formatPersonName` (`utils/name.ts`); kayıtta `AuthService.signUp`, okurken profil ve bağlantı sınırlarında (`profile-records.ts`, `care-input.ts`) ve `greetingFor`'da kullanılıyor; eski kayıtlar da düzgün görünüyor. Önce kırmızı test commit'i, sonra düzeltme.
+- **Dal:** `feature/rapor-uml` main'e birleştirildi, `v0.5.1` etiketi kondu, dal silindi.
+
+## Önceki Gelişmeler (1 Aralık)
+
+- **Hocaya gösterim:** Proje hocaya gösterildi; "planı bitirirsek tamam" onayı alındı. Yol haritasındaki plan (3., 4. ve 5. parça ile son düzlük) bitirme projesinin kapsamı olarak kabul edildi.
+
+## Önceki Tamamlananlar (28 Kasım)
 
 ### 2. tur, 2. parça: telefonda ve simülatörde birlikte denendi
 
@@ -128,6 +140,7 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 - **Eski yerel fotoğraf dosyası:** Aile fotoğrafı değiştirince yaşlının telefonundaki eski dosya kullanılmaz ama silinmez.
 - **"Hesabımı sil" "Yakında":** Silme işi sunucu tarafında (Edge Function) yapılmalı; sonraki parçada.
 - **Kaçırılan doz uyarısı yalnızca panel açıkken (3. parçaya):** Aile Paneli'ndeki kırmızı kart, panel açıldığında mevcut doz kurallarıyla (`DoseCalculator`, 30 dakika) hesaplanıyor (`FamilyDashboardService`). Uygulama kapalıyken sunucu taraflı tespit ve aileye e-posta 3. parçada gelecek; kodda `services/family.ts` ve `app/aile.tsx` bu notu taşıyor.
+- **Ad düzenleme ekranı yok:** Ad yalnızca kayıtta yazılıyor. Profil düzenleme eklenince yeni ad da `formatPersonName` (`utils/name.ts`) ile biçimlendirilip saklanmalı.
 - **Sade modda yapılmayanlar:** "Bu dozu atla" onayı ve profil düzenleme (kalem) bu parçada yok.
 - **Bildirim izni artık kendiliğinden sorulmuyor:** Kayıttan sonraki Bildirim İzni ekranında veya ana ekrandaki "İzin ver" düğmesiyle soruluyor. 1. turdan kalan, oturumu olmayan kullanıcı da önce hesap açacak.
 
@@ -148,11 +161,12 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 
 ## Yarın Yapılacaklar
 
-1. **Rapor 7. bölüm (UML)** (yol haritasının a maddesi).
+1. ~~**Rapor 7. bölüm (UML)**~~ 2 Aralık'ta tamamlandı.
+2. **3. parça** (yol haritasının b maddesi): doz zamanlamasından başlanacak.
 
 ## Yol Haritası
 
-**a. Rapor 7. bölüm (UML).**
+**a. ~~Rapor 7. bölüm (UML).~~** Tamamlandı (2 Aralık, `docs/uml/`, 19 diyagram).
 
 **b. 3. parça:**
 

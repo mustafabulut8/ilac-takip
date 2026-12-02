@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Profile } from '@/models';
 import { safeJsonParse } from '@/utils/json';
 import { logger } from '@/utils/logger';
+import { formatPersonName } from '@/utils/name';
 
 import { describeIssues, userRoleSchema } from './schemas';
 
@@ -10,6 +11,11 @@ import { describeIssues, userRoleSchema } from './schemas';
  * Sunucudan (`profiles` satırı) ve cihazdan (profilin kopyası) okunan profilin şemaları.
  * Geçersiz veri uygulamayı çökertmez: kayda yazılır ve `null` döner; çağıran taraf
  * güvenli yolu seçer (sunucuda "profil bulunamadı" ekranı, cihazda kopya yok sayılır).
+ */
+
+/*
+ * Eski kayıtlarda ad küçük harfle saklanmış olabilir; okurken `formatPersonName`'den
+ * geçer ki selamlama, ayarlar ve aile paneli adı her yerde aynı biçimde göstersin.
  */
 
 /** `profiles` satırı; sütun adları veritabanındaki gibidir (`ad`, `rol`, `olusturma_zamani`). */
@@ -37,7 +43,7 @@ export function parseProfileRow(row: unknown): Profile | null {
     return null;
   }
   const { id, ad, rol, olusturma_zamani } = result.data;
-  return { id, name: ad, role: rol, createdAt: olusturma_zamani };
+  return { id, name: formatPersonName(ad), role: rol, createdAt: olusturma_zamani };
 }
 
 /** Cihazdaki metni profile çevirir; yoksa, bozuksa veya başka kullanıcınınsa `null`. */
@@ -49,5 +55,6 @@ export function parseCachedProfile(raw: string | null, userId: string): Profile 
     logger.warn('Cihazdaki profil kopyası okunamadı; kullanılmadı.');
     return null;
   }
-  return result.data.id === userId ? result.data : null;
+  const { data } = result;
+  return data.id === userId ? { ...data, name: formatPersonName(data.name) } : null;
 }
