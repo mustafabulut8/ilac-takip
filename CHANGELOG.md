@@ -6,6 +6,7 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ### 3. parça (`feature/tur3`)
 
+- **Eklendi:** Alınan dozun zamanlaması Geçmiş'te, Bugün'de ve Aile Paneli'nde yazıyor: "Erken alındı · 1 saat 10 dakika önce", "Çok erken alındı · 3 saat önce", "Geç alındı · 45 dakika sonra". Doz saatinden 30 dakika önce ve sonrası zamanında sayılır; zamanında alınan dozda ek yazı yok.
 - **Düzeltildi:** Silinen ilacın dozları Geçmiş'te görünmüyordu. Silinen ilaç artık telefonda arşive taşınıyor; Geçmiş'te silinmeden önceki alınan ve kaçırılan dozları "(silindi)" notuyla gösteriliyor. Arşivden önce silinmiş ilaçların alınan dozları "Silinmiş ilaç" adıyla görünüyor.
 
 ### Ad biçimi (`feature/rapor-uml`)

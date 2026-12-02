@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import type { FamilyPerson } from '@/hooks/useFamilyDashboard';
-import type { Dose, UserRole } from '@/models';
+import { doseTimingLabel, type Dose, type UserRole } from '@/models';
 import { initialsOf, reminderWarningOf } from '@/utils/family';
 
 import { AppText } from '../app-text';
@@ -32,6 +32,7 @@ export const UNDELIVERED_NOTE = 'Henüz telefona ulaşmadı';
 
 function DoseRow({ dose, undelivered }: { dose: Dose; undelivered: boolean }) {
   const look = statusLook(dose);
+  const timing = doseTimingLabel(dose);
   return (
     <View style={styles.doseRow}>
       <View style={[styles.doseIcon, { backgroundColor: look.background }]}>
@@ -42,6 +43,7 @@ function DoseRow({ dose, undelivered }: { dose: Dose; undelivered: boolean }) {
         <AppText color={Colors.textSecondary}>
           {[dose.medication.name, dose.medication.dose].filter(Boolean).join(' ')}
         </AppText>
+        {timing && <AppText color={Colors.textSecondary}>{timing}</AppText>}
         {undelivered && <AppText color={Colors.pending}>{UNDELIVERED_NOTE}</AppText>}
       </View>
       <Pill label={look.label} color={look.color} background={look.background} />

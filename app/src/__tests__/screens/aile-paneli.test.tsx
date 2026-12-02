@@ -77,6 +77,35 @@ beforeEach(() => {
 });
 
 describe('Aile Paneli', () => {
+  it('alınan dozun zamanlaması yazılır: erken ve geç; zamanında dozda ek yazı yok', async () => {
+    const taken = (medication: Medication, time: string, offsetMs: number): Dose => ({
+      ...dose(medication, time, 'alindi'),
+      timing: {
+        kind: offsetMs < 0 ? 'erken' : offsetMs > 1_800_000 ? 'gec' : 'zamaninda',
+        offsetMs,
+      },
+    });
+    mockState.people = [
+      person('fatma', 'Fatma Bulut', 'Annem', {
+        medications: [met, cor, ato],
+        doses: [
+          taken(met, '09:00', -70 * 60_000),
+          taken(cor, '13:00', 45 * 60_000),
+          taken(ato, '21:00', 0),
+        ],
+        progress: { taken: 3, total: 3 },
+        missed: [],
+        undeliveredIds: [],
+        remindersUntil: null,
+      }),
+    ];
+    await render(<FamilyHomeScreen />);
+
+    expect(screen.getByText('Erken alındı · 1 saat 10 dakika önce')).toBeTruthy();
+    expect(screen.getByText('Geç alındı · 45 dakika sonra')).toBeTruthy();
+    expect(screen.queryAllByText(/alındı ·/)).toHaveLength(2);
+  });
+
   it('kırmızı uyarı kartı kaçırılan dozu gösterir; "Annemi ara" düğmesi yok', async () => {
     await render(<FamilyHomeScreen />);
     expect(screen.getByText('Annem 09:00 dozunu almadı')).toBeTruthy();

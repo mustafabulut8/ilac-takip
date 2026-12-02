@@ -1,5 +1,6 @@
 export * from './dose';
 export * from './dose-log';
+export * from './dose-timing';
 export * from './forms';
 export * from './medication';
 export * from './medication-draft';
