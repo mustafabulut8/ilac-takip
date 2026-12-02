@@ -9,6 +9,7 @@ import {
 } from '@/models';
 import { digitsOf, INVITE_CODE_LENGTH } from '@/utils/invite-code';
 import { logger } from '@/utils/logger';
+import { formatPersonName } from '@/utils/name';
 
 import { describeIssues, userRoleSchema } from './schemas';
 
@@ -52,7 +53,7 @@ export function parseCareLinkRow(row: unknown, userId: string): CareLink | null 
   return {
     id,
     personId: other.id,
-    name: other.ad,
+    name: formatPersonName(other.ad),
     role: other.rol,
     relationLabel: relation_label,
     createdAt: created_at,

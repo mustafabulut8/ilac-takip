@@ -4,6 +4,10 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ## [Yayımlanmadı]
 
+### Ad biçimi (`feature/rapor-uml`)
+
+- **Düzeltildi:** Kullanıcı adı küçük harfle yazılınca selamlamada, Ayarlar'da, Aile Paneli'nde ve "<ad> için" başlıklarında küçük görünüyordu. Ad artık kayıtta Türkçe kurallarla baş harfi büyük saklanıyor ("ilker" → "İlker"); eski kayıtlar da okunurken aynı biçimde gösteriliyor.
+
 ### 2. tur, 2. parça: aile paneli (`feature/tur2-aile`)
 
 - **Eklendi:** Aile Paneli. Her bağlı yakın ayrı kartta; bugünün dozları (Alındı, Kaçırıldı, Bekliyor) ve "Bugün 1 / 3 ilaç alındı". Kaçırılan doz için kırmızı uyarı kartı (panel açıldığında hesaplanır).
