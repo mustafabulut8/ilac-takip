@@ -91,6 +91,14 @@ describe('AuthService.signUp', () => {
     expect(JSON.parse(cache.items.get(ProfileCache.KEY)!)).toEqual(PROFILE);
   });
 
+  it('adı baş harfi büyük ve fazla boşluksuz kaydeder', async () => {
+    const { service, auth } = setup();
+    await service.signUp({ ...SIGN_UP, name: '  ayşe   nur ' });
+    expect(auth.signUp).toHaveBeenCalledWith(
+      expect.objectContaining({ options: { data: { ad: 'Ayşe Nur', rol: 'sade' } } }),
+    );
+  });
+
   it('geçersiz bilgide sunucuya gitmeden ValidationError atar', async () => {
     const { service, auth } = setup();
     await expect(

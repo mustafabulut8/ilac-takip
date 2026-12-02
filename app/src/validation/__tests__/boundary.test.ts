@@ -35,6 +35,12 @@ describe('sunucudan gelen profil satırı', () => {
     });
   });
 
+  it('küçük harfle kaydedilmiş eski ad baş harfi büyük okunur', async () => {
+    await expect(
+      repositoryReturning({ ...ROW, ad: 'ayşe nur' }).fetch('k1'),
+    ).resolves.toMatchObject({ name: 'Ayşe Nur' });
+  });
+
   it.each([
     ['rol geçersiz', { ...ROW, rol: 'yonetici' }],
     ['ad yok', { ...ROW, ad: null }],
@@ -59,6 +65,11 @@ describe('cihazdaki profil kopyası', () => {
       ...withoutDate,
       createdAt: '',
     });
+  });
+
+  it('kopyadaki küçük harfli ad da baş harfi büyük okunur', async () => {
+    const raw = JSON.stringify({ ...saved, name: 'ilker' });
+    await expect(cacheWith(raw).read('k1')).resolves.toMatchObject({ name: 'İlker' });
   });
 
   it.each([

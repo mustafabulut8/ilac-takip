@@ -50,6 +50,11 @@ describe('parseCareLinkRow', () => {
     });
   });
 
+  it('karşı tarafın küçük harfli adı baş harfi büyük okunur (aile paneli, "… için")', () => {
+    const lower = { ...row, patient: { ...row.patient, ad: 'fatma ılgın' } };
+    expect(parseCareLinkRow(lower, 'aile')).toMatchObject({ name: 'Fatma Ilgın' });
+  });
+
   it('takip edilen tarafından bakınca karşı taraf aile üyesidir', () => {
     expect(parseCareLinkRow(row, 'yasli')).toMatchObject({ personId: 'aile', name: 'Ayşe' });
   });
