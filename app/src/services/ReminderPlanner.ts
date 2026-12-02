@@ -1,16 +1,43 @@
-import type { Medication } from '@/models';
+import { isSkipped, type Dose, type DoseLog, type Medication } from '@/models';
 import { addDays, atTime, formatDate, parseDate } from '@/utils/date';
 import { logger } from '@/utils/logger';
 import { isScheduledOn, lastDayOf } from '@/utils/schedule';
-import { parseTime } from '@/utils/time';
+import { clockWithLocative, formatTime, parseTime } from '@/utils/time';
 
-/** Bildirimin içinde taşınan veri; dokununca hangi doza gidileceğini söyler. */
-type DoseNotificationData = {
-  medicationId: string;
-  time: string;
-  /** Yalnızca ertelenen bildirimde: dozun asıl günü (gece yarısını geçebilir). */
-  date?: string;
+import { DoseCalculator } from './DoseCalculator';
+
+/**
+ * Bildirimin içinde taşınan veri; dokununca hangi doza gidileceğini söyler. "Tekrar almayın"
+ * bilgisinde boştur: dokununca onay sayfası açılmaz.
+ */
+type DoseNotificationData =
+  | {
+      medicationId: string;
+      time: string;
+      /** Ertelenen ve ikinci hatırlatmada: dozun asıl günü (gece yarısını geçebilir). */
+      date?: string;
+    }
+  | Record<string, never>;
+
+/** Planın doz kayıtlarına ve kullanıcının ayarına bağlı kısmı. */
+export type PlanOptions = {
+  /** Kayıtlı (alınan ve atlanan) dozlar. */
+  doseLogs: DoseLog[];
+  /** Ayarlar > Bildirimler > "İkinci hatırlatma" (ADR-031). */
+  secondReminder: boolean;
 };
+
+/**
+ * Kayıt ve ayar bilinmiyorsa (aile telefonu, eski çağrılar) ikinci hatırlatma kurulmaz:
+ * hangi dozun onaylandığı bilinmeden kurulursa alınmış doz için de çalardı.
+ */
+const WITHOUT_LOGS: PlanOptions = { doseLogs: [], secondReminder: false };
+const MINUTE_MS = 60 * 1000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
+/** Doz saatinden bu kadar sonra ikinci hatırlatma; aynı anda doz kaçırılmış sayılır. */
+const SECOND_AFTER_MS = 30 * MINUTE_MS;
+/** Erken alınan dozun saatinde tekrarlanan hatırlatma yerine bu kadar gün tek tek kurulur. */
+const REPLACEMENT_DAYS = 7;
 
 /** Bildirimin başlığı, metni ve dokununca açılacak doz. */
 export type ReminderContent = {
@@ -45,6 +72,8 @@ export type Reminder = {
  * eşitlemek NotificationService'in işidir.
  */
 export class ReminderPlanner {
+  /** Saf hesap; doz hesabıyla aynı kurallar (hangi doz var, hangisi kayıtlı). */
+  private readonly doses = new DoseCalculator();
   static readonly CHANNEL_ID = 'ilac-hatirlatma';
   /** iOS en fazla 64 bekleyen bildirim tutar; erteleme ve test için yer bırakılır. */
   static readonly MAX_PENDING = 60;
@@ -71,8 +100,8 @@ export class ReminderPlanner {
    * Süreli ilaçlar bitince susmalı, bu yüzden gün gün kurulur; sınıra sığmayanlar
    * uygulama her açıldığında eşitlemeyle tamamlanır.
    */
-  plan(medications: Medication[], now: Date): Reminder[] {
-    return this.planWithCoverage(medications, now).reminders;
+  plan(medications: Medication[], now: Date, options: PlanOptions = WITHOUT_LOGS): Reminder[] {
+    return this.planWithCoverage(medications, now, options).reminders;
   }
 
   /**
@@ -84,27 +113,133 @@ export class ReminderPlanner {
   planWithCoverage(
     medications: Medication[],
     now: Date,
+    options: PlanOptions = WITHOUT_LOGS,
   ): { reminders: Reminder[]; remindersUntil: Date | null } {
-    const repeating = medications
-      .filter((medication) => medication.duration.kind === 'continuous')
-      .flatMap((medication) =>
-        medication.times.flatMap((time) => this.repeatingReminders(medication, time)),
-      );
-    const dated = medications
-      .filter((medication) => medication.duration.kind === 'days')
-      .flatMap((medication) => this.datedReminders(medication, now))
-      .sort((a, b) => (a.at?.getTime() ?? 0) - (b.at?.getTime() ?? 0));
+    const today = this.doses.getDosesOn(now, medications, options.doseLogs, now);
+    // Bugün saati gelmeden kaydedilen (erken alınan veya önceden atlanan) dozlar.
+    const settledEarly = today.filter(
+      (dose) => this.isLogged(dose) && atTime(now, dose.time).getTime() > now.getTime(),
+    );
+    const settledKeys = new Set(settledEarly.map((dose) => keyOf(dose.medication.id, dose.time)));
 
-    const room = Math.max(ReminderPlanner.MAX_PENDING - repeating.length, 0);
-    if (dated.length <= room) return { reminders: [...repeating, ...dated], remindersUntil: null };
+    const fixed = [
+      ...medications
+        .filter((medication) => medication.duration.kind === 'continuous')
+        .flatMap((medication) =>
+          medication.times
+            .filter((time) => !settledKeys.has(keyOf(medication.id, time)))
+            .flatMap((time) => this.repeatingReminders(medication, time)),
+        ),
+      ...settledEarly.flatMap((dose) => this.dontRepeatReminder(dose, options.doseLogs)),
+    ];
+    const dated = [
+      ...medications
+        .filter((medication) => medication.duration.kind === 'days')
+        .flatMap((medication) => this.datedReminders(medication, now))
+        .filter((reminder) => !this.isLoggedReminder(reminder, options.doseLogs)),
+      ...settledEarly
+        .filter((dose) => dose.medication.duration.kind === 'continuous')
+        .flatMap((dose) => this.replacementReminders(dose.medication, dose.time, now)),
+    ].sort((a, b) => (a.at?.getTime() ?? 0) - (b.at?.getTime() ?? 0));
+    const seconds = options.secondReminder ? this.secondReminders(medications, now, options) : [];
+    return this.withinBudget(fixed, dated, seconds, now);
+  }
 
-    logger.info(`${dated.length - room} süreli hatırlatma sonraki açılışta kurulacak.`);
-    const kept = dated.slice(0, room);
-    const last = kept.pop();
-    if (!last) return { reminders: repeating, remindersUntil: null };
+  /**
+   * 60 bildirimlik bütçe (ADR-026, ADR-031). Sıra: tekrarlanan ve bilgi bildirimleri,
+   * 24 saat içindeki süreli ilk hatırlatmalar, 24 saat içindeki ikinci hatırlatmalar,
+   * kalan süreli ilk hatırlatmalar en yakından. Sığmayan ilk hatırlatma varsa kurulu son ilk
+   * hatırlatma "Uygulamayı açın" der; `remindersUntil` onun anıdır.
+   */
+  private withinBudget(fixed: Reminder[], dated: Reminder[], seconds: Reminder[], now: Date) {
+    const horizon = now.getTime() + DAY_MS;
+    const near = dated.filter((reminder) => (reminder.at?.getTime() ?? 0) <= horizon);
+    const far = dated.filter((reminder) => (reminder.at?.getTime() ?? 0) > horizon);
+    const ordered = [...near, ...seconds, ...far];
+    const room = Math.max(ReminderPlanner.MAX_PENDING - fixed.length, 0);
+    const kept = ordered.slice(0, room);
+    const firstsDropped = ordered.slice(room).some((reminder) => !seconds.includes(reminder));
+    if (!firstsDropped) return { reminders: [...fixed, ...kept], remindersUntil: null };
+
+    logger.info(`${ordered.length - room} süreli hatırlatma sonraki açılışta kurulacak.`);
+    const lastFirst = kept.findLastIndex((reminder) => !seconds.includes(reminder));
+    const last = kept[lastFirst];
+    if (!last) return { reminders: [...fixed, ...kept], remindersUntil: null };
+    kept[lastFirst] = this.openAppReminder(last);
+    return { reminders: [...fixed, ...kept], remindersUntil: last.at ?? null };
+  }
+
+  private isLogged(dose: Dose) {
+    return dose.status === 'alindi' || dose.status === 'atlandi';
+  }
+
+  /** Süreli ilacın bu hatırlatmasının dozu zaten kayıtlı mı (erken alındı veya atlandı)? */
+  private isLoggedReminder(reminder: Reminder, doseLogs: DoseLog[]) {
+    const data = reminder.content.data;
+    if (!('medicationId' in data) || !reminder.at) return false;
+    const id = this.doses.logIdOf(data.medicationId, formatDate(reminder.at), data.time);
+    return doseLogs.some((log) => log.id === id);
+  }
+
+  /** Erken alınan dozun saatinde: "… dozunu 06:30'da aldınız. Tekrar almayın." */
+  private dontRepeatReminder(dose: Dose, doseLogs: DoseLog[]): Reminder[] {
+    const log = doseLogs.find(
+      (item) => item.id === this.doses.logIdOf(dose.medication.id, dose.date, dose.time),
+    );
+    const takenAt = log && !isSkipped(log) ? new Date(log.takenAt) : null;
+    if (!takenAt || Number.isNaN(takenAt.getTime())) return [];
+    const at = atTime(parseDate(dose.date) ?? takenAt, dose.time);
+    const taken = clockWithLocative(formatTime(takenAt.getHours(), takenAt.getMinutes()));
+    const { name } = dose.medication;
+    return [
+      {
+        identifier: `${ReminderPlanner.notificationId(dose.medication.id, dose.time)}-${dose.date}-bilgi`,
+        content: {
+          title: `${name}: tekrar almayın`,
+          body: `${name} dozunu ${taken} aldınız. Tekrar almayın.`,
+          data: {},
+        },
+        trigger: { kind: 'date', date: at },
+        at,
+      },
+    ];
+  }
+
+  /**
+   * Tekrarlanan bildirimin tek günü iptal edilemez. Bugünkü dozu erken kaydedilen saat için
+   * tekrarlanan bildirim yerine sonraki 7 günün hatırlatmaları tek tek kurulur; saat geçince
+   * plan tekrarlanana döner.
+   */
+  private replacementReminders(medication: Medication, time: string, now: Date): Reminder[] {
+    return Array.from({ length: REPLACEMENT_DAYS }, (_, index) => addDays(now, index + 1))
+      .filter((day) => isScheduledOn(medication, day))
+      .map((day) => this.datedReminder(medication, time, day, atTime(day, time)));
+  }
+
+  /** Önümüzdeki 24 saatte bekleyen her doz için, saatinden 30 dakika sonra (ADR-031). */
+  private secondReminders(medications: Medication[], now: Date, options: PlanOptions) {
+    const horizon = now.getTime() + DAY_MS;
+    return [now, addDays(now, 1)]
+      .flatMap((day) => this.doses.getDosesOn(day, medications, options.doseLogs, now))
+      .filter((dose) => dose.status === 'bekliyor')
+      .map((dose) => ({
+        dose,
+        at: new Date(atTime(parseDate(dose.date) ?? now, dose.time).getTime() + SECOND_AFTER_MS),
+      }))
+      .filter(({ at }) => at.getTime() > now.getTime() && at.getTime() <= horizon)
+      .map(({ dose, at }): Reminder => this.secondReminder(dose, at));
+  }
+
+  private secondReminder({ medication, time, date }: Dose, at: Date): Reminder {
     return {
-      reminders: [...repeating, ...kept, this.openAppReminder(last)],
-      remindersUntil: last.at ?? null,
+      identifier: `${ReminderPlanner.notificationId(medication.id, time)}-${date}-t2`,
+      content: {
+        title: `Hatırlatma: ${medication.name}`,
+        body: `${time} dozunuz henüz alınmadı. Onaylamak için dokunun.`,
+        data: { medicationId: medication.id, time, date },
+      },
+      trigger: { kind: 'date', date: at },
+      at,
     };
   }
 
@@ -162,4 +297,9 @@ export class ReminderPlanner {
       at,
     };
   }
+}
+
+/** İlaç ve saat çifti; erken kaydedilen dozun tekrarlanan hatırlatmasını bulmak için. */
+function keyOf(medicationId: string, time: string) {
+  return `${medicationId}@${time}`;
 }

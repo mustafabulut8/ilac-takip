@@ -12,7 +12,10 @@ function setup(doseLogs: DoseLog[] = []) {
   const storage = new FakeStorage();
   storage.medications = [tablet];
   storage.doseLogs = doseLogs;
-  const snoozes = { cancelSnooze: jest.fn().mockResolvedValue(undefined) };
+  const snoozes = {
+    cancelSnooze: jest.fn().mockResolvedValue(undefined),
+    sync: jest.fn().mockResolvedValue(undefined),
+  };
   const calculator = new DoseCalculator();
   const service = new DoseService(storage.doseLogRepository, snoozes, calculator, () => NOW);
   return { storage, snoozes, calculator, service };

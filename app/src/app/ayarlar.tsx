@@ -136,7 +136,8 @@ export default function SettingsScreen() {
             icon="bell"
             label="Bildirimler"
             value={permission.missing ? 'Kapalı' : 'Açık'}
-            onPress={permission.request}
+            // İlaç sahibi ikinci hatırlatmayı da buradan ayarlar; aile yalnızca izin verir.
+            onPress={ownsMedications ? () => router.push('/bildirim-ayarlari') : permission.request}
           />
           <SettingsRow icon="textSize" label="Yazı boyutu" value="Telefon ayarına uyar" />
         </Group>

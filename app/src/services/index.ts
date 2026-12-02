@@ -26,6 +26,8 @@ import { systemClock } from './ports';
 import { LocalDeviceStore } from './local/LocalDeviceStore';
 import { UserScopedStore } from './local/UserScopedStore';
 import { LocalDoseLogRepository } from './local/LocalDoseLogRepository';
+import { ReminderSettingsStore } from './local/ReminderSettingsStore';
+import { ReminderSettingsService } from './ReminderSettingsService';
 import { LocalMedicationRepository } from './local/LocalMedicationRepository';
 import { RemoteMedicationRepository } from './RemoteMedicationRepository';
 import { backgroundSync } from './remote/BackgroundSync';
@@ -74,7 +76,21 @@ const photoStorage = new SupabasePhotoStorage(supabase, (uri) => new File(uri).a
 const photoSync = new PhotoSync(photoStorage, photoService, systemClock);
 /** Sunucudaki fotoğrafların imzalı adresleri (önbellekli). */
 export const photoUrls = new PhotoUrls(photoStorage, systemClock);
-export const notificationService = new NotificationService(Notifications, Platform.OS, systemClock);
+const reminderSettingsStore = new ReminderSettingsStore(userStore);
+// Plan doz kayıtlarını telefondan okur: onaylanan dozun ikinci hatırlatması kurulmaz (ADR-031).
+export const notificationService = new NotificationService(
+  Notifications,
+  Platform.OS,
+  systemClock,
+  {
+    doseLogs: async () => (await local.doseLogs.load()).items,
+    settings: () => reminderSettingsStore.load(),
+  },
+);
+export const reminderSettings = new ReminderSettingsService(
+  reminderSettingsStore,
+  notificationService,
+);
 export const syncService = new SyncService({
   local: local.medications,
   localDoseLogs: local.doseLogs,

@@ -3,12 +3,14 @@ import * as Notifications from 'expo-notifications';
 import { NotificationError } from '@/errors';
 import type { Dose, Medication } from '@/models';
 import { formatDate, parseDate } from '@/utils/date';
+import { logger } from '@/utils/logger';
 import { isValidTime } from '@/utils/time';
 
-import type { Clock, ReminderScheduler, SnoozeCanceller } from './ports';
+import type { Clock, ReminderContext, ReminderScheduler, DoseReminders } from './ports';
 import {
   ReminderPlanner,
   type Reminder,
+  type PlanOptions,
   type ReminderContent,
   type ReminderTrigger,
 } from './ReminderPlanner';
@@ -38,7 +40,7 @@ export type NotificationPermissionStatus = 'granted' | 'undetermined' | 'denied'
  * kurulması ve eşitlenmesi, erteleme ve dokunuşlar. Hangi bildirimin ne zaman kurulacağını
  * ReminderPlanner hesaplar. Ağ gerektirmez.
  */
-export class NotificationService implements ReminderScheduler, SnoozeCanceller {
+export class NotificationService implements ReminderScheduler, DoseReminders {
   private static readonly TEST_DELAY_SECONDS = 60;
   private static readonly TEST_ID_PREFIX = 'test-';
   private static readonly SNOOZE_ID_PREFIX = 'ertele-';
@@ -55,10 +57,17 @@ export class NotificationService implements ReminderScheduler, SnoozeCanceller {
 
   private coverageListener?: (remindersUntil: Date | null) => void;
 
-  constructor(api: NotificationsApi, platform: string, now: Clock) {
+  private readonly context?: ReminderContext;
+
+  /**
+   * `context` verilmezse (aile telefonu, eski testler) plan doz kayıtlarını bilmez; ikinci
+   * hatırlatma ve "tekrar almayın" kurulmaz.
+   */
+  constructor(api: NotificationsApi, platform: string, now: Clock, context?: ReminderContext) {
     this.api = api;
     this.platform = platform;
     this.now = now;
+    this.context = context;
   }
 
   /** Belirleyici kimlik: aynı doz yeniden ertelenirse bildirim çoğalmaz. */
@@ -150,6 +159,7 @@ export class NotificationService implements ReminderScheduler, SnoozeCanceller {
       const { reminders: expected, remindersUntil } = this.planner.planWithCoverage(
         medications,
         this.now(),
+        await this.planOptions(),
       );
       const expectedIds = new Set(expected.map((reminder) => reminder.identifier));
 
@@ -299,6 +309,21 @@ export class NotificationService implements ReminderScheduler, SnoozeCanceller {
   }
 
   /** Tek seferlik bildirimler eşitlemede silinmez. */
+  /** Kayıtlar ve ayar; okunamazsa plan onlarsız kurulur (ilk hatırlatmalar yine kurulur). */
+  private async planOptions(): Promise<PlanOptions | undefined> {
+    if (!this.context) return undefined;
+    try {
+      const [doseLogs, settings] = await Promise.all([
+        this.context.doseLogs(),
+        this.context.settings(),
+      ]);
+      return { doseLogs, ...settings };
+    } catch (error) {
+      logger.warn('Doz kayıtları veya ayarlar okunamadı; ikinci hatırlatma kurulmadı:', error);
+      return undefined;
+    }
+  }
+
   private isOneOff(id: string) {
     return (
       id.startsWith(NotificationService.TEST_ID_PREFIX) ||

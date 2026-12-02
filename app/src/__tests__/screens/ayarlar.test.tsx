@@ -109,6 +109,7 @@ describe('Ayarlar: sağlık verisi ve aile', () => {
 
   it('rıza varsa "Ailemi bağla" davet kodu ekranını açar', async () => {
     const { router } = jest.requireMock('expo-router');
+    mockAuth.profile = { id: 'u1', name: 'ayşe', role: 'standart', createdAt: '' };
     await render(<SettingsScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'Ailemi bağla' }));
     expect(router.push).toHaveBeenCalledWith('/ailemi-bagla');
@@ -121,5 +122,15 @@ describe('Ayarlar: sağlık verisi ve aile', () => {
     expect(screen.queryByText('Sağlık verisi rızası')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Yakınımı bağla' }));
     expect(router.push).toHaveBeenCalledWith('/kodla-baglan');
+  });
+});
+
+describe('Ayarlar > Bildirimler', () => {
+  it('ilaç sahibi için bildirim ayarları ekranını açar', async () => {
+    const { router } = jest.requireMock('expo-router');
+    mockAuth.profile = { id: 'u1', name: 'ayşe', role: 'standart', createdAt: '' };
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Bildirimler, Açık' }));
+    expect(router.push).toHaveBeenCalledWith('/bildirim-ayarlari');
   });
 });

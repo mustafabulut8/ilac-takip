@@ -37,7 +37,10 @@ async function renderHome(medications: Medication[]) {
   storage.medications = medications;
   const doses = new DoseService(
     storage.doseLogRepository,
-    { cancelSnooze: jest.fn().mockResolvedValue(undefined) },
+    {
+      cancelSnooze: jest.fn().mockResolvedValue(undefined),
+      sync: jest.fn().mockResolvedValue(undefined),
+    },
     new DoseCalculator(),
     () => NOW,
   );

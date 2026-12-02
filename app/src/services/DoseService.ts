@@ -2,7 +2,7 @@ import { doseLogIdOf, getMedicationForm, isSkipped, type DoseLog, type Medicatio
 import { logger } from '@/utils/logger';
 
 import type { DoseCalculator } from './DoseCalculator';
-import type { Clock, SnoozeCanceller } from './ports';
+import type { Clock, DoseReminders } from './ports';
 import type { DoseLogRepository } from './repositories';
 
 /** Doz onayından sonra kaydedilen yeni durum. */
@@ -17,18 +17,18 @@ export type DoseState = {
  */
 export class DoseService {
   private readonly doseLogs: DoseLogRepository;
-  private readonly snoozes: SnoozeCanceller;
+  private readonly reminders: DoseReminders;
   private readonly doses: DoseCalculator;
   private readonly now: Clock;
 
   constructor(
     doseLogs: DoseLogRepository,
-    snoozes: SnoozeCanceller,
+    reminders: DoseReminders,
     doses: DoseCalculator,
     now: Clock,
   ) {
     this.doseLogs = doseLogs;
-    this.snoozes = snoozes;
+    this.reminders = reminders;
     this.doses = doses;
     this.now = now;
   }
@@ -60,10 +60,12 @@ export class DoseService {
 
     const updated = isSkipped(log) ? medication : this.withStockAfterUndo(medication);
     await this.doseLogs.removeDose(log, updated);
-    return {
+    const next: DoseState = {
       doseLogs: state.doseLogs.filter((item) => item.id !== logId),
       medications: state.medications.map((item) => (item.id === medication.id ? updated : item)),
     };
+    this.resyncReminders(next.medications);
+    return next;
   }
 
   private async decide(
@@ -91,10 +93,18 @@ export class DoseService {
       medications: state.medications.map((item) => (item.id === medicationId ? updated : item)),
     };
     // Kayıt yazıldı; ertelenmiş bildirim kaldırılamazsa bu kararı bozmaz.
-    this.snoozes.cancelSnooze(medicationId, date, time).catch((error) => {
+    this.reminders.cancelSnooze(medicationId, date, time).catch((error) => {
       logger.warn('Ertelenmiş bildirim kaldırılamadı:', error);
     });
+    this.resyncReminders(next.medications);
     return next;
+  }
+
+  /** Kayıt yazıldı; hatırlatmalar kurulamazsa bu kararı bozmaz (sonraki açılışta kurulur). */
+  private resyncReminders(medications: Medication[]) {
+    this.reminders.sync(medications).catch((error) => {
+      logger.warn('Hatırlatmalar yeniden kurulamadı:', error);
+    });
   }
 
   private withStockAfterDose(medication: Medication): Medication {

@@ -1,4 +1,11 @@
-import { formatMinutes, formatTime, greetingFor, isValidTime, parseTime } from '../time';
+import {
+  clockWithLocative,
+  formatMinutes,
+  formatTime,
+  greetingFor,
+  isValidTime,
+  parseTime,
+} from '../time';
 
 describe('isValidTime', () => {
   it.each(['00:00', '08:05', '12:30', '23:59'])('%s geçerli', (value) => {
@@ -53,5 +60,26 @@ describe('formatMinutes', () => {
     expect(formatMinutes(120)).toBe('2 saat');
     expect(formatMinutes(130)).toBe('2 saat 10 dakika');
     expect(formatMinutes(-5)).toBe('0 dakika');
+  });
+});
+
+describe('clockWithLocative: saatin "-de/-da/-te/-ta" eki', () => {
+  it.each([
+    ['06:30', "06:30'da"],
+    ['07:00', "07:00'de"],
+    ['08:15', "08:15'te"],
+    ['09:00', "09:00'da"],
+    ['10:00', "10:00'da"],
+    ['12:00', "12:00'de"],
+    ['13:00', "13:00'te"],
+    ['14:00', "14:00'te"],
+    ['20:00', "20:00'de"],
+    ['21:40', "21:40'ta"],
+    ['22:50', "22:50'de"],
+    ['00:00', "00:00'da"],
+    ['16:06', "16:06'da"],
+    ['11:09', "11:09'da"],
+  ])('%s → %s', (time, expected) => {
+    expect(clockWithLocative(time)).toBe(expected);
   });
 });

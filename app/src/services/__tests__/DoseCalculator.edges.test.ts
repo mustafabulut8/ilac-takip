@@ -41,7 +41,10 @@ describe('gece yarısını aşan dozlar', () => {
     const now = moment('2026-11-17', '00:05');
     const service = new DoseService(
       storage.doseLogRepository,
-      { cancelSnooze: jest.fn().mockResolvedValue(undefined) },
+      {
+        cancelSnooze: jest.fn().mockResolvedValue(undefined),
+        sync: jest.fn().mockResolvedValue(undefined),
+      },
       calculator,
       () => now,
     );

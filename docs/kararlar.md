@@ -41,6 +41,7 @@ Numaralar eski numaralarla aynıdır: "N. karar", ADR-0NN demektir. Yeni karar e
 | ADR-028 | Güvenilirlik ilkesi: tıbbi yorum yok                                | Kabul edildi                                                 |
 | ADR-029 | WhatsApp bildirimi kapsam dışı                                      | Kabul edildi (gelecek çalışma)                               |
 | ADR-030 | Doz zamanlaması, çok erken sorusu ve "Geri al"                      | Kabul edildi                                                 |
+| ADR-031 | İkinci hatırlatma ve 60 bildirimlik bütçedeki yeri                  | Kabul edildi                                                 |
 | ADR-032 | Doz atlama                                                          | Kabul edildi                                                 |
 | ADR-036 | Silinen ilaçların arşivi                                            | Kabul edildi; ADR-012'nin "Silinen ilaç" satırını değiştirir |
 
@@ -824,7 +825,28 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 
 - Yanlış onay yaşlı tarafından düzeltilebilir; aile yanlış bilgiyi kısa süre görebilir.
 - Önceki günün kaydı geri alınamaz; Geçmiş değişmez.
-- "Tekrar almayın" bildirimi bu kararın parçasıdır ve hatırlatma planlayıcısıyla birlikte gelir (tur3-plan A4).
+- **"Tekrar almayın" (A4):** Bugünkü dozu saatinden önce kaydedilen (erken alınan) saat için o günün tekrarlanan hatırlatması kaldırılır; doz saatinde tek seferlik bilgi bildirimi çalar: "Aspirin dozunu 06:30'da aldınız. Tekrar almayın." (kimlik `<ilaç>-<saat>-<tarih>-bilgi`; dokununca onay sayfası açılmaz, `data` boş). Tekrarlanan bildirimin tek günü iptal edilemediği için o saatin sonraki 7 günü tek tek kurulur; saat geçince plan tekrarlanana döner. Önceden atlanan dozun saatinde hiçbir şey çalmaz. Saatin eki (`'da/'de/'te/'ta`) okunuşa göre seçilir (`clockWithLocative`).
+
+## ADR-031: İkinci hatırlatma ve bütçedeki yeri
+
+**Tarih:** 2 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Yaşlı kullanıcı ilk bildirimi kaçırabiliyor (telefon başka odada, ses kısık). Doz 30 dakika sonra "kaçırıldı" sayılıyor ve aile bunu görüyor; arada bir hatırlatma daha bu sayıyı azaltır.
+- iOS en fazla 64 bekleyen bildirim tutar; ADR-026 toplamı 60'ta tutuyor. Tekrarlanan bildirimin tek günü iptal edilemez.
+
+### Karar
+
+- Doz saatinden 30 dakika sonra (kaçırılma anıyla aynı) tek seferlik ikinci hatırlatma: başlık "Hatırlatma: Aspirin", metin "08:00 dozunuz henüz alınmadı. Onaylamak için dokunun." Kimlik `<ilaç>-<saat>-<tarih>-t2`; dokununca o günün onay sayfası açılır.
+- Yalnızca **önümüzdeki 24 saatteki bekleyen dozlar** için kurulur. Plan doz kayıtlarını bilir (`ReminderContext`: telefondaki kayıtlar ve ayar); alınan ve atlanan doza ikinci hatırlatma kurulmaz. Her onay, atlama ve geri almadan sonra `DoseService` planı yeniden kurar; pencere her açılışta ve her kararda ileri kayar.
+- Ayarlar > Bildirimler > "İkinci hatırlatma": Açık / Kapalı kartları (varsayılan açık). Ayar telefonda kullanıcıya özel `u:<id>:reminderSettings` anahtarında (ADR-027); bozuksa varsayılan. Değişince plan yeniden kurulur. Aile telefonunda plan kayıtları bilmediği için ikinci hatırlatma kurulmaz.
+- **Bütçe sırası:** 1) tekrarlanan hatırlatmalar ve "tekrar almayın" bilgileri, 2) 24 saat içindeki süreli ilk hatırlatmalar, 3) ikinci hatırlatmalar, 4) kalan süreli ilk hatırlatmalar en yakından. Sığmayan ilk hatırlatma varsa kurulu son ilk hatırlatma "Uygulamayı açın" der; `remindersUntil` yalnızca ilk hatırlatmalara göre hesaplanır.
+
+### Sonuçlar
+
+- Uygulama 24 saatten uzun hiç açılmaz ve hiç onay yapılmazsa ikinci hatırlatmalar durur; ilk hatırlatmalar sürer.
+- Doz kayıtları okunamazsa plan onlarsız kurulur: ilk hatırlatmalar yine çalar, ikinci hatırlatma kurulmaz (yanlışlıkla alınmış doza çalmasın).
 
 ## ADR-032: Doz atlama
 
