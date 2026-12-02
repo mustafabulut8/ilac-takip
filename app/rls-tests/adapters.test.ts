@@ -91,6 +91,15 @@ describe('eşitleme sorguları (SyncApi)', () => {
     await rows.recordDose(log, 1);
     await rows.recordDose(log, 1);
     expect(await rows.fetch(row.id)).toMatchObject({ stock: 9 });
+
+    // Geri alma stoğu bir kez geri ekler; atlanan doz skip_dose ile gider, stok değişmez.
+    await rows.undoDose(log, 1);
+    await rows.undoDose(log, 1);
+    expect(await rows.fetch(row.id)).toMatchObject({ stock: 10 });
+    await rows.recordDose({ ...log, status: 'skipped' }, 0);
+    const { data } = await a.db.from('dose_logs').select('status').eq('id', log.id).single();
+    expect(data?.status).toBe('skipped');
+    expect(await rows.fetch(row.id)).toMatchObject({ stock: 10 });
   });
 });
 

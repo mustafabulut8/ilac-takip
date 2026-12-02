@@ -11,6 +11,7 @@ import { dayPeriodOf, type DayPeriod } from '@/utils/time';
 import { AppText } from './app-text';
 import { Banner } from './banner';
 import { Card } from './card';
+import { SkipDoseButton } from './dose-decision-buttons';
 import { FieldError } from './form/field-error';
 import { Icon } from './icon';
 import { IconButton } from './icon-button';
@@ -42,6 +43,7 @@ type DosePromptProps = {
   isSnoozed: boolean;
   onConfirm: () => void;
   onSnooze: () => void;
+  onSkip: () => Promise<unknown>;
   onClose: () => void;
 };
 
@@ -55,6 +57,7 @@ export function DosePrompt({
   isSnoozed,
   onConfirm,
   onSnooze,
+  onSkip,
   onClose,
 }: DosePromptProps) {
   const insets = useSafeAreaInsets();
@@ -141,6 +144,7 @@ export function DosePrompt({
           compact
           onPress={onSnooze}
         />
+        <SkipDoseButton onSkip={onSkip} />
       </View>
     </View>
   );

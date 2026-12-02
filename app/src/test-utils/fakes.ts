@@ -81,6 +81,13 @@ export class FakeStorage {
       );
       this.doseLogs = [...this.doseLogs, log];
     },
+    removeDose: async (log, medication) => {
+      this.write();
+      this.medications = this.medications.map((item) =>
+        item.id === medication.id ? medication : item,
+      );
+      this.doseLogs = this.doseLogs.filter((item) => item.id !== log.id);
+    },
   };
 
   /** İki repository birlikte: `MedicationService`'in istediği biçim. */
@@ -137,6 +144,7 @@ export class FakeMedicationRows implements MedicationRowsApi, SyncApi {
   readonly rejectWritesFor = new Set<string>();
   readonly delivered: { id: string; server_updated_at: string }[][] = [];
   readonly doses: { log: DoseLog; amount: number }[] = [];
+  readonly undone: { log: DoseLog; amount: number }[] = [];
   readonly cursors: (string | null)[] = [];
   /** true iken her istek ağ hatası verir. */
   offline = false;
@@ -201,6 +209,11 @@ export class FakeMedicationRows implements MedicationRowsApi, SyncApi {
   async recordDose(log: DoseLog, amount: number) {
     this.assertOnline();
     this.doses.push({ log, amount });
+  }
+
+  async undoDose(log: DoseLog, amount: number) {
+    this.assertOnline();
+    this.undone.push({ log, amount });
   }
 
   private assertOnline() {

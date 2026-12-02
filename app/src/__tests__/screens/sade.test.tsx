@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { MedicationsProvider } from '@/context/medications';
 import type { Medication } from '@/models';
@@ -111,5 +111,61 @@ describe('Sade ana ekran', () => {
   it('bugün başka doz yoksa bunu söyler', async () => {
     await renderHome([makeMedication({ schedule: { kind: 'weekdays', days: [2] } })]);
     expect(screen.getByText('Bugün için başka ilacınız yok.')).toBeTruthy();
+  });
+});
+
+describe('Sade mod: atla, geri al, çok erken', () => {
+  it('"Bu dozu atla" onay penceresiyle atlar; sıradaki doz gösterilir', async () => {
+    const storage = await renderHome([makeMedication()]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Bu dozu atla' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Evet, atla' }));
+
+    await waitFor(() =>
+      expect(storage.doseLogs).toEqual([expect.objectContaining({ status: 'skipped' })]),
+    );
+    expect(storage.medications[0]?.stock).toBe(10);
+    expect(screen.getByText('Bugün 0 / 2 ilaç alındı')).toBeTruthy();
+    expect(screen.getByText('Saat 20:00')).toBeTruthy();
+  });
+
+  it('onaydan sonra 10 saniye büyük "Geri al"; basınca doz yeniden gösterilir', async () => {
+    const storage = await renderHome([makeMedication()]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Aspirin ilacını aldım' }));
+    await waitFor(() => expect(screen.getByText('Aspirin alındı olarak kaydedildi.')).toBeTruthy());
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Geri al' }));
+
+    await waitFor(() => expect(storage.doseLogs).toEqual([]));
+    expect(storage.medications[0]?.stock).toBe(10);
+    expect(screen.queryByText('Aspirin alındı olarak kaydedildi.')).toBeNull();
+    expect(screen.getByText('Bugün 0 / 2 ilaç alındı')).toBeTruthy();
+  });
+
+  it('10 saniyeden sonra sıradaki dozun saatine kadar onaylı "Geri al" kalır', async () => {
+    const storage = await renderHome([makeMedication()]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Aspirin ilacını aldım' }));
+    await waitFor(() => expect(storage.doseLogs).toHaveLength(1));
+    await act(async () => {
+      jest.advanceTimersByTime(10_000);
+    });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Geri al' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Evet, geri al' }));
+
+    await waitFor(() => expect(storage.doseLogs).toEqual([]));
+  });
+
+  it('saatinden 2 saatten önce basınca sorar', async () => {
+    const storage = await renderHome([makeMedication({ times: ['20:00'] })]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Aspirin ilacını aldım' }));
+    expect(
+      screen.getByText('Bu dozun saati 20:00. Şimdi almak istediğinize emin misiniz?'),
+    ).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Hayır, yanlışlıkla bastım' }));
+    expect(storage.doseLogs).toEqual([]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Aspirin ilacını aldım' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Evet, aldım' }));
+    await waitFor(() => expect(storage.doseLogs).toHaveLength(1));
   });
 });

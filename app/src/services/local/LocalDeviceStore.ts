@@ -141,14 +141,18 @@ export class LocalDeviceStore {
     return records.items;
   }
 
-  /** Doz kaydını ve ilacın yeni halini tek `multiSet` ile birlikte yazar. */
-  async writeDose(log: DoseLog, medication: Medication) {
+  /**
+   * Doz kaydını ve ilacın yeni halini tek `multiSet` ile birlikte yazar. `remove` ile kayıt
+   * eklenmez, silinir ("Geri al").
+   */
+  async writeDose(log: DoseLog, medication: Medication, change: 'add' | 'remove' = 'add') {
     this.assertWritable();
     const snapshot = await this.snapshot();
     const medications = snapshot.medications.map((item) =>
       item.id === medication.id ? medication : item,
     );
-    const doseLogs = [...snapshot.doseLogs.filter((item) => item.id !== log.id), log];
+    const others = snapshot.doseLogs.filter((item) => item.id !== log.id);
+    const doseLogs = change === 'add' ? [...others, log] : others;
     await this.write([
       [KEYS.medications, JSON.stringify(medications)],
       [KEYS.doseLogs, JSON.stringify(doseLogs)],

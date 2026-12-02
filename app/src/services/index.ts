@@ -44,7 +44,7 @@ import { SyncService } from './SyncService';
 // hazır örnekler kullanılır.
 export type { AuthService } from './AuthService';
 export type { ConsentService, ConsentState } from './ConsentService';
-export type { DoseService } from './DoseService';
+export type { DoseService, DoseState } from './DoseService';
 export type { FamilySummary } from './family';
 export type { DaySummary, HistoryDay } from './HistoryService';
 export type { MedicationChanges, MedicationService } from './MedicationService';

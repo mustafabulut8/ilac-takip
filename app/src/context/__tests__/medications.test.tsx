@@ -30,6 +30,11 @@ function fakeServices() {
     },
     doses: {
       confirmDose: jest.fn().mockResolvedValue({ medications: [aspirin], doseLogs: [log] }),
+      skipDose: jest.fn().mockResolvedValue({
+        medications: [aspirin],
+        doseLogs: [{ ...log, status: 'skipped' }],
+      }),
+      undoDose: jest.fn().mockResolvedValue({ medications: [aspirin], doseLogs: [] }),
     },
     changes: {
       listener: null as ((medications: ReturnType<typeof makeMedication>[]) => void) | null,
@@ -105,6 +110,18 @@ describe('MedicationsProvider', () => {
     services.doses.confirmDose.mockResolvedValue(null);
     await act(() => result.current.confirmDose('ilac1', '2026-11-16', '08:00'));
     expect(result.current.doseLogs).toEqual([log]);
+  });
+
+  it('atlama ve geri alma kayıtları günceller', async () => {
+    const { result, services } = await setup();
+    await act(() => result.current.skipDose('ilac1', '2026-11-16', '08:00'));
+    expect(result.current.doseLogs).toEqual([{ ...log, status: 'skipped' }]);
+    await act(() => result.current.undoDose(log.id));
+    expect(result.current.doseLogs).toEqual([]);
+    expect(services.doses.undoDose).toHaveBeenCalledWith(
+      { medications: [aspirin], doseLogs: [{ ...log, status: 'skipped' }] },
+      log.id,
+    );
   });
 
   it('sağlayıcı dışında kullanılınca anlaşılır hata verir', async () => {

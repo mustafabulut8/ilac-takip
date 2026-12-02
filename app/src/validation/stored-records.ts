@@ -144,6 +144,8 @@ const doseLogRecordSchema = z.looseObject({
   date: nonEmptyTextSchema,
   time: nonEmptyTextSchema,
   takenAt: z.string().catch(''),
+  // Bilinmeyen durum değeri "alındı" sayılır: kayıt kaybolmaz, stok yeniden düşmez.
+  status: z.literal('skipped').optional().catch(undefined),
 });
 
 /** Kullanılamayan kayıt kayda yazılır; kullanıcı uyarısını depo verir. */

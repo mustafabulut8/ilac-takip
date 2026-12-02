@@ -144,7 +144,8 @@ export class SyncService {
         await this.send(remote, entry);
       } catch (error) {
         if (!(error instanceof StaleWriteError)) throw error;
-        const old = await this.applyLocally(entry.kind === 'dose' ? '' : entry.id, error.current);
+        const id = entry.kind === 'dose' || entry.kind === 'doseUndone' ? '' : entry.id;
+        const old = await this.applyLocally(id, error.current);
         if (old) changed.push(old);
       }
       await this.deps.outbox.remove(entry);
@@ -154,6 +155,7 @@ export class SyncService {
 
   private async send(remote: RemoteMedications, entry: OutboxEntry) {
     if (entry.kind === 'dose') return this.deps.api.recordDose(entry.log, entry.amount);
+    if (entry.kind === 'doseUndone') return this.deps.api.undoDose(entry.log, entry.amount);
     if (entry.kind === 'medicationDeleted') return remote.remove(entry.id, entry.at);
     const medication = (await this.deps.local.load()).items.find((item) => item.id === entry.id);
     // Bu arada telefonda silindiyse silme kaydı ayrıca gönderilir.

@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import * as Haptics from 'expo-haptics';
 
 import TakeDoseScreen from '@/app/aldim/[id]';
+import type { DoseLog } from '@/models';
 import { makeMedication } from '@/test-utils/fakes';
 import { makeMedicationsHarness } from '@/test-utils/providers';
 
@@ -14,9 +15,10 @@ jest.mock('@/hooks/useSnooze', () => ({
   useSnooze: () => ({ isSnoozed: false, error: null, snooze: jest.fn() }),
 }));
 jest.mock('@/hooks/useMedicationPhoto', () => ({ useMedicationPhoto: () => null }));
+const mockParams = { id: 'ilac1', time: '08:00', date: '2026-11-16' };
 jest.mock('expo-router', () => ({
   router: { canGoBack: () => true, back: jest.fn(), replace: jest.fn() },
-  useLocalSearchParams: () => ({ id: 'ilac1', time: '08:00', date: '2026-11-16' }),
+  useLocalSearchParams: () => mockParams,
 }));
 jest.mock('expo-haptics', () => ({
   notificationAsync: jest.fn().mockResolvedValue(undefined),
@@ -28,15 +30,21 @@ jest.mock('react-native-safe-area-context', () => ({
 
 const NOW = new Date(2026, 10, 16, 8, 10);
 
-async function renderScreen() {
+const { router } = jest.requireMock('expo-router');
+
+async function renderScreen(doseLogs: DoseLog[] = []) {
   jest.useFakeTimers({ now: NOW });
-  const harness = makeMedicationsHarness([makeMedication()], { now: () => NOW });
+  const harness = makeMedicationsHarness([makeMedication()], { now: () => NOW, doseLogs });
   await render(<TakeDoseScreen />, { wrapper: harness.wrapper });
   await waitFor(() => expect(screen.getByText('Aspirin')).toBeTruthy());
   return harness;
 }
 
-afterEach(() => jest.useRealTimers());
+afterEach(() => {
+  jest.useRealTimers();
+  jest.clearAllMocks();
+  mockParams.time = '08:00';
+});
 
 describe('İlaç zamanı ekranı', () => {
   it('"Aldım" dozu kaydeder, stoğu düşürür, titreşir ve tamamlandı ekranını açar', async () => {
@@ -57,5 +65,98 @@ describe('İlaç zamanı ekranı', () => {
     );
     expect(screen.queryByText('Tamamlandı')).toBeNull();
     await act(async () => {});
+  });
+});
+
+describe('İlaç zamanı: çok erken onay (ADR-030)', () => {
+  beforeEach(() => {
+    mockParams.time = '20:00';
+  });
+
+  it('saatinden 2 saatten önce basınca sorar; "Hayır" hiçbir şey yazmaz', async () => {
+    const { storage } = await renderScreen();
+    await fireEvent.press(screen.getByLabelText('Aspirin ilacını aldım'));
+
+    expect(
+      screen.getByText('Bu dozun saati 20:00. Şimdi almak istediğinize emin misiniz?'),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Hayır, yanlışlıkla bastım' }));
+
+    expect(storage.doseLogs).toEqual([]);
+    expect(router.back).toHaveBeenCalled();
+  });
+
+  it('"Evet, aldım" dozu kaydeder', async () => {
+    const { storage } = await renderScreen();
+    await fireEvent.press(screen.getByLabelText('Aspirin ilacını aldım'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Evet, aldım' }));
+
+    await waitFor(() => expect(screen.getByText('Tamamlandı')).toBeTruthy());
+    expect(storage.doseLogs).toHaveLength(1);
+  });
+});
+
+describe('İlaç zamanı: "Geri al" ve "Bu dozu atla"', () => {
+  it('onaydan sonra 10 saniye "Geri al": soru sormadan kaydı siler, stoğu geri ekler', async () => {
+    const { storage } = await renderScreen();
+    await fireEvent.press(screen.getByLabelText('Aspirin ilacını aldım'));
+    await waitFor(() => expect(screen.getByText('Tamamlandı')).toBeTruthy());
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Geri al' }));
+
+    await waitFor(() => expect(storage.doseLogs).toEqual([]));
+    expect(storage.medications[0]?.stock).toBe(10);
+    expect(router.back).toHaveBeenCalled();
+  });
+
+  it('10 saniye sonra hızlı düğme kalkar; gün içinde onay penceresiyle geri alınır', async () => {
+    const { storage } = await renderScreen();
+    await fireEvent.press(screen.getByLabelText('Aspirin ilacını aldım'));
+    await waitFor(() => expect(screen.getByText('Tamamlandı')).toBeTruthy());
+    await act(async () => {
+      jest.advanceTimersByTime(10_000);
+    });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Geri al' }));
+    expect(storage.doseLogs).toHaveLength(1);
+    expect(screen.getByText('Bu dozu alınmadı olarak işaretlemek istiyor musunuz?')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Evet, geri al' }));
+
+    await waitFor(() => expect(storage.doseLogs).toEqual([]));
+  });
+
+  it('önceki günün kaydı geri alınamaz', async () => {
+    mockParams.time = '08:00';
+    const old = {
+      id: 'ilac1_2026-11-15_08:00',
+      medicationId: 'ilac1',
+      date: '2026-11-15',
+      time: '08:00',
+      takenAt: new Date(2026, 10, 15, 8).toISOString(),
+    };
+    const original = mockParams.date;
+    mockParams.date = '2026-11-15';
+    try {
+      await renderScreen([old]);
+      expect(screen.getByText('Tamamlandı')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Geri al' })).toBeNull();
+    } finally {
+      mockParams.date = original;
+    }
+  });
+
+  it('"Bu dozu atla" onay penceresiyle atlar; stok değişmez, atlama geri alınabilir', async () => {
+    const { storage } = await renderScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Bu dozu atla' }));
+    expect(screen.getByText('Bu dozu atlamak istiyor musunuz?')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Evet, atla' }));
+
+    await waitFor(() => expect(screen.getByText('Bu doz atlandı')).toBeTruthy());
+    expect(storage.doseLogs).toEqual([expect.objectContaining({ status: 'skipped' })]);
+    expect(storage.medications[0]?.stock).toBe(10);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Atlamayı geri al' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Evet, geri al' }));
+    await waitFor(() => expect(storage.doseLogs).toEqual([]));
   });
 });

@@ -18,7 +18,9 @@ export type HistoryWeek = {
   days: HistoryDay[];
   taken: number;
   missed: number;
-  /** Yüzde; sonuçlanmış doz yoksa null. */
+  /** "Bu dozu atla" ile atlanan dozlar (ADR-032). */
+  skipped: number;
+  /** Yüzde: alınan / (alınan + kaçırılan + atlanan); sonuçlanmış doz yoksa null. */
   adherence: number | null;
 };
 
@@ -67,18 +69,22 @@ export class HistoryService {
     const all = days.flatMap(({ doses }) => doses);
     const taken = all.filter((dose) => dose.status === 'alindi').length;
     const missed = all.filter((dose) => dose.status === 'kacirildi').length;
-    const settled = taken + missed;
+    const skipped = all.filter((dose) => dose.status === 'atlandi').length;
+    // Atlanan doz alınmış sayılmaz; uyum payında yoktur, paydadadır.
+    const settled = taken + missed + skipped;
     return {
       days,
       taken,
       missed,
+      skipped,
       adherence: settled === 0 ? null : Math.round((taken / settled) * 100),
     };
   }
 
   private summaryOf(doses: Dose[]): DaySummary {
     const taken = doses.some((dose) => dose.status === 'alindi');
-    const missed = doses.some((dose) => dose.status === 'kacirildi');
+    // Atlanan doz gün özetinde alınmamış doz gibidir (gün "hepsi alındı" olmaz).
+    const missed = doses.some((dose) => dose.status === 'kacirildi' || dose.status === 'atlandi');
     const pending = doses.some((dose) => dose.status === 'bekliyor');
     if (missed) return taken || pending ? 'some' : 'none';
     return taken && !pending ? 'all' : 'open';

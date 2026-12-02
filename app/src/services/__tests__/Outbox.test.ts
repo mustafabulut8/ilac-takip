@@ -100,3 +100,44 @@ describe('OfflineFirst repository (önce telefon, sonra kuyruk)', () => {
     expect(await outbox.entries()).toEqual([]);
   });
 });
+
+describe('Outbox: atlama ve geri alma', () => {
+  const skipped = { ...log, status: 'skipped' as const };
+
+  it('gönderilmemiş onay geri alınırsa ikisi birbirini siler; sunucuya hiçbir şey gitmez', async () => {
+    const { outbox } = setup();
+    await outbox.enqueue({ kind: 'dose', log, amount: 1 });
+
+    await outbox.enqueue({ kind: 'doseUndone', log, amount: 1 });
+
+    expect(await outbox.entries()).toEqual([]);
+  });
+
+  it('gönderilmiş onayın geri alınması kuyruğa girer; sonra yeniden onay sırayla gider', async () => {
+    const { outbox } = setup();
+    await outbox.enqueue({ kind: 'doseUndone', log, amount: 1 });
+    await outbox.enqueue({ kind: 'dose', log, amount: 1 });
+
+    expect((await outbox.entries()).map((entry) => entry.kind)).toEqual(['doseUndone', 'dose']);
+  });
+
+  it('atlanan doz kuyrukta durumuyla saklanır', async () => {
+    const { outbox } = setup();
+    await outbox.enqueue({ kind: 'dose', log: skipped, amount: 0 });
+    expect(await outbox.entries()).toEqual([{ kind: 'dose', log: skipped, amount: 0 }]);
+  });
+
+  it('geri alma telefona yazılır ve geri eklenen miktarla kuyruğa girer', async () => {
+    const { local, doseLogs, outbox } = setup();
+    const medication = makeMedication({ id: 'ilac1', stock: 10 });
+    await local.add(medication);
+    await doseLogs.recordDose(log, { ...medication, stock: 9 });
+    await outbox.remove({ kind: 'dose', log, amount: 1 });
+
+    await doseLogs.removeDose(log, { ...medication, stock: 10 });
+
+    expect((await doseLogs.load()).items).toEqual([]);
+    expect((await local.load()).items[0]?.stock).toBe(10);
+    expect(await outbox.entries()).toEqual([{ kind: 'doseUndone', log, amount: 1 }]);
+  });
+});

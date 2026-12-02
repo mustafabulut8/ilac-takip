@@ -36,12 +36,19 @@ export class RemoteDoseLogRepository implements DoseLogRepository {
       'Dozu yalnızca yakınınız kendi telefonundan onaylayabilir.',
     );
   }
+
+  async removeDose(): Promise<void> {
+    throw new AppError(
+      'Aile tarafında doz geri alınamaz',
+      'Dozu yalnızca yakınınız kendi telefonundan geri alabilir.',
+    );
+  }
 }
 
 /** Satırları doz kayıtlarına çevirir; okunamayanları sayıp uyarır. */
 export function readDoseLogs(rows: unknown[]): Loaded<DoseLog> {
   const parsed = rows.map(parseDoseLogRow);
-  const items = parsed.filter((item): item is DoseLog => item !== null && item !== 'skipped');
+  const items = parsed.filter((item): item is DoseLog => item !== null);
   const invalid = parsed.filter((item) => item === null).length;
   return { items, warnings: invalid > 0 ? [`Sunucudaki ${invalid} doz kaydı okunamadı.`] : [] };
 }

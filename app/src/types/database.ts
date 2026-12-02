@@ -17,6 +17,7 @@ export type Database = {
           patient_id: string;
           relation_label: string;
         };
+        ComputedFields: never;
         Insert: {
           caregiver_id: string;
           created_at?: string;
@@ -55,6 +56,7 @@ export type Database = {
           reminders_until: string | null;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           last_synced_at?: string;
           owner_id: string;
@@ -89,6 +91,7 @@ export type Database = {
           status: string;
           taken_at: string | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id: string;
@@ -136,6 +139,7 @@ export type Database = {
           text_version: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           action: string;
           created_at?: string;
@@ -166,6 +170,7 @@ export type Database = {
           id: number;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           attempted_at?: string;
           id?: never;
@@ -197,6 +202,7 @@ export type Database = {
           used_at: string | null;
           used_by: string | null;
         };
+        ComputedFields: never;
         Insert: {
           code: string;
           created_at?: string;
@@ -242,7 +248,7 @@ export type Database = {
           deleted_at: string | null;
           delivered_at: string | null;
           dose: string;
-          duration: Json;
+          duration: NonNullable<Json>;
           form: string;
           id: string;
           location: string;
@@ -251,9 +257,9 @@ export type Database = {
           meal_timing: string;
           name: string;
           owner_id: string;
-          past_plans: Json;
+          past_plans: NonNullable<Json>;
           photo_path: string | null;
-          schedule: Json;
+          schedule: NonNullable<Json>;
           server_updated_at: string;
           start_date: string;
           stock: number;
@@ -261,6 +267,7 @@ export type Database = {
           unit: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           amount: number;
           created_at: string;
@@ -268,7 +275,7 @@ export type Database = {
           deleted_at?: string | null;
           delivered_at?: string | null;
           dose: string;
-          duration: Json;
+          duration: NonNullable<Json>;
           form: string;
           id: string;
           location?: string;
@@ -277,9 +284,9 @@ export type Database = {
           meal_timing: string;
           name: string;
           owner_id: string;
-          past_plans?: Json;
+          past_plans?: NonNullable<Json>;
           photo_path?: string | null;
-          schedule: Json;
+          schedule: NonNullable<Json>;
           server_updated_at?: string;
           start_date: string;
           stock: number;
@@ -294,7 +301,7 @@ export type Database = {
           deleted_at?: string | null;
           delivered_at?: string | null;
           dose?: string;
-          duration?: Json;
+          duration?: NonNullable<Json>;
           form?: string;
           id?: string;
           location?: string;
@@ -303,9 +310,9 @@ export type Database = {
           meal_timing?: string;
           name?: string;
           owner_id?: string;
-          past_plans?: Json;
+          past_plans?: NonNullable<Json>;
           photo_path?: string | null;
-          schedule?: Json;
+          schedule?: NonNullable<Json>;
           server_updated_at?: string;
           start_date?: string;
           stock?: number;
@@ -337,6 +344,7 @@ export type Database = {
           olusturma_zamani: string;
           rol: string;
         };
+        ComputedFields: never;
         Insert: {
           ad: string;
           id: string;
@@ -357,7 +365,7 @@ export type Database = {
     };
     Functions: {
       create_invite_code: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           code: string;
           expires_at: string;
@@ -387,7 +395,20 @@ export type Database = {
           status: string;
         }[];
       };
-      withdraw_health_consent: { Args: never; Returns: undefined };
+      skip_dose: {
+        Args: {
+          p_id: string;
+          p_medication_id: string;
+          p_scheduled_date: string;
+          p_scheduled_time: string;
+        };
+        Returns: boolean;
+      };
+      undo_dose: { Args: { p_amount: number; p_id: string }; Returns: boolean };
+      withdraw_health_consent: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;

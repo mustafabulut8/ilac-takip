@@ -26,6 +26,7 @@ const STATUS_ICON: Record<Dose['status'], IconName> = {
   kacirildi: 'close',
   bekliyor: 'clock',
   yarin: 'calendar',
+  atlandi: 'forward',
 };
 
 export const UNDELIVERED_NOTE = 'Henüz telefona ulaşmadı';

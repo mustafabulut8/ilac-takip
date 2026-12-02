@@ -13,7 +13,7 @@ export function takenTime(takenAt: string | undefined): string {
   return date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 }
 
-/** Alındı, Bekliyor, Kaçırıldı etiketi. Durum renkle birlikte ikon ve yazıyla da verilir. */
+/** Alındı, Atlandı, Bekliyor, Kaçırıldı etiketi. Durum renkle birlikte ikon ve yazıyla da verilir. */
 export function StatusChip({ dose }: { dose: Dose }) {
   return <Pill {...statusLook(dose)} />;
 }
@@ -41,6 +41,13 @@ export function statusLook(dose: Dose): StatusLook {
         color: Colors.textSecondary,
         background: Colors.neutralSoft,
         icon: 'calendar',
+      };
+    case 'atlandi':
+      return {
+        label: 'Atlandı',
+        color: Colors.textSecondary,
+        background: Colors.neutralSoft,
+        icon: 'forward',
       };
     case 'bekliyor':
       return {

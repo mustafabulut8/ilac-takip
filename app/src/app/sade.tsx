@@ -5,11 +5,13 @@ import { AppText } from '@/components/app-text';
 import { Banner } from '@/components/banner';
 import { ButtonBase } from '@/components/button-base';
 import { Card } from '@/components/card';
+import { SkipDoseButton, UndoDoseButton } from '@/components/dose-decision-buttons';
 import { HomeAlerts } from '@/components/home-alerts';
 import { Icon } from '@/components/icon';
 import { SettingsButton } from '@/components/settings-button';
 import { SimpleDoseCard } from '@/components/simple/simple-dose-card';
 import { SimpleProgress } from '@/components/simple/simple-progress';
+import { VeryEarlyPrompt } from '@/components/very-early-prompt';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { useSimpleHome } from '@/hooks/useSimpleHome';
@@ -26,6 +28,15 @@ export default function SimpleHomeScreen() {
   const { profile } = useAuth();
   const home = useSimpleHome();
   if (!home.isLoaded) return null;
+  if (home.askingVeryEarly && home.focus) {
+    return (
+      <VeryEarlyPrompt
+        time={home.focus.time}
+        onYes={home.confirmVeryEarly}
+        onNo={home.cancelVeryEarly}
+      />
+    );
+  }
 
   return (
     <ScrollView
@@ -50,6 +61,7 @@ export default function SimpleHomeScreen() {
       {home.lastTaken && (
         <Banner tone="success" icon="check" title={`${home.lastTaken} alındı olarak kaydedildi.`} />
       )}
+      {home.canUndoLast && <UndoDoseButton onUndo={home.undoLast} quick={home.quickUndo} />}
 
       <FocusSection home={home} />
 
@@ -89,6 +101,7 @@ function FocusSection({ home }: { home: SimpleHome }) {
         onPress={home.confirmFocus}
         style={styles.confirm}
       />
+      <SkipDoseButton onSkip={home.skipFocus} />
     </>
   );
 }

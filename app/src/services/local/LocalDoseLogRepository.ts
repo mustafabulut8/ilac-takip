@@ -18,4 +18,8 @@ export class LocalDoseLogRepository implements DoseLogRepository {
   recordDose(log: DoseLog, medication: Medication) {
     return this.device.writeDose(log, medication);
   }
+
+  removeDose(log: DoseLog, medication: Medication) {
+    return this.device.writeDose(log, medication, 'remove');
+  }
 }

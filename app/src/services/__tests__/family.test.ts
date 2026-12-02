@@ -39,7 +39,7 @@ function setup() {
 }
 
 describe('RemoteDoseLogRepository', () => {
-  it('alınan dozları okur; atlanan ve bozuk satırlar sayılmaz', async () => {
+  it('alınan ve atlanan dozları okur; bozuk satır sayılmaz', async () => {
     const { doseRows } = setup();
     doseRows.rows = [
       doseRow('a', '08:00'),
@@ -56,13 +56,22 @@ describe('RemoteDoseLogRepository', () => {
         time: '08:00',
         takenAt: `${today}T06:00:00Z`,
       },
+      {
+        id: `a_${today}_20:00`,
+        medicationId: 'a',
+        date: today,
+        time: '20:00',
+        takenAt: `${today}T06:00:00Z`,
+        status: 'skipped',
+      },
     ]);
     expect(loaded.warnings).toEqual(['Sunucudaki 1 doz kaydı okunamadı.']);
   });
 
-  it('aile yakını adına doz onaylayamaz', async () => {
+  it('aile yakını adına doz onaylayamaz ve geri alamaz', async () => {
     const repository = new RemoteDoseLogRepository(setup().doseRows, PATIENT, () => NOW);
     await expect(repository.recordDose()).rejects.toThrow();
+    await expect(repository.removeDose()).rejects.toThrow();
   });
 });
 

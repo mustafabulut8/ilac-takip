@@ -29,4 +29,6 @@ export interface DoseLogRepository {
    * ya hiçbiri. Biri yazılıp diğeri kaybolursa stok ile geçmiş birbirini tutmaz.
    */
   recordDose(log: DoseLog, medication: Medication): Promise<void>;
+  /** Kaydı siler ve ilacın (geri eklenmiş) stoğunu aynı işlemde yazar ("Geri al"). */
+  removeDose(log: DoseLog, medication: Medication): Promise<void>;
 }

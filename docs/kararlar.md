@@ -40,6 +40,8 @@ Numaralar eski numaralarla aynıdır: "N. karar", ADR-0NN demektir. Yeni karar e
 | ADR-027 | Hesaba özel yerel veri                                              | Kabul edildi                                                 |
 | ADR-028 | Güvenilirlik ilkesi: tıbbi yorum yok                                | Kabul edildi                                                 |
 | ADR-029 | WhatsApp bildirimi kapsam dışı                                      | Kabul edildi (gelecek çalışma)                               |
+| ADR-030 | Doz zamanlaması, çok erken sorusu ve "Geri al"                      | Kabul edildi                                                 |
+| ADR-032 | Doz atlama                                                          | Kabul edildi                                                 |
 | ADR-036 | Silinen ilaçların arşivi                                            | Kabul edildi; ADR-012'nin "Silinen ilaç" satırını değiştirir |
 
 ## ADR-001: iOS Push Notifications yetkisi kaldırıldı
@@ -800,3 +802,46 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 - Önce hatayı gösteren başarısız test yazıldı (`deleted-medication-history.integration.test.ts`), sonra düzeltildi.
 - Bozuk arşiv verisi diğer anahtarlar gibi yedeklenir, okunamayan kayıt atlanır; uygulama açılır.
 - Arşiv silinmez, zamanla büyür (ilaç başına bir kayıt).
+
+## ADR-030: Doz zamanlaması, çok erken sorusu ve "Geri al"
+
+**Tarih:** 2 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Aile ve doktor, dozun yalnızca alınıp alınmadığını değil, ne zaman alındığını da görmek istiyor. Yaşlı kullanıcı "Aldım"a yanlışlıkla ya da çok erken basabiliyor; yanlış kayıt stoğu düşürüyor ve ailede yanlış bilgi oluşturuyordu. Kaydı düzeltmenin yolu yoktu.
+
+### Karar
+
+- **Zamanlama saklanmaz, hesaplanır** (ADR-012 gibi): `doseTimingOf(doz saati, onay anı)`. Doz saatinden 30 dakika önce ve sonrası zamanında; 30 dakika–2 saat önce erken; 2 saatten önce çok erken; 30 dakikadan sonra geç. Sınırlar dahil zamanında/erken tarafındadır (tam 30 dk zamanında, tam 2 saat önce erken). 30 dakika, kaçırılma süresiyle aynı sabittir (`ON_TIME_WINDOW_MS`). "2 saatten fazla geç" ayrı sınıf değildir (`isLateOverTwoHours`, e-posta için).
+- Gösterim: "Erken alındı · 1 saat 10 dakika önce", "Geç alındı · 45 dakika sonra". Bugün, Geçmiş ve Aile Paneli'nde; zamanında alınan dozda ek yazı yok. Bu bir yorum değil, iki saatin farkıdır (ADR-028).
+- **Çok erken soru:** İlaç zamanı ve Sade ekranında tam ekran "Bu dozun saati 20:00. Şimdi almak istediğinize emin misiniz?", iki aynı boy büyük düğme: "Evet, aldım" / "Hayır, yanlışlıkla bastım". "Hayır" hiçbir şey yazmaz.
+- **Geri al:** Onaydan sonra 10 saniye soru sormadan; sonra dozun kendi günü bitene kadar onay penceresiyle (İlaç zamanı ekranı; Sade'de sıradaki dozun saati gelene kadar). Kayıt silinir, stok formun kuralıyla geri eklenir (`MedicationForm.stockAfterUndo`, sayılamayan formda değişmez, en fazla 999). Doz yeniden Bekliyor olur; süresi geçmişse Kaçırıldı.
+- **Depo:** `DoseLogRepository.removeDose(log, medication)` kayıt ve stoğu birlikte yazar (`recordDose`'un tersi). Kuyrukta `doseUndone` girer; **gönderilmemiş onay geri alınırsa ikisi birbirini siler** (sunucuya hiç gitmemiş dozun geri alınması hiç düşmemiş stoğu artırırdı). Geri almadan sonra yeniden onay gelirse ikisi sırayla kalır.
+- **Sunucu:** `undo_dose(p_id, p_amount)` (security invoker): sahibin kendi satırını siler ("Sahip doz kaydını siler" kuralı), satır "alındı" ise stoğu `least(stock + amount, 999)` yapar. İkinci istek stoğu değiştirmez. Stok `record_dose` ile aynı yoldan güncellenir: tetikleyici eski sürüm sanıp atlamaz, `delivered_at` boşalmaz (RLS testinde).
+
+### Sonuçlar
+
+- Yanlış onay yaşlı tarafından düzeltilebilir; aile yanlış bilgiyi kısa süre görebilir.
+- Önceki günün kaydı geri alınamaz; Geçmiş değişmez.
+- "Tekrar almayın" bildirimi bu kararın parçasıdır ve hatırlatma planlayıcısıyla birlikte gelir (tur3-plan A4).
+
+## ADR-032: Doz atlama
+
+**Tarih:** 2 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Doktor bir dozu kesmesini söyleyebilir ya da kullanıcı bilerek almayabilir. Bu doz "kaçırıldı" görünürse hem yanlış bilgi olur hem de aile gereksiz yere uyarılır.
+
+### Karar
+
+- `DoseLog`'a isteğe bağlı `status: 'skipped'` eklendi; yoksa doz alınmıştır. Mevcut alan adları ve `schemaVersion` değişmedi. Bilinmeyen durum değeri "alındı" sayılır. `takenAt` atlamada karar anıdır; sunucuya `taken_at = null` gider.
+- `DoseStatus`'a `atlandi` eklendi. Atlanan doz kaçırılmış sayılmaz, alınmış da sayılmaz: "Bugün 1 / 3" toplamında kalır, alınana eklenmez. Sade ekranın odağı sıradaki doza geçer. Stok değişmez.
+- "Bu dozu atla" İlaç zamanı ve Sade ekranında, onay penceresiyle; gerekçe sorulmaz (ADR-028). Atlama da "Geri al" ile kaldırılır ("Atlamayı geri al").
+- **Uyum:** alınan / (alınan + kaçırılan + atlanan). Geçmiş'te gri "Atlandı" ve uyum kartında "Atlanan doz: N".
+- **Sunucu:** `skip_dose` (security invoker; `record_dose` ile aynı sahiplik ve rıza kuralları). Aile tarafı atlanan dozu okur ve "Atlandı" gösterir.
+
+### Sonuçlar
+
+- Atlanan doz için kaçırılan doz uyarısı çıkmaz (sunucu görevi de aynı kuralı kullanacak).

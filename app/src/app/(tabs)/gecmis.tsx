@@ -43,6 +43,7 @@ export default function HistoryScreen() {
       <AdherenceCard
         adherence={week.adherence}
         missed={week.missed}
+        skipped={week.skipped}
         isCurrentWeek={!history.canGoForward}
       />
 

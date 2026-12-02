@@ -35,6 +35,8 @@ export interface SyncApi {
   markDelivered(items: DeliveredItem[]): Promise<void>;
   /** Doz onayı; sunucu stoğu `amount` kadar düşürür, aynı doz iki kez düşürmez. */
   recordDose(log: DoseLog, amount: number): Promise<void>;
+  /** "Geri al": kaydı siler, alınmış dozda `amount` kadar stoğu geri ekler (`undo_dose`). */
+  undoDose(log: DoseLog, amount: number): Promise<void>;
 }
 
 /** Sunucudaki `dose_logs` tablosu (gerçeği: `remote/SupabaseDoseLogRows`). */

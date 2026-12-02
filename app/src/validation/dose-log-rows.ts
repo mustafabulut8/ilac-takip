@@ -15,23 +15,22 @@ const doseLogRowSchema = z.object({
 });
 
 /**
- * Sunucudaki doz satırını telefondaki doz kaydına çevirir. Yalnızca alınan dozlar
- * kayıttır (ADR-012); "atlandı" (3. parça) şimdilik sayılmaz ve `skipped` döner.
- * Kullanılamayan satır `null`; kayda yazılır.
+ * Sunucudaki doz satırını telefondaki doz kaydına çevirir; atlanan doz `status: 'skipped'`
+ * ile gelir (ADR-032). Kullanılamayan satır `null`; kayda yazılır.
  */
-export function parseDoseLogRow(row: unknown): DoseLog | 'skipped' | null {
+export function parseDoseLogRow(row: unknown): DoseLog | null {
   const result = doseLogRowSchema.safeParse(row);
   if (!result.success) {
     logger.warn(`Sunucudaki doz satırı okunamadı: ${describeIssues(result.error)}`);
     return null;
   }
   const { id, medication_id, scheduled_date, scheduled_time, taken_at, status } = result.data;
-  if (status !== 'taken') return 'skipped';
   return {
     id,
     medicationId: medication_id,
     date: scheduled_date,
     time: scheduled_time,
     takenAt: taken_at ?? '',
+    ...(status === 'skipped' && { status }),
   };
 }
