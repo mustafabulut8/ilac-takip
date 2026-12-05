@@ -47,6 +47,7 @@ Numaralar eski numaralarla aynıdır: "N. karar", ADR-0NN demektir. Yeni karar e
 | ADR-034 | Bildirim kanalları ve e-posta servisi                               | Kabul edildi                                                 |
 | ADR-035 | Doktor için PDF uyum raporu                                         | Kabul edildi                                                 |
 | ADR-036 | Silinen ilaçların arşivi                                            | Kabul edildi; ADR-012'nin "Silinen ilaç" satırını değiştirir |
+| ADR-037 | Hesap silme                                                         | Kabul edildi                                                 |
 | ADR-038 | Profil düzenleme ve telefonun saat dilimi                           | Kabul edildi                                                 |
 
 ## ADR-001: iOS Push Notifications yetkisi kaldırıldı
@@ -972,3 +973,27 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 
 - Bağlı aile, profili okuyabildiği için hastanın saat dilimini de görür; düşük hassasiyetli bilgi sayıldı.
 - Yolculukta telefon açıldığında saat dilimi kendiliğinden güncellenir.
+
+## ADR-037: Hesap silme
+
+**Tarih:** 5 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- KVKK'da veri sahibi verisinin silinmesini isteyebilir; uygulama mağazaları da hesabın uygulama içinden silinebilmesini ister.
+- Kullanıcıyı silmek service_role anahtarı ister; bu anahtar uygulamaya giremez.
+- Yaşlı kullanıcı için yanlışlıkla silme ciddi bir kayıptır.
+
+### Karar
+
+- **Sunucu:** Edge Function `hesabi-sil`. Ağ geçidinin JWT denetimi kapalı; fonksiyon anahtarı Auth sunucusuna doğrulatır (`auth.getUser`) ve `iat` 5 dakikadan eskiyse `stale_session` ile reddeder. Önce `medication-photos/<kimlik>/` altındaki bütün dosyalar sayfa sayfa silinir (Storage, kullanıcı silinince dosyaları silmez); biri başarısız olursa kullanıcı silinmez (yarım silme yok). Sonra `auth.admin.deleteUser`. Profil silinince ilaçlar, doz kayıtları, telefon durumu, bağlantılar (iki yönde), davet kodları, rıza olayları, uyarılar, teslimatlar ve tercihler `on delete cascade` ile gider. Çekirdek saf fonksiyondur (`delete-account.ts`), Deno ile test edilir.
+- **Aile üyesinin eklediği ilaç:** yakının ilacı olarak kalır; `created_by` boşalır. Bu güncelleme `medications_before_write` tetikleyicisinde düzenleme sayılmaz (sürüm ve "telefona ulaştı" değişmez).
+- **Uygulama (`AccountDeletionService`):** internet yoksa ve şifre boşsa hiçbir şey yapılmaz. Şifre `signInWithPassword` ile doğrulanır (aynı zamanda taze oturum); yanlışsa "Şifre yanlış.". Sunucu silemezse telefondaki veri ve oturum yerinde kalır. Silindikten sonra telefonda eşitleme durur, hatırlatmalar, ilaç fotoğrafları ve kullanıcıya özel bütün anahtarlar (`u:<kimlik>:`) silinir, oturum kapanır; bu adımlardaki bir hata kaydedilir ama çıkışı durdurmaz. Hoş geldiniz ekranı "Hesabınız silindi" der.
+- **Arayüz:** Ayarlar > "Hesabımı sil" tam ekran onay: silinecekler sade dille, "Bu işlem geri alınamaz.", şifre alanı, kırmızı "Hesabımı kalıcı olarak sil" ve aynı boyda "Vazgeç".
+- **Rıza kayıtları** da silinir (onaylanan karar 6).
+
+### Sonuçlar
+
+- Gerçek kullanımda rıza kanıtının yasal saklama süresi boyunca tutulması gerekebilir; bu prototipte silme talebi öncelikli tutuldu.
+- Silme geri alınamaz; yedek veya bekleme süresi yoktur.
+- Fotoğraflar silinip kullanıcı silinemezse fotoğraflar gider, hesap kalır; kullanıcı yeniden denediğinde silme tamamlanır.

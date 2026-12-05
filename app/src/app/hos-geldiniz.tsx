@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
+import { AccountDeletedNotice } from '@/components/account-deleted-notice';
 import { PrimaryButton } from '@/components/primary-button';
 import { RolePicker } from '@/components/role-picker';
 import { TextLink } from '@/components/text-link';
@@ -23,6 +24,7 @@ export default function WelcomeScreen() {
         styles.content,
         { paddingTop: insets.top + Spacing.three, paddingBottom: insets.bottom + Spacing.four },
       ]}>
+      <AccountDeletedNotice />
       <View style={styles.brand}>
         <Image
           source={require('@/assets/images/icon.png')}

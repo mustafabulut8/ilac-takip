@@ -83,3 +83,10 @@ export interface FamilyAlertsApi {
   emailAlerts(userId: string): Promise<boolean | null>;
   setEmailAlerts(userId: string, enabled: boolean): Promise<void>;
 }
+
+/** Hesap silme (ADR-037): şifreyle yeniden doğrulama ve sunucu fonksiyonu `hesabi-sil`. */
+export interface AccountDeletionApi {
+  /** Şifreyi doğrular ve oturumu tazeler; yanlışsa `AuthError` (invalid_credentials). */
+  reauthenticate(email: string, password: string): Promise<void>;
+  deleteAccount(): Promise<void>;
+}

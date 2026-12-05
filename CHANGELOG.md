@@ -6,6 +6,7 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ### 3. parça (`feature/tur3`)
 
+- **Eklendi:** Ayarlar > "Hesabımı sil": şifreyle onaylanan kalıcı hesap silme; sunucudaki bütün veri, fotoğraflar ve telefondaki kullanıcı verisi silinir.
 - **Eklendi:** Doktor için PDF uyum raporu (Ayarlar > "Doktor için rapor"; aile için yakının sayfasında "Rapor oluştur"): son 7 gün, 30 gün, 3 ay veya özel dönem; alınan, kaçırılan ve atlanan sayıları ayrı ayrı.
 - **Eklendi:** Aile Paneli'nde "Son uyarılar": kaçırılan, çok erken ve 2 saatten fazla geç alınan dozlar; "Gördüm" ile kapanır.
 - **Eklendi:** Aile için Ayarlar > Bildirimler > "E-posta ile haber ver" (varsayılan açık).

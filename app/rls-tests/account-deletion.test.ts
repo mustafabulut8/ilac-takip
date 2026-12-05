@@ -32,7 +32,10 @@ async function throwawayAccount(role: 'standart' | 'aile') {
 
 async function deleteAccount(db: Db) {
   const { error } = await db.functions.invoke('hesabi-sil', { method: 'POST' });
-  return error;
+  if (!error) return null;
+  // Başarısızlıkta fonksiyonun hata kodu ("delete_failed" gibi) test çıktısında görünsün.
+  const body = await (error.context as Response | undefined)?.json?.().catch(() => null);
+  return (body as { error?: string } | null)?.error ?? error.message;
 }
 
 describe('hesap silme (Edge Function hesabi-sil)', () => {
@@ -43,7 +46,7 @@ describe('hesap silme (Edge Function hesabi-sil)', () => {
   it('hasta: rıza, ilaç ve doz kaydıyla birlikte silinir; bir daha giriş yapılamaz', async () => {
     const p = await throwawayAccount('standart');
     expect((await p.db.rpc('grant_health_consent', { p_text_version: 'test' })).error).toBeNull();
-    const medication = testMedication('sil-hasta', p.id);
+    const medication = testMedication(`sil-hasta-${Date.now()}`, p.id);
     expect((await p.db.from('medications').insert(medication)).error).toBeNull();
     expect(await deleteAccount(p.db)).toBeNull();
 
@@ -63,7 +66,7 @@ describe('hesap silme (Edge Function hesabi-sil)', () => {
       relationLabel: 'Annem',
     });
     const id = `rls-test-sil-aile-${Date.now()}`;
-    const row = { ...testMedication('x', a.id), id };
+    const row = { ...testMedication('x', a.id), id, deleted_at: null };
     expect(await new SupabaseMedicationRows(f.db).write(row)).toBe(true);
 
     expect(await deleteAccount(f.db)).toBeNull();

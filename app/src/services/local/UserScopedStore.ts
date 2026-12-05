@@ -18,6 +18,9 @@ const LEGACY_KEYS = [
 /** Kullanıcının kendi verisi varsa eski veri onun üzerine yazılmaz. */
 const DATA_KEYS = ['medications', 'doseLogs'] as const;
 
+/** Anahtarları listeleyebilen depo (AsyncStorage); hesap silmede gerekir. */
+type ScopedBase = KeyValueStore & { getAllKeys(): Promise<readonly string[]> };
+
 /** Kullanıcının anahtar öneki: `u:<kimlik>:medications` gibi. */
 export function scopedKey(userId: string, key: string) {
   return `u:${userId}:${key}`;
@@ -30,12 +33,12 @@ export function scopedKey(userId: string, key: string) {
  * ilaçları ve geçmişi yerinde durur.
  */
 export class UserScopedStore implements KeyValueStore {
-  private readonly base: KeyValueStore;
+  private readonly base: ScopedBase;
   private userId: string | null = null;
   /** Her kullanıcı için eski verinin taşınması bir kez denenir. */
   private readonly adoptions = new Map<string, Promise<void>>();
 
-  constructor(base: KeyValueStore) {
+  constructor(base: ScopedBase) {
     this.base = base;
   }
 
@@ -56,6 +59,16 @@ export class UserScopedStore implements KeyValueStore {
   async multiSet(pairs: [string, string][]) {
     const userId = await this.requireUser();
     return this.base.multiSet(pairs.map(([key, value]) => [scopedKey(userId, key), value]));
+  }
+
+  /**
+   * Hesap silinince (ADR-037) o kullanıcının bütün anahtarları. Oturum kapatmada değil,
+   * yalnızca hesap silmede çağrılır; diğer kullanıcıların verisine dokunmaz.
+   */
+  async removeUserData(userId: string) {
+    const prefix = scopedKey(userId, '');
+    const keys = (await this.base.getAllKeys()).filter((key) => key.startsWith(prefix));
+    if (keys.length > 0) await this.base.multiRemove(keys);
   }
 
   async multiRemove(keys: string[]) {

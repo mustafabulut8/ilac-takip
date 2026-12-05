@@ -500,6 +500,9 @@
   "functions": {
     "aile-bildirimi": {
       "verify_jwt": false
+    },
+    "hesabi-sil": {
+      "verify_jwt": false
     }
   }
 }

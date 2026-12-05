@@ -41,6 +41,10 @@ export class MemoryKeyValueStore implements KeyValueStore {
   keys() {
     return [...this.data.keys()];
   }
+
+  async getAllKeys() {
+    return this.keys();
+  }
 }
 
 /**

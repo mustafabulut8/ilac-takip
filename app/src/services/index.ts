@@ -1,3 +1,4 @@
+import { AccountDeletionService } from './AccountDeletionService';
 import { AdherenceReportService } from './AdherenceReportService';
 import { File } from 'expo-file-system';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -42,6 +43,7 @@ import { SupabaseConsentApi } from './remote/SupabaseConsentApi';
 import { SupabaseDeviceStatus } from './remote/SupabaseDeviceStatus';
 import { SupabaseDoseLogRows } from './remote/SupabaseDoseLogRows';
 import { SupabasePhotoStorage } from './remote/SupabasePhotoStorage';
+import { SupabaseAccountDeletion } from './remote/SupabaseAccountDeletion';
 import { SupabaseMedicationRows } from './remote/SupabaseMedicationRows';
 import type { DoseLogRepository, MedicationRepository } from './repositories';
 import { SyncService } from './SyncService';
@@ -203,6 +205,25 @@ export const authService = new AuthService(
  * eşitleme açılmaz (ADR-021).
  */
 /** Telefondaki etkin hesap: oturum değişince yerel depo, hatırlatmalar ve eşitleme ona geçer. */
+/** Hesap silme (ADR-037): sunucuda fonksiyon, telefonda kullanıcıya özel bütün veri. */
+export const accountDeletion = new AccountDeletionService({
+  api: new SupabaseAccountDeletion(supabase),
+  network: networkStatus,
+  sync: syncService,
+  reminders: notificationService,
+  localData: {
+    photoFiles: async () => {
+      const [active, archived] = await Promise.all([
+        local.medications.load(),
+        local.medications.loadArchived(),
+      ]);
+      return [...active.items, ...archived].map((item) => item.photoFile).filter(Boolean);
+    },
+    removeUserData: (userId) => userStore.removeUserData(userId),
+  },
+  photos: { deletePhoto: async (fileName) => photoService.deletePhoto(fileName) },
+  signOut: () => authService.signOut(),
+});
 export const accountSession = new AccountSession({
   store: userStore,
   device,

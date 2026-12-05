@@ -149,16 +149,25 @@ describe('Ayarlar > Bildirimler', () => {
     expect(router.push).toHaveBeenCalledWith('/bildirim-ayarlari');
   });
 
-  it('ilaç sahibi "Doktor için rapor" ekranını açar; aile üyesinde bu satır yok', async () => {
+  it('ilaç sahibi "Doktor için rapor" ekranını açar', async () => {
     const { router } = jest.requireMock('expo-router');
     mockAuth.profile = { id: 'u1', name: 'ayşe', role: 'standart', createdAt: '' };
-    const view = await render(<SettingsScreen />);
+    await render(<SettingsScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'Doktor için rapor' }));
     expect(router.push).toHaveBeenCalledWith('/rapor');
-    view.unmount();
+  });
 
+  it('aile üyesinde "Doktor için rapor" satırı yok', async () => {
     mockAuth.profile = { id: 'u1', name: 'ayşe', role: 'aile', createdAt: '' };
     await render(<SettingsScreen />);
     expect(screen.queryByRole('button', { name: 'Doktor için rapor' })).toBeNull();
+  });
+
+  it('"Hesabımı sil" silme ekranını açar', async () => {
+    const { router } = jest.requireMock('expo-router');
+    mockAuth.profile = { id: 'u1', name: 'ayşe', role: 'standart', createdAt: '' };
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Hesabımı sil' }));
+    expect(router.push).toHaveBeenCalledWith('/hesabi-sil');
   });
 });

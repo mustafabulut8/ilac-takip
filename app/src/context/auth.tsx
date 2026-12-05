@@ -4,7 +4,11 @@ import { AppState } from 'react-native';
 
 import { userMessageOf } from '@/errors';
 import type { Profile, SignUpInput, UserRole } from '@/models';
-import { authService as defaultAuthService, type AuthService } from '@/services';
+import {
+  accountDeletion as defaultAccountDeletion,
+  authService as defaultAuthService,
+  type AuthService,
+} from '@/services';
 import { logger } from '@/utils/logger';
 import { homeRouteOf, type HomeRoute } from '@/utils/routes';
 
@@ -27,6 +31,15 @@ type AuthContextValue = {
   updateName: (name: string) => Promise<void>;
   retryProfile: () => Promise<void>;
   finishOnboarding: () => void;
+  /** Şifreyle doğrulayıp hesabı kalıcı olarak siler (ADR-037). */
+  deleteAccount: (password: string) => Promise<void>;
+  /** Hesap az önce silindi; hoş geldiniz ekranı "Hesabınız silindi" der. */
+  accountDeleted: boolean;
+};
+
+/** Sağlayıcının hesap silme servisinden kullandığı kısım; testte sahtesi verilir. */
+type AccountDeletion = {
+  deleteAccount(input: { userId: string; email: string; password: string }): Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -53,9 +66,11 @@ export type AuthSessionService = Pick<
 export function AuthProvider({
   children,
   service = defaultAuthService,
+  deletion = defaultAccountDeletion,
 }: {
   children: ReactNode;
   service?: AuthSessionService;
+  deletion?: AccountDeletion;
 }) {
   const [isLoading, setIsLoading] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
@@ -63,6 +78,7 @@ export function AuthProvider({
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
   const [onboarding, setOnboarding] = useState(false);
+  const [accountDeleted, setAccountDeleted] = useState(false);
   // Aynı kullanıcı için profil yeniden istenmesin (belirteç yenilenince de olay gelir).
   const profileUserId = useRef<string | null>(null);
 
@@ -125,6 +141,7 @@ export function AuthProvider({
   const signUp = async (input: SignUpInput) => {
     // Profil gelir gelmez ana ekran yerine Bildirim İzni açılsın diye önce işaretlenir.
     setOnboarding(true);
+    setAccountDeleted(false);
     setProfileLoading(true);
     try {
       acceptProfile(await service.signUp(input));
@@ -140,17 +157,30 @@ export function AuthProvider({
     setProfileLoading(true);
     try {
       acceptProfile(await service.signIn(email, password));
+      setAccountDeleted(false);
     } finally {
       setProfileLoading(false);
     }
   };
 
-  const signOut = async () => {
-    await service.signOut();
+  const clearSession = () => {
     profileUserId.current = null;
     setProfile(null);
     setSession(null);
     setOnboarding(false);
+  };
+
+  const signOut = async () => {
+    await service.signOut();
+    clearSession();
+  };
+
+  const deleteAccount = async (password: string) => {
+    const user = session?.user;
+    if (!user) return;
+    await deletion.deleteAccount({ userId: user.id, email: user.email ?? '', password });
+    clearSession();
+    setAccountDeleted(true);
   };
 
   const updateRole = async (role: UserRole) => {
@@ -185,6 +215,8 @@ export function AuthProvider({
         updateName,
         retryProfile: loadProfile,
         finishOnboarding: () => setOnboarding(false),
+        deleteAccount,
+        accountDeleted,
       }}>
       {children}
     </AuthContext.Provider>

@@ -73,7 +73,7 @@
     "katman": "depcruise src --config .dependency-cruiser.cjs",
     "kullanilmayan": "knip --no-progress",
     "kontrol": "npm run typecheck && npm run lint && npm run katman && npm run kullanilmayan && npm run paylas -- --kontrol && npm run sunucu && npm test",
-    "sunucu": "cd ../supabase/functions && deno check aile-bildirimi/index.ts && deno test --allow-env --quiet aile-bildirimi",
+    "sunucu": "cd ../supabase/functions && deno check aile-bildirimi/index.ts hesabi-sil/index.ts && deno test --allow-env --quiet aile-bildirimi hesabi-sil",
     "paylas": "node scripts/share-rules.mjs",
     "test": "jest --coverage",
     "supabase": "supabase --workdir ..",

@@ -172,7 +172,12 @@ export default function SettingsScreen() {
         </Group>
         <Card style={styles.card}>
           <SettingsRow icon="logout" label="Çıkış yap" onPress={() => setConfirmingLogout(true)} />
-          <SettingsRow icon="trash" label="Hesabımı sil" soon danger />
+          <SettingsRow
+            icon="trash"
+            label="Hesabımı sil"
+            danger
+            onPress={() => router.push('/hesabi-sil')}
+          />
         </Card>
 
         {__DEV__ && <TestNotificationButton />}

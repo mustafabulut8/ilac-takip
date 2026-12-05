@@ -74,7 +74,6 @@ Deno.test(
     assertEquals(calls, [
       "list kisi1 0",
       "list kisi1 100",
-      "list kisi1 150",
       "remove 150 kisi1/ilac0-1.jpg",
       "delete kisi1",
     ]);
