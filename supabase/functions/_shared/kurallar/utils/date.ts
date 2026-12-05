@@ -54,6 +54,11 @@ export function formatDayMonth(date: Date) {
   return `${date.getDate()} ${MONTHS[date.getMonth()]}`;
 }
 
+/** "22 Kasım 2026" */
+export function formatDayMonthYear(date: Date) {
+  return `${formatDayMonth(date)} ${date.getFullYear()}`;
+}
+
 /** "22 Kasım Pazar" */
 export function formatLongDate(date: Date) {
   return `${formatDayMonth(date)} ${WEEKDAYS[date.getDay()]}`;

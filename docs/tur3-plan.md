@@ -228,6 +228,8 @@ class AlertDispatcher                        // kanalları sırayla dener; biri 
 
 **ADR-035:** PDF uyum raporu.
 
+**Uygulamada:** `@expo/ui` tarih seçicisi denenmedi; doğrudan büyük düğmeli ± gün/ay adımlayıcısı kullanıldı. `PdfExporter` için ayrı port (`ReportExporter`) eklenmedi: tek uygulaması var, kanca testi `@/services`'i sahteler (CLAUDE.md soyutlama kuralı). Aile verisi için `RemoteDoseLogRepository.loadSince` ve `MedicationRowsApi.listDeleted` eklendi.
+
 ---
 
 ## H. Hata: silinen ilacın dozları Geçmiş'te görünmüyor

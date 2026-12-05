@@ -10,3 +10,4 @@ export * from './care';
 export * from './archived-medication';
 export * from './reminder-settings';
 export * from './family-alert';
+export * from './adherence-report';

@@ -28,6 +28,20 @@ describe('RemoteMedicationRepository', () => {
     expect(loaded.warnings).toEqual(['Sunucudaki 1 ilaç okunamadı.']);
   });
 
+  it('silinmiş ilaçları silinme anıyla okur (rapor için, ADR-035)', async () => {
+    const { rows, repository } = setup();
+    rows.put(toMedicationRow(makeMedication({ id: 'a' }), OWNER));
+    rows.put({
+      ...toMedicationRow(makeMedication({ id: 'b', name: 'Vitamin D' }), OWNER),
+      deleted_at: NOW.toISOString(),
+    });
+    rows.put({ id: 'bozuk', owner_id: OWNER, deleted_at: NOW.toISOString() });
+    const archived = await repository.loadArchived();
+    expect(archived.map((item) => [item.id, item.name, item.deletedAt])).toEqual([
+      ['b', 'Vitamin D', NOW.toISOString()],
+    ]);
+  });
+
   it('ekleme ve güncelleme kişinin satırına yazılır', async () => {
     const { rows, repository } = setup();
     const medication = makeMedication({ updatedAt: '2026-11-27T08:00:00.000Z' });

@@ -177,6 +177,12 @@ export class FakeMedicationRows implements MedicationRowsApi, SyncApi {
     );
   }
 
+  async listDeleted(ownerId: string) {
+    return [...this.rows.values()].filter(
+      (row) => row.owner_id === ownerId && typeof row.deleted_at === 'string',
+    );
+  }
+
   async write(row: MedicationRow) {
     this.assertOnline();
     if (this.rejectWritesFor.has(row.id)) return false;

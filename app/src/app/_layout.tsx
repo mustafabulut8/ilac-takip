@@ -76,6 +76,11 @@ function AppStack() {
           <Stack.Screen name="ilac-ekle" options={{ gestureEnabled: false }} />
           <Stack.Screen name="ilac-duzenle/[id]" options={{ gestureEnabled: false }} />
         </Stack.Protected>
+        <Stack.Protected
+          guard={isHome(HOME_ROUTES.standart) || isHome(HOME_ROUTES.sade)}
+          redirectTo={homeRoute}>
+          <Stack.Screen name="rapor" />
+        </Stack.Protected>
         <Stack.Protected guard={isHome(HOME_ROUTES.sade)} redirectTo={homeRoute}>
           <Stack.Screen name="sade" />
         </Stack.Protected>

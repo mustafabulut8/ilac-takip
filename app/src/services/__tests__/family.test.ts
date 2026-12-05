@@ -134,6 +134,22 @@ describe('createFamilyServices: aile yakını için ilaç ekler', () => {
     expect(listener).toHaveBeenCalledWith([expect.objectContaining({ id: 'yeni' })]);
   });
 
+  it('rapor verisi: ilaçlar, silinmiş ilaçlar ve dönemin başından bu yana doz kayıtları', async () => {
+    const { rows, doseRows, photos } = setup();
+    rows.put(toMedicationRow(makeMedication({ id: 'a' }), PATIENT));
+    rows.put({
+      ...toMedicationRow(makeMedication({ id: 'b' }), PATIENT),
+      deleted_at: NOW.toISOString(),
+    });
+    doseRows.rows = [doseRow('a', '08:00')];
+    const family = createFamilyServices({ rows, doseRows, photos, now: () => NOW }, PATIENT);
+    const data = await family.reportData('2026-09-01');
+    expect(doseRows.since).toEqual(['2026-09-01']);
+    expect(data.medications.map((item) => item.id)).toEqual(['a']);
+    expect(data.archived.map((item) => item.id)).toEqual(['b']);
+    expect(data.doseLogs.map((log) => log.id)).toEqual([`a_${today}_08:00`]);
+  });
+
   it('doz onayı aile tarafında yoktur', async () => {
     const services = createFamilyServices({ ...setup(), now: () => NOW }, PATIENT);
     expect(await services.doses.confirmDose()).toBeNull();

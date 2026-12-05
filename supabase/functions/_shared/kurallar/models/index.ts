@@ -11,3 +11,4 @@ export * from './care.ts';
 export * from './archived-medication.ts';
 export * from './reminder-settings.ts';
 export * from './family-alert.ts';
+export * from './adherence-report.ts';

@@ -34,6 +34,17 @@ export class SupabaseMedicationRows implements MedicationRowsApi, SyncApi {
     return data;
   }
 
+  async listDeleted(ownerId: string): Promise<unknown[]> {
+    const { data, error } = await this.db
+      .from('medications')
+      .select('*')
+      .eq('owner_id', ownerId)
+      .not('deleted_at', 'is', null)
+      .order('created_at');
+    if (error) throw this.failure('Silinmiş ilaçlar sunucudan okunamadı', error);
+    return data;
+  }
+
   async write(row: MedicationRow): Promise<boolean> {
     const { data, error } = await this.db
       .from('medications')

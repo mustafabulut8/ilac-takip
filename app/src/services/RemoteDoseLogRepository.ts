@@ -30,6 +30,11 @@ export class RemoteDoseLogRepository implements DoseLogRepository {
     return readDoseLogs(await this.rows.list(this.ownerId, from));
   }
 
+  /** Rapor dönemi için: `fromDate` (YYYY-MM-DD) gününden bu yana kayıtlar. */
+  async loadSince(fromDate: string): Promise<Loaded<DoseLog>> {
+    return readDoseLogs(await this.rows.list(this.ownerId, fromDate));
+  }
+
   async recordDose(): Promise<void> {
     throw new AppError(
       'Aile tarafında doz onayı yoktur',

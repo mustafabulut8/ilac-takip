@@ -9,6 +9,8 @@ import type { MedicationRow } from '@/validation/medication-rows';
 export interface MedicationRowsApi {
   /** Kişinin silinmemiş ilaçları. */
   list(ownerId: string): Promise<unknown[]>;
+  /** Kişinin silinmiş ilaçları (`deleted_at` dolu); uyum raporu için (ADR-035). */
+  listDeleted(ownerId: string): Promise<unknown[]>;
   /**
    * Satırı ekler veya günceller. Sunucu yazmayı atladıysa (eski sürüm veya yetki yok)
    * `false` döner; hata fırlatmaz.

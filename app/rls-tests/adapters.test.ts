@@ -224,6 +224,13 @@ describe('Aile Paneli (SupabaseDoseLogRows + FamilyDashboardService + createFami
       expect(after.doses.find((dose) => dose.medication.id === medication.id)?.status).toBe(
         'alindi',
       );
+
+      // Rapor (ADR-035): aile silinmiş ilacı silinme anıyla ve dozunu okur.
+      expect(await familyRows.softDelete(medication.id, new Date().toISOString())).toBe(true);
+      const report = await family.reportData(today);
+      expect(report.medications.map((item) => item.id)).not.toContain(medication.id);
+      expect(report.archived.find((item) => item.id === medication.id)?.deletedAt).toBeTruthy();
+      expect(report.doseLogs.map((log) => log.medicationId)).toContain(medication.id);
     } finally {
       const link = (await patient.links(a.id)).find((item) => item.personId === b.id);
       if (link) await patient.removeLink(link.id);

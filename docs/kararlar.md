@@ -45,6 +45,7 @@ Numaralar eski numaralarla aynıdır: "N. karar", ADR-0NN demektir. Yeni karar e
 | ADR-032 | Doz atlama                                                          | Kabul edildi                                                 |
 | ADR-033 | Sunucu görevi, kural paylaşımı ve saat dilimi                       | Kabul edildi                                                 |
 | ADR-034 | Bildirim kanalları ve e-posta servisi                               | Kabul edildi                                                 |
+| ADR-035 | Doktor için PDF uyum raporu                                         | Kabul edildi                                                 |
 | ADR-036 | Silinen ilaçların arşivi                                            | Kabul edildi; ADR-012'nin "Silinen ilaç" satırını değiştirir |
 | ADR-038 | Profil düzenleme ve telefonun saat dilimi                           | Kabul edildi                                                 |
 
@@ -835,6 +836,32 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 - Servis değiştirmek tek adaptördür (`supabase/functions/aile-bildirimi/resend.ts`).
 - Teslim "en az bir kez"dir: görev e-postayı gönderip teslimatı yazamadan çökerse sonraki çalışmada aynı e-posta yeniden gidebilir. Gönderimden önce yazmak e-postanın hiç gitmemesi riskini getirirdi; yaşlı takibinde fazladan bir e-posta, gitmeyen bir e-postadan iyidir.
 - Bir aile üyesi e-postayı kapalıyken gelen uyarıdan sonraki 6 saat içinde tercihi açarsa o uyarının e-postası da gider.
+
+## ADR-035: Doktor için PDF uyum raporu
+
+**Tarih:** 5 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Doktor kontrolünde "ilaçlarınızı düzenli kullanıyor musunuz?" sorusuna hafızadan değil kayıttan cevap verilebilmeli.
+- Rapor hem kişinin kendisi hem aile üyesi tarafından oluşturulabilmeli; silinmiş ilaçların silinmeden önceki dozları da sayılmalı (ADR-036).
+- Uygulama tıbbi yorum yapmaz (ADR-028).
+
+### Karar
+
+- **Hesap:** `AdherenceReportService` (saf) dönemin günlerini `DoseCalculator.getDosesOn` ile dolaşır; yeni kural yazmaz. Uyum = alınan / (alınan + kaçırılan + atlanan); yanında alınan, kaçırılan ve atlanan sayıları ayrı ayrı, erken ve geç sayıları da yazılır (onaylanan karar 2). Bekleyen doz sayılmaz.
+- **İçerik:** ad, dönem, oluşturulma anı; ilaç listesi (doz, saatler, aç/tok; silinmiş ilaçta "(silindi: 12 Kasım)"); ilaç bazında ve toplam uyum; kaçırılan, atlanan, erken ve geç doz listeleri. Alt not: "Bu rapor hastanın uygulamada işaretlediği kayıtlara dayanır." Renkli değerlendirme veya "iyi/kötü" yok.
+- **HTML:** `utils/report-html.ts` (saf); bütün metinler kaçışlanır. Kâğıt için en küçük yazı 12pt; ekrandaki 18pt kuralı PDF'e uygulanmaz.
+- **PDF:** `PdfExporter` (adaptör) `expo-print` ile A4 PDF üretir, `expo-sharing` ile paylaşma penceresini açar. Tek uygulaması olduğu için arayüz eklenmedi; kanca testlerinde `@/services` sahtelenir.
+- **Dönem:** Son 7 gün, Son 30 gün (varsayılan), Son 3 ay, Özel. Özel dönemde küçük takvim yerine büyük "± 1 gün / ± 1 ay" düğmeleri (`DateStepper`); bitiş bugünü geçemez, aralık en fazla 1 yıl (`utils/report-period.ts`).
+- **Veri:** kişinin kendisi için telefondaki kayıtlar. Aile için yakının sunucudaki ilaçları, silinmiş ilaçları (`deleted_at` dolu satırlar; RLS zaten izin veriyor) ve dönemin başından bu yana doz kayıtları (`createFamilyServices.reportData`).
+- **Ekranlar:** Ayarlar > "Doktor için rapor" (sade ve standart) ve yakının ilaç sayfasında "Rapor oluştur"; ikisi aynı `AdherenceReportView`'u çizer.
+
+### Sonuçlar
+
+- Rapor, işaretlenmiş kayıtları sayar; ilacın gerçekten içildiğini bilmez. Bu sınır alt notta yazılıdır.
+- `@expo/ui` tarih seçicisi denenmedi; adımlayıcı yaşlı kullanıcı için daha büyük dokunma alanı verir. Uzak tarihe gitmek birkaç dokunuş ister.
+- `expo-print` ve `expo-sharing` yerel modüldür; yeni geliştirme derlemesi gerekir.
 
 ## ADR-036: Silinen ilaçların arşivi
 

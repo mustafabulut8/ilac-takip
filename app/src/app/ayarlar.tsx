@@ -150,6 +150,15 @@ export default function SettingsScreen() {
 
         <AccountGroup />
         {ownsMedications && <HealthDataGroup />}
+        {ownsMedications && (
+          <Group title="RAPOR">
+            <SettingsRow
+              icon="document"
+              label="Doktor için rapor"
+              onPress={() => router.push('/rapor')}
+            />
+          </Group>
+        )}
         <AppGroup />
         <Group title="GİZLİLİK">
           <SettingsRow

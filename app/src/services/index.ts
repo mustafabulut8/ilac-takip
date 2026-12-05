@@ -1,3 +1,4 @@
+import { AdherenceReportService } from './AdherenceReportService';
 import { File } from 'expo-file-system';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
@@ -18,6 +19,7 @@ import { DoseService } from './DoseService';
 import { createFamilyServices, FamilyDashboardService } from './family';
 import { HistoryService } from './HistoryService';
 import { MedicationService } from './MedicationService';
+import { PdfExporter } from './PdfExporter';
 import { NotificationService } from './NotificationService';
 import { OfflineFirstDoseLogRepository, OfflineFirstMedicationRepository, Outbox } from './Outbox';
 import { PhotoService } from './PhotoService';
@@ -161,6 +163,11 @@ export const consentService = new ConsentService(
   systemClock,
 );
 export const historyService = new HistoryService(doseCalculator);
+export const adherenceReports = new AdherenceReportService(doseCalculator);
+export const reportExporter = new PdfExporter();
+/** Aile: yakının rapor verisi (silinmiş ilaçlar dahil) sunucudan. */
+export const familyReportData = (patientId: string, fromDate: string) =>
+  familyServicesFor(patientId).reportData(fromDate);
 export const doseService = new DoseService(
   repositories.doseLogs,
   notificationService,
