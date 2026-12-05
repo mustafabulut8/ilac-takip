@@ -107,9 +107,19 @@ export class AlertDispatcher {
     this.channels = channels;
   }
 
-  async dispatch(alert: AlertToSend, recipient: Recipient, now: Date): Promise<Delivery[]> {
+  /**
+   * `only` verilirse yalnızca o kanallar denenir: önceki çalışmada çökme veya başarısız
+   * e-posta sonrası, zaten giden kanal yeniden gönderilmez.
+   */
+  async dispatch(
+    alert: AlertToSend,
+    recipient: Recipient,
+    now: Date,
+    only?: ReadonlySet<AlertChannelKind>,
+  ): Promise<Delivery[]> {
     const deliveries: Delivery[] = [];
     for (const channel of this.channels) {
+      if (only && !only.has(channel.kind)) continue;
       if (!channel.isEnabledFor(recipient)) continue;
       let error: string | null = null;
       try {

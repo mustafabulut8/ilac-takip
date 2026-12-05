@@ -75,8 +75,14 @@ function setup(timeZone: string, recipients: RecipientRow[] = [RECIPIENT]) {
       alerts.push(...fresh);
       return Promise.resolve({ data: fresh, error: null });
     },
+    recentAlerts: () => Promise.resolve({ data: alerts, error: null }),
+    deliveriesOf: (alertIds) =>
+      Promise.resolve({
+        data: deliveries.filter((row) => alertIds.includes(row.alert_id)),
+        error: null,
+      }),
     recipients: () => Promise.resolve({ data: recipients, error: null }),
-    insertDeliveries: (rows) => {
+    saveDeliveries: (rows) => {
       deliveries.push(...rows);
       return Promise.resolve({ data: null, error: null });
     },

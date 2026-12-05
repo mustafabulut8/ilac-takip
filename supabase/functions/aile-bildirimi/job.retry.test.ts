@@ -77,8 +77,10 @@ function setup() {
         data: [...deliveries.values()].filter((row) => alertIds.includes(row.alert_id)),
         error: null,
       }),
-    recipients: () =>
-      Promise.resolve({
+    recipients: () => {
+      // Uyarılar yazıldı, dağıtıma geçilirken görev çöktü.
+      if (state.crashOnDeliver) throw new Error('fonksiyon zaman aşımına uğradı');
+      return Promise.resolve({
         data: [
           {
             caregiver_id: 'aile-b',
@@ -89,9 +91,9 @@ function setup() {
           },
         ],
         error: null,
-      }),
+      });
+    },
     saveDeliveries: (rows) => {
-      if (state.crashOnDeliver) throw new Error('fonksiyon zaman aşımına uğradı');
       for (const row of rows)
         deliveries.set(`${row.alert_id}:${row.caregiver_id}:${row.channel}`, row);
       return Promise.resolve({ data: null, error: null });

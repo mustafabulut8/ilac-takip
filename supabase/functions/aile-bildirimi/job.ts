@@ -1,6 +1,9 @@
 // Sunucu görevinin işi (tur3-plan D1, E; ADR-033, ADR-034): hastaları, ilaçları ve doz
 // kayıtlarını okur, uygulamanın kurallarıyla (DoseAlertDetector) olayları bulur,
-// `family_alerts`'e yazar ve yeni olayları aile üyelerine kanallar üzerinden dağıtır.
+// `family_alerts`'e yazar ve aile üyelerine kanallar üzerinden dağıtır. Dağıtım kaldığı
+// yerden sürer: son 6 saatin uyarılarından bir aile üyesi × kanal için teslimatı olmayanlar
+// (görev yazıp dağıtmadan çöktüyse) ve başarısız e-postalar (en fazla 3 deneme) her
+// çalışmada tamamlanır. `alert_deliveries`'teki unique kısıt tekrarı engeller.
 // Kural ve metin burada yoktur; `_shared/kurallar` uygulamadan otomatik kopyadır.
 import {
   DoseAlertDetector,
@@ -48,6 +51,8 @@ export type DeliveryRow = {
   caregiver_id: string;
   channel: Delivery['channel'];
   error: string | null;
+  /** Kaçıncı deneme (1–3); başarısız e-posta sonraki çalışmada yeniden denenir. */
+  attempts: number;
 };
 
 /** Görevin veritabanından beklediği işlemler; gerçeği supabase-js, testte sahtesi. */
@@ -57,8 +62,12 @@ export interface AlertJobDb {
   doseLogs(patientId: string, from: string, to: string): PromiseLike<Result<unknown[]>>;
   /** Yalnızca yeni eklenen satırları döner (aynı doz ve olay zaten varsa eklenmez). */
   insertAlerts(rows: AlertRow[]): PromiseLike<Result<InsertedAlert[]>>;
+  /** Hastanın `since`'ten sonra yazılmış uyarıları (dağıtımı yarım kalmış olabilir). */
+  recentAlerts(patientId: string, since: string): PromiseLike<Result<InsertedAlert[]>>;
+  deliveriesOf(alertIds: string[]): PromiseLike<Result<DeliveryRow[]>>;
   recipients(patientId: string): PromiseLike<Result<RecipientRow[]>>;
-  insertDeliveries(rows: DeliveryRow[]): PromiseLike<Result<unknown>>;
+  /** Teslimatları yazar; aynı uyarı × aile üyesi × kanal varsa günceller (yeniden deneme). */
+  saveDeliveries(rows: DeliveryRow[]): PromiseLike<Result<unknown>>;
 }
 
 export type JobSummary = {
@@ -69,7 +78,12 @@ export type JobSummary = {
   failed: number;
 };
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+/** Dağıtımı yarım kalan uyarılara bu kadar geriye bakılır. */
+const RETRY_WINDOW_MS = 6 * HOUR_MS;
+/** Başarısız e-posta en fazla bu kadar denenir. */
+const MAX_EMAIL_ATTEMPTS = 3;
 const detector = new DoseAlertDetector();
 
 function isoDate(instant: number) {
@@ -126,7 +140,24 @@ function toRecipient(row: RecipientRow): Recipient {
   };
 }
 
-/** Yeni uyarıları aile üyelerine dağıtır; bağlantıdan önceki doz o kişiye gitmez. */
+const keyOf = (alertId: string, caregiverId: string, channel: string) =>
+  `${alertId}:${caregiverId}:${channel}`;
+
+/**
+ * Bu aile üyesine bu uyarı için hangi kanallar gönderilecek: hiç teslimatı olmayan kanal,
+ * ve başarısız olmuş, 3 denemeyi doldurmamış e-posta. Panel bir kez yazılır.
+ */
+function channelsToSend(existing: Map<string, DeliveryRow>, alertId: string, caregiverId: string) {
+  const channels = new Set<Delivery['channel']>();
+  if (!existing.has(keyOf(alertId, caregiverId, 'panel'))) channels.add('panel');
+  const email = existing.get(keyOf(alertId, caregiverId, 'email'));
+  if (!email || (email.error !== null && email.attempts < MAX_EMAIL_ATTEMPTS)) {
+    channels.add('email');
+  }
+  return channels;
+}
+
+/** Uyarıları aile üyelerine dağıtır; bağlantıdan önceki doz o kişiye gitmez. */
 async function deliver(
   db: AlertJobDb,
   dispatcher: AlertDispatcher,
@@ -134,12 +165,18 @@ async function deliver(
   alerts: InsertedAlert[],
   now: Date,
 ): Promise<DeliveryRow[]> {
+  const previous = unwrap(await db.deliveriesOf(alerts.map((alert) => alert.id))) ?? [];
+  const existing = new Map(
+    previous.map((row) => [keyOf(row.alert_id, row.caregiver_id, row.channel), row]),
+  );
   const rows = unwrap(await db.recipients(patient.patient_id)) ?? [];
   const deliveries: DeliveryRow[] = [];
   for (const row of rows) {
     const recipient = toRecipient(row);
     for (const alert of alerts) {
       if (Date.parse(alert.scheduled_at) < Date.parse(row.linked_at)) continue;
+      const channels = channelsToSend(existing, alert.id, row.caregiver_id);
+      if (channels.size === 0) continue;
       const sent = await dispatcher.dispatch(
         {
           id: alert.id,
@@ -153,6 +190,7 @@ async function deliver(
         },
         recipient,
         now,
+        channels,
       );
       deliveries.push(
         ...sent.map((item) => ({
@@ -160,6 +198,8 @@ async function deliver(
           caregiver_id: item.caregiverId,
           channel: item.channel,
           error: item.error,
+          attempts:
+            (existing.get(keyOf(item.alertId, item.caregiverId, item.channel))?.attempts ?? 0) + 1,
         })),
       );
     }
@@ -185,12 +225,13 @@ export async function runFamilyAlertJob(
     summary.patients += 1;
     try {
       const rows = await alertsOf(db, patient, now);
-      if (rows.length === 0) continue;
-      const inserted = unwrap(await db.insertAlerts(rows)) ?? [];
-      summary.inserted += inserted.length;
-      if (inserted.length === 0) continue;
-      const deliveries = await deliver(db, dispatcher, patient, inserted, now);
-      if (deliveries.length > 0) unwrap(await db.insertDeliveries(deliveries));
+      if (rows.length > 0) summary.inserted += (unwrap(await db.insertAlerts(rows)) ?? []).length;
+      // Yeni yazılanlar ve dağıtımı yarım kalanlar birlikte.
+      const since = new Date(now.getTime() - RETRY_WINDOW_MS).toISOString();
+      const alerts = unwrap(await db.recentAlerts(patient.patient_id, since)) ?? [];
+      if (alerts.length === 0) continue;
+      const deliveries = await deliver(db, dispatcher, patient, alerts, now);
+      if (deliveries.length > 0) unwrap(await db.saveDeliveries(deliveries));
       summary.deliveries += deliveries.length;
       summary.emailErrors += deliveries.filter((item) => item.error !== null).length;
     } catch (error) {

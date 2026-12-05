@@ -13,6 +13,9 @@ import {
 import { runFamilyAlertJob, type AlertJobDb } from './job.ts';
 import { ResendEmailSender } from './resend.ts';
 
+const ALERT_COLUMNS =
+  'id, patient_id, dose_id, medication_id, medication_name, kind, scheduled_at, taken_at';
+
 /** Alan adı doğrulanana kadar Resend'in deneme göndereni (tur3-plan F). */
 const DEFAULT_FROM = 'İlaç Takip <onboarding@resend.dev>';
 
@@ -47,14 +50,25 @@ function supabaseDb(): AlertJobDb {
       db
         .from('family_alerts')
         .upsert(rows, { onConflict: 'patient_id,dose_id,kind', ignoreDuplicates: true })
-        .select(
-          'id, patient_id, dose_id, medication_id, medication_name, kind, scheduled_at, taken_at',
-        ),
-    recipients: (patientId) => db.rpc('family_alert_recipients', { p_patient: patientId }),
-    insertDeliveries: (rows) =>
+        .select(ALERT_COLUMNS),
+    recentAlerts: (patientId, since) =>
+      db
+        .from('family_alerts')
+        .select(ALERT_COLUMNS)
+        .eq('patient_id', patientId)
+        .gte('created_at', since),
+    deliveriesOf: (alertIds) =>
       db
         .from('alert_deliveries')
-        .upsert(rows, { onConflict: 'alert_id,caregiver_id,channel', ignoreDuplicates: true }),
+        .select('alert_id, caregiver_id, channel, error, attempts')
+        .in('alert_id', alertIds),
+    recipients: (patientId) => db.rpc('family_alert_recipients', { p_patient: patientId }),
+    // Yeniden denemede aynı satır güncellenir (hata, deneme sayısı, gönderim anı).
+    saveDeliveries: (rows) =>
+      db.from('alert_deliveries').upsert(
+        rows.map((row) => ({ ...row, sent_at: new Date().toISOString() })),
+        { onConflict: 'alert_id,caregiver_id,channel' },
+      ),
   };
 }
 

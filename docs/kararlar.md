@@ -826,12 +826,15 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 - **E-posta tercihi:** `notification_preferences.email_alerts`, satır yoksa açık (onaylanan karar 1). Aile üyesi başına günde en fazla 20 başarılı e-posta; sonrası yalnızca panel.
 - **Alıcılar:** `family_alert_recipients()` (yalnızca service_role) e-posta adresini `auth.users`'tan okur; bağlantıdan önceki doz o kişiye gitmez.
 - **Panel:** "Son uyarılar" son 24 saatin görülmemiş panel teslimatlarıdır; Realtime ile güncellenir, "Gördüm" `seen_at`'i doldurur. Panelin kendi hesapladığı kaçırılan doz kartı, sunucu aynı doz için uyarı ürettiyse gösterilmez.
+- **Dağıtım kaldığı yerden sürer:** Her çalışmada son 6 saatte yazılmış uyarılar da ele alınır. Bir aile üyesi × kanal için teslimatı olmayan (görev uyarıyı yazıp dağıtmadan çöktüyse) kanallar gönderilir; başarısız e-posta sonraki çalışmada yeniden denenir (`attempts`, en fazla 3). Panel bir kez yazılır; `unique (alert_id, caregiver_id, channel)` tekrarı engeller.
 - **E-posta servisi:** Resend (HTTP API, tek `fetch`). Anahtar yalnızca Supabase secrets'ta (`RESEND_API_KEY`); yoksa e-posta kanalı kurulmaz, panel çalışır. Gönderen `ALERT_FROM` (varsayılan `onboarding@resend.dev`). Hata metnindeki e-posta adresleri kayda `<adres>` olarak yazılır.
 
 ### Sonuçlar
 
 - Alan adı olmadan Resend yalnızca hesabı açan adrese gönderir; başka adrese giden e-posta hata olarak kaydedilir, panel yine çalışır.
 - Servis değiştirmek tek adaptördür (`supabase/functions/aile-bildirimi/resend.ts`).
+- Teslim "en az bir kez"dir: görev e-postayı gönderip teslimatı yazamadan çökerse sonraki çalışmada aynı e-posta yeniden gidebilir. Gönderimden önce yazmak e-postanın hiç gitmemesi riskini getirirdi; yaşlı takibinde fazladan bir e-posta, gitmeyen bir e-postadan iyidir.
+- Bir aile üyesi e-postayı kapalıyken gelen uyarıdan sonraki 6 saat içinde tercihi açarsa o uyarının e-postası da gider.
 
 ## ADR-036: Silinen ilaçların arşivi
 

@@ -482,6 +482,25 @@ describe('uyarı teslimatları ve bildirim tercihi (3. parça E)', () => {
     await b.db.from('notification_preferences').update({ email_alerts: true }).eq('user_id', b.id);
   });
 
+  it('tercihin sahibi başka kişiye aktarılamaz', async () => {
+    await b.db.from('notification_preferences').upsert({ user_id: b.id, email_alerts: true });
+    expect(
+      (await b.db.from('notification_preferences').update({ user_id: c.id }).eq('user_id', b.id))
+        .error,
+    ).not.toBeNull();
+  });
+
+  it('aile üyesi deneme sayısını değiştiremez (yalnızca "Gördüm")', async () => {
+    expect(
+      (
+        await b.db
+          .from('alert_deliveries')
+          .update({ attempts: 1 } as never)
+          .eq('caregiver_id', b.id)
+      ).error,
+    ).not.toBeNull();
+  });
+
   it('görevin alıcı listesi oturumlu kullanıcıya kapalı (e-posta adresleri)', async () => {
     expect((await b.db.rpc('family_alert_recipients', { p_patient: a.id })).error?.code).toBe(
       '42501',

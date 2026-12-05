@@ -7,7 +7,10 @@ type Fetch = (input: string, init: RequestInit) => Promise<Response>;
 
 /** Hata metnindeki e-posta adresleri kayda yazılmaz. */
 function withoutAddresses(text: string) {
-  return text.replace(/[^\s"'<>()@]+@[^\s"'<>()@]+\.[^\s"'<>()@.]+(?:\.[^\s"'<>()@.]+)*/g, '<adres>');
+  return text.replace(
+    /[^\s"'<>()@]+@[^\s"'<>()@]+\.[^\s"'<>()@.]+(?:\.[^\s"'<>()@.]+)*/g,
+    '<adres>',
+  );
 }
 
 export class ResendEmailSender implements EmailSender {
