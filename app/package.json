@@ -70,12 +70,14 @@
     "typecheck": "tsc --noEmit",
     "katman": "depcruise src --config .dependency-cruiser.cjs",
     "kullanilmayan": "knip --no-progress",
-    "kontrol": "npm run typecheck && npm run lint && npm run katman && npm run kullanilmayan && npm test",
+    "kontrol": "npm run typecheck && npm run lint && npm run katman && npm run kullanilmayan && npm run paylas -- --kontrol && npm run sunucu && npm test",
+    "sunucu": "cd ../supabase/functions && deno check aile-bildirimi/index.ts && deno test --allow-env --quiet aile-bildirimi",
+    "paylas": "node scripts/share-rules.mjs",
     "test": "jest --coverage",
     "supabase": "supabase --workdir ..",
     "tipler": "(echo '// Bu dosya `npm run tipler` ile Supabase şemasından üretilir; elle değiştirmeyin.' && supabase --workdir .. gen types typescript --remote --schema public) > src/types/database.ts && prettier --write src/types/database.ts",
     "prepare": "cd .. && husky app/.husky",
-    "test:rls": "jest --config jest.rls.config.js --runInBand"
+    "test:rls": "node scripts/run-rls-tests.mjs"
   },
   "private": true,
   "jest": {

@@ -48,3 +48,6 @@ example
 !.env.example
 !.env.test.example
 coverage/
+
+# RLS test çıktıları (npm run test:rls; ara sıra düşen testin hata mesajı için)
+.test-logs/

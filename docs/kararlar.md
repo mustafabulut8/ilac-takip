@@ -43,6 +43,7 @@ Numaralar eski numaralarla aynıdır: "N. karar", ADR-0NN demektir. Yeni karar e
 | ADR-030 | Doz zamanlaması, çok erken sorusu ve "Geri al"                      | Kabul edildi                                                 |
 | ADR-031 | İkinci hatırlatma ve 60 bildirimlik bütçedeki yeri                  | Kabul edildi                                                 |
 | ADR-032 | Doz atlama                                                          | Kabul edildi                                                 |
+| ADR-033 | Sunucu görevi, kural paylaşımı ve saat dilimi                       | Kabul edildi                                                 |
 | ADR-036 | Silinen ilaçların arşivi                                            | Kabul edildi; ADR-012'nin "Silinen ilaç" satırını değiştirir |
 | ADR-038 | Profil düzenleme ve telefonun saat dilimi                           | Kabul edildi                                                 |
 
@@ -780,6 +781,33 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 
 - WhatsApp ileride tek bir kanal sınıfı eklenerek, diğer kodlar değişmeden desteklenebilir (gelecek çalışma).
 - Bitirme projesinde ücretli bir hizmete ve dış onay sürecine bağımlılık olmaz.
+
+## ADR-033: Sunucu görevi, kural paylaşımı ve saat dilimi
+
+**Tarih:** 5 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Aile, kaçırılan dozu yalnızca Aile Paneli'ni açınca görüyordu. Uygulama kapalıyken haber verebilmek için tespit sunucuda yapılmalı.
+- Doz kuralları (`DoseCalculator`, 30 dakika, zamanlama) uygulamada ve testli. Sunucuda ikinci bir kural seti (SQL veya ayrı kod) yazılırsa ikisi zamanla ayrışır.
+- Hastanın "08:00"ı saat dilimine bağlı bir andır; sunucu UTC'de çalışır.
+
+### Karar
+
+- **Akış:** `pg_cron` her 5 dakikada `private.call_family_alert_job()` ile Edge Function `aile-bildirimi`'ni çağırır (`pg_net`). Fonksiyon `family_alert_patients()` ile rızası geçerli, saat dilimi dolu ve bağlı aile üyesi olan hastaları alır; ilaçlarını (silinmemiş) ve son günlerin doz kayıtlarını okur; `DoseAlertDetector` ile olayları bulur; `family_alerts`'e `on conflict do nothing` ile yazar. Aynı doz ve olay için tek satır (`unique (patient_id, dose_id, kind)`).
+- **Olaylar:** kaçırıldı (saat + 30 dk, kayıt yok; atlanan hariç), çok erken alındı (2 saatten önce), 2 saatten fazla geç alındı.
+- **Taşma koruması:** yalnızca `max(ilk bağlantı anı, şimdi − 6 saat)` sonrasındaki dozlar; görev ilk açıldığında veya kesintiden sonra eski dozlar için uyarı yağmaz.
+- **Kural paylaşımı:** tek kaynak `app/src`. Giriş dosyası `src/domain/server-rules.ts`; `npm run paylas` import ağacını `supabase/functions/_shared/kurallar/`'a kopyalar (yollar Deno'ya çevrilir, `zod` → `npm:zod@<sürüm>`, her dosyada "elle değiştirmeyin" başlığı). İzin verilen klasörler `domain`, `models`, `services`, `utils`, `validation`, `types`, `errors`; başka klasör veya paket görülürse betik durur. `npm run kontrol` ve CI `paylas -- --kontrol` ile kopyanın güncelliğini, `npm run sunucu` ile Deno tip kontrolünü ve fonksiyon testlerini çalıştırır.
+- **Saat dilimi:** `WallClock` anları hastanın duvar saatine çevirir; hesap telefondakiyle birebir aynıdır. Saat dilimi boş olan hasta atlanır (ADR-038).
+- **Güvenlik:** fonksiyon `verify_jwt = false`, çağrıyı `x-cron-secret` başlığıyla sabit süreli karşılaştırmayla doğrular. Sır fonksiyonun secrets'ında (`CRON_SECRET`) ve Vault'ta (`aile_bildirimi_secret`, `aile_bildirimi_url`) durur; kodda ve migration'da yok. Veritabanına service_role ile bağlanır; bu anahtar yalnızca Edge Function ortamındadır. `family_alerts`'i yalnızca bağlı aile okur; uygulama yazamaz. `family_alert_patients()` yalnızca `service_role`'e açıktır (`has_health_consent` `private` şemasında olduğu için gerekti).
+- **Dil:** e-posta metni "kaçırdı" değil "uygulamada işaretlenmedi" der ve telefonun son bağlantı anını ekler (E bölümü; ADR-028).
+
+### Sonuçlar
+
+- Telefon internetsizken alınan doz sunucuya ulaşmamışsa yanlış "işaretlenmedi" uyarısı olabilir; metin bunu açıkça söyler.
+- Görev 5 dakikada bir çalıştığından uyarı en geç ~5 dakika gecikir.
+- Kanallara dağıtım (panel, e-posta) ve tercihler ADR-034'tedir.
+- Sırrı yenilemek: yeni değer hem `supabase secrets set CRON_SECRET=…` hem `vault.update_secret` ile yazılır.
 
 ## ADR-036: Silinen ilaçların arşivi
 

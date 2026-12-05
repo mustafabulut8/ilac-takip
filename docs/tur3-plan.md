@@ -144,6 +144,7 @@ pg_cron (*/5 dk) ──pg_net──▶ Edge Function `aile-bildirimi` (gizli ba�
 - `npm run paylas` betiği (`app/scripts/share-rules.mjs`): giriş dosyasının import ağacını dolaşır, dosyaları `supabase/functions/_shared/kurallar/` altına kopyalar, `@/…` yollarını Deno'nun anladığı göreli `.ts` yollarına çevirir, her dosyaya "Otomatik üretildi, elle değiştirmeyin" başlığı ekler. Ağaç `models/`, `utils/`, `services/` dışına çıkarsa veya izin verilmeyen paket (zod dışında) görürse hata verir.
 - `npm run paylas -- --kontrol` `npm run kontrol`'e ve CI'a eklenir: kopya kaynaktan farklıysa kontrol kırmızı olur (Supabase tiplerindeki `npm run tipler` mantığının aynısı).
 - Kuralların testleri Jest'te, kaynağın üzerinde çalışır; Edge Function yalnızca veri okuyan/yazan ince bir adaptördür.
+- **Uygulamada değişti:** Ağaç `validation/` (satır ayrıştırıcıları, zod), `types/` (üretilen Supabase tipleri) ve `errors/` klasörlerine de uzanıyor; hepsi saf koddur ve izin listesine eklendi. Hasta listesi için `family_alert_patients()` (yalnızca service_role) eklendi, çünkü rıza fonksiyonu `private` şemasında. `alert_deliveries` ve `notification_preferences` E ile birlikte gelecek.
 - Düşünülen ve elenenler: ayrı npm paketi/monorepo (Metro ve Expo yapılandırması büyür), Deno'nun dışarıdaki dosyayı doğrudan import etmesi (Supabase dağıtımı `supabase/functions` dışını paketlemeyebilir), SQL'de kuralı yeniden yazmak (ikinci kural seti).
 
 ### D3. Saat dilimi

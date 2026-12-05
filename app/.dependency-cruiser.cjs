@@ -12,7 +12,7 @@ const TESTS = '(^|/)(__tests__|test-utils)/';
  * bağlantıların kurulduğu index.ts) bu kuralın dışındadır.
  */
 const DOMAIN =
-  '^src/(models|validation|utils|errors|types)/|^src/services/(?!(index|supabase|NotificationService|PhotoService|AuthService|ProfileRepository)\\.ts$)[^/]+\\.ts$|^src/services/local/';
+  '^src/(domain|models|validation|utils|errors|types)/|^src/services/(?!(index|supabase|NotificationService|PhotoService|AuthService|ProfileRepository)\\.ts$)[^/]+\\.ts$|^src/services/local/';
 const PLATFORM =
   '^node_modules/(react|react-native|expo|expo-[^/]+|@expo|@react-native[^/]*|@supabase)/';
 

@@ -420,3 +420,32 @@ describe('rızanın geri alınması', () => {
     ).not.toBeNull();
   });
 });
+
+describe('aile uyarıları (family_alerts, 3. parça D)', () => {
+  const alert = {
+    patient_id: '',
+    dose_id: 'x_2026-12-05_08:00',
+    medication_id: 'x',
+    medication_name: 'Sahte',
+    kind: 'missed',
+    scheduled_at: '2026-12-05T05:00:00Z',
+  };
+
+  it('uyarıyı yalnızca sunucu görevi yazar: hasta, aile ve yabancı ekleyemez', async () => {
+    for (const client of [a, b, c]) {
+      const { error } = await client.db
+        .from('family_alerts')
+        .insert({ ...alert, patient_id: a.id });
+      expect(error).not.toBeNull();
+    }
+  });
+
+  it('aile ve yabancı okumada hata almaz; yabancı hiçbir uyarı görmez', async () => {
+    expect((await b.db.from('family_alerts').select('id').eq('patient_id', a.id)).error).toBeNull();
+    expect((await c.db.from('family_alerts').select('id')).data).toEqual([]);
+  });
+
+  it('görevin hasta listesi oturumlu kullanıcıya kapalı', async () => {
+    expect((await a.db.rpc('family_alert_patients')).error?.code).toBe('42501');
+  });
+});

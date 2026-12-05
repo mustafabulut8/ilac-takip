@@ -1,5 +1,6 @@
 # Her push ve pull request'te yerelde çalışan `npm run kontrol` zincirinin tamamı:
-# tip kontrolü, lint ve biçim, katman kuralları, kullanılmayan kod ve kapsam eşikli testler.
+# tip kontrolü, lint ve biçim, katman kuralları, kullanılmayan kod, sunucu kurallarının kopyası,
+# Edge Function testleri ve kapsam eşikli testler.
 name: Kontrol
 
 on:
@@ -20,6 +21,11 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
+
+      # Edge Function'ların tip kontrolü ve testleri (npm run sunucu) için.
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
 
       - name: Bağımlılıkları kur
         run: npm ci

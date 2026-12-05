@@ -131,6 +131,51 @@ export type Database = {
           },
         ];
       };
+      family_alerts: {
+        Row: {
+          created_at: string;
+          dose_id: string;
+          id: string;
+          kind: string;
+          medication_id: string;
+          medication_name: string;
+          patient_id: string;
+          scheduled_at: string;
+          taken_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          dose_id: string;
+          id?: string;
+          kind: string;
+          medication_id: string;
+          medication_name: string;
+          patient_id: string;
+          scheduled_at: string;
+          taken_at?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          dose_id?: string;
+          id?: string;
+          kind?: string;
+          medication_id?: string;
+          medication_name?: string;
+          patient_id?: string;
+          scheduled_at?: string;
+          taken_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'family_alerts_patient_id_fkey';
+            columns: ['patient_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       health_consent_events: {
         Row: {
           action: string;
@@ -372,6 +417,14 @@ export type Database = {
         Returns: {
           code: string;
           expires_at: string;
+        }[];
+      };
+      family_alert_patients: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          patient_id: string;
+          since: string;
+          time_zone: string;
         }[];
       };
       grant_health_consent: {
