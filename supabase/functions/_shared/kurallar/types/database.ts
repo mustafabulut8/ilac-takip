@@ -13,6 +13,7 @@ export type Database = {
       alert_deliveries: {
         Row: {
           alert_id: string;
+          attempts: number;
           caregiver_id: string;
           channel: string;
           error: string | null;
@@ -23,6 +24,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           alert_id: string;
+          attempts?: number;
           caregiver_id: string;
           channel: string;
           error?: string | null;
@@ -32,6 +34,7 @@ export type Database = {
         };
         Update: {
           alert_id?: string;
+          attempts?: number;
           caregiver_id?: string;
           channel?: string;
           error?: string | null;
