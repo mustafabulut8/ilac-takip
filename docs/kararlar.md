@@ -785,6 +785,70 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 - WhatsApp ileride tek bir kanal sınıfı eklenerek, diğer kodlar değişmeden desteklenebilir (gelecek çalışma).
 - Bitirme projesinde ücretli bir hizmete ve dış onay sürecine bağımlılık olmaz.
 
+## ADR-030: Doz zamanlaması, çok erken sorusu ve "Geri al"
+
+**Tarih:** 2 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Aile ve doktor, dozun yalnızca alınıp alınmadığını değil, ne zaman alındığını da görmek istiyor. Yaşlı kullanıcı "Aldım"a yanlışlıkla ya da çok erken basabiliyor; yanlış kayıt stoğu düşürüyor ve ailede yanlış bilgi oluşturuyordu. Kaydı düzeltmenin yolu yoktu.
+
+### Karar
+
+- **Zamanlama saklanmaz, hesaplanır** (ADR-012 gibi): `doseTimingOf(doz saati, onay anı)`. Doz saatinden 30 dakika önce ve sonrası zamanında; 30 dakika–2 saat önce erken; 2 saatten önce çok erken; 30 dakikadan sonra geç. Sınırlar dahil zamanında/erken tarafındadır (tam 30 dk zamanında, tam 2 saat önce erken). 30 dakika, kaçırılma süresiyle aynı sabittir (`ON_TIME_WINDOW_MS`). "2 saatten fazla geç" ayrı sınıf değildir (`isLateOverTwoHours`, e-posta için).
+- Gösterim: "Erken alındı · 1 saat 10 dakika önce", "Geç alındı · 45 dakika sonra". Bugün, Geçmiş ve Aile Paneli'nde; zamanında alınan dozda ek yazı yok. Bu bir yorum değil, iki saatin farkıdır (ADR-028).
+- **Çok erken soru:** İlaç zamanı ve Sade ekranında tam ekran "Bu dozun saati 20:00. Şimdi almak istediğinize emin misiniz?", iki aynı boy büyük düğme: "Evet, aldım" / "Hayır, yanlışlıkla bastım". "Hayır" hiçbir şey yazmaz.
+- **Geri al:** Onaydan sonra 10 saniye soru sormadan; sonra dozun kendi günü bitene kadar onay penceresiyle (İlaç zamanı ekranı; Sade'de sıradaki dozun saati gelene kadar). Kayıt silinir, stok formun kuralıyla geri eklenir (`MedicationForm.stockAfterUndo`, sayılamayan formda değişmez, en fazla 999). Doz yeniden Bekliyor olur; süresi geçmişse Kaçırıldı.
+- **Depo:** `DoseLogRepository.removeDose(log, medication)` kayıt ve stoğu birlikte yazar (`recordDose`'un tersi). Kuyrukta `doseUndone` girer; **gönderilmemiş onay geri alınırsa ikisi birbirini siler** (sunucuya hiç gitmemiş dozun geri alınması hiç düşmemiş stoğu artırırdı). Geri almadan sonra yeniden onay gelirse ikisi sırayla kalır.
+- **Sunucu:** `undo_dose(p_id, p_amount)` (security invoker): sahibin kendi satırını siler ("Sahip doz kaydını siler" kuralı), satır "alındı" ise stoğu `least(stock + amount, 999)` yapar. İkinci istek stoğu değiştirmez. Stok `record_dose` ile aynı yoldan güncellenir: tetikleyici eski sürüm sanıp atlamaz, `delivered_at` boşalmaz (RLS testinde).
+
+### Sonuçlar
+
+- Yanlış onay yaşlı tarafından düzeltilebilir; aile yanlış bilgiyi kısa süre görebilir.
+- Önceki günün kaydı geri alınamaz; Geçmiş değişmez.
+- **"Tekrar almayın" (A4):** Bugünkü dozu saatinden önce kaydedilen (erken alınan) saat için o günün tekrarlanan hatırlatması kaldırılır; doz saatinde tek seferlik bilgi bildirimi çalar: "Aspirin dozunu 06:30'da aldınız. Tekrar almayın." (kimlik `<ilaç>-<saat>-<tarih>-bilgi`; dokununca onay sayfası açılmaz, `data` boş). Tekrarlanan bildirimin tek günü iptal edilemediği için o saatin sonraki 7 günü tek tek kurulur; saat geçince plan tekrarlanana döner. Önceden atlanan dozun saatinde hiçbir şey çalmaz. Saatin eki (`'da/'de/'te/'ta`) okunuşa göre seçilir (`clockWithLocative`).
+
+## ADR-031: İkinci hatırlatma ve bütçedeki yeri
+
+**Tarih:** 2 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Yaşlı kullanıcı ilk bildirimi kaçırabiliyor (telefon başka odada, ses kısık). Doz 30 dakika sonra "kaçırıldı" sayılıyor ve aile bunu görüyor; arada bir hatırlatma daha bu sayıyı azaltır.
+- iOS en fazla 64 bekleyen bildirim tutar; ADR-026 toplamı 60'ta tutuyor. Tekrarlanan bildirimin tek günü iptal edilemez.
+
+### Karar
+
+- Doz saatinden 30 dakika sonra (kaçırılma anıyla aynı) tek seferlik ikinci hatırlatma: başlık "Hatırlatma: Aspirin", metin "08:00 dozunuz henüz alınmadı. Onaylamak için dokunun." Kimlik `<ilaç>-<saat>-<tarih>-t2`; dokununca o günün onay sayfası açılır.
+- Yalnızca **önümüzdeki 24 saatteki bekleyen dozlar** için kurulur. Plan doz kayıtlarını bilir (`ReminderContext`: telefondaki kayıtlar ve ayar); alınan ve atlanan doza ikinci hatırlatma kurulmaz. Her onay, atlama ve geri almadan sonra `DoseService` planı yeniden kurar; pencere her açılışta ve her kararda ileri kayar.
+- Ayarlar > Bildirimler > "İkinci hatırlatma": Açık / Kapalı kartları (varsayılan açık). Ayar telefonda kullanıcıya özel `u:<id>:reminderSettings` anahtarında (ADR-027); bozuksa varsayılan. Değişince plan yeniden kurulur. Aile telefonunda plan kayıtları bilmediği için ikinci hatırlatma kurulmaz.
+- **Bütçe sırası:** 1) tekrarlanan hatırlatmalar ve "tekrar almayın" bilgileri, 2) 24 saat içindeki süreli ilk hatırlatmalar, 3) ikinci hatırlatmalar, 4) kalan süreli ilk hatırlatmalar en yakından. Sığmayan ilk hatırlatma varsa kurulu son ilk hatırlatma "Uygulamayı açın" der; `remindersUntil` yalnızca ilk hatırlatmalara göre hesaplanır.
+
+### Sonuçlar
+
+- Uygulama 24 saatten uzun hiç açılmaz ve hiç onay yapılmazsa ikinci hatırlatmalar durur; ilk hatırlatmalar sürer.
+- Doz kayıtları okunamazsa plan onlarsız kurulur: ilk hatırlatmalar yine çalar, ikinci hatırlatma kurulmaz (yanlışlıkla alınmış doza çalmasın).
+
+## ADR-032: Doz atlama
+
+**Tarih:** 2 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Doktor bir dozu kesmesini söyleyebilir ya da kullanıcı bilerek almayabilir. Bu doz "kaçırıldı" görünürse hem yanlış bilgi olur hem de aile gereksiz yere uyarılır.
+
+### Karar
+
+- `DoseLog`'a isteğe bağlı `status: 'skipped'` eklendi; yoksa doz alınmıştır. Mevcut alan adları ve `schemaVersion` değişmedi. Bilinmeyen durum değeri "alındı" sayılır. `takenAt` atlamada karar anıdır; sunucuya `taken_at = null` gider.
+- `DoseStatus`'a `atlandi` eklendi. Atlanan doz kaçırılmış sayılmaz, alınmış da sayılmaz: "Bugün 1 / 3" toplamında kalır, alınana eklenmez. Sade ekranın odağı sıradaki doza geçer. Stok değişmez.
+- "Bu dozu atla" İlaç zamanı ve Sade ekranında, onay penceresiyle; gerekçe sorulmaz (ADR-028). Atlama da "Geri al" ile kaldırılır ("Atlamayı geri al").
+- **Uyum:** alınan / (alınan + kaçırılan + atlanan). Geçmiş'te gri "Atlandı" ve uyum kartında "Atlanan doz: N".
+- **Sunucu:** `skip_dose` (security invoker; `record_dose` ile aynı sahiplik ve rıza kuralları). Aile tarafı atlanan dozu okur ve "Atlandı" gösterir.
+
+### Sonuçlar
+
+- Atlanan doz için kaçırılan doz uyarısı çıkmaz (sunucu görevi de aynı kuralı kullanacak).
+
 ## ADR-033: Sunucu görevi, kural paylaşımı ve saat dilimi
 
 **Tarih:** 5 Aralık 2026 · **Durum:** Kabul edildi
@@ -888,92 +952,6 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 - Bozuk arşiv verisi diğer anahtarlar gibi yedeklenir, okunamayan kayıt atlanır; uygulama açılır.
 - Arşiv silinmez, zamanla büyür (ilaç başına bir kayıt).
 
-## ADR-030: Doz zamanlaması, çok erken sorusu ve "Geri al"
-
-**Tarih:** 2 Aralık 2026 · **Durum:** Kabul edildi
-
-### Bağlam
-
-- Aile ve doktor, dozun yalnızca alınıp alınmadığını değil, ne zaman alındığını da görmek istiyor. Yaşlı kullanıcı "Aldım"a yanlışlıkla ya da çok erken basabiliyor; yanlış kayıt stoğu düşürüyor ve ailede yanlış bilgi oluşturuyordu. Kaydı düzeltmenin yolu yoktu.
-
-### Karar
-
-- **Zamanlama saklanmaz, hesaplanır** (ADR-012 gibi): `doseTimingOf(doz saati, onay anı)`. Doz saatinden 30 dakika önce ve sonrası zamanında; 30 dakika–2 saat önce erken; 2 saatten önce çok erken; 30 dakikadan sonra geç. Sınırlar dahil zamanında/erken tarafındadır (tam 30 dk zamanında, tam 2 saat önce erken). 30 dakika, kaçırılma süresiyle aynı sabittir (`ON_TIME_WINDOW_MS`). "2 saatten fazla geç" ayrı sınıf değildir (`isLateOverTwoHours`, e-posta için).
-- Gösterim: "Erken alındı · 1 saat 10 dakika önce", "Geç alındı · 45 dakika sonra". Bugün, Geçmiş ve Aile Paneli'nde; zamanında alınan dozda ek yazı yok. Bu bir yorum değil, iki saatin farkıdır (ADR-028).
-- **Çok erken soru:** İlaç zamanı ve Sade ekranında tam ekran "Bu dozun saati 20:00. Şimdi almak istediğinize emin misiniz?", iki aynı boy büyük düğme: "Evet, aldım" / "Hayır, yanlışlıkla bastım". "Hayır" hiçbir şey yazmaz.
-- **Geri al:** Onaydan sonra 10 saniye soru sormadan; sonra dozun kendi günü bitene kadar onay penceresiyle (İlaç zamanı ekranı; Sade'de sıradaki dozun saati gelene kadar). Kayıt silinir, stok formun kuralıyla geri eklenir (`MedicationForm.stockAfterUndo`, sayılamayan formda değişmez, en fazla 999). Doz yeniden Bekliyor olur; süresi geçmişse Kaçırıldı.
-- **Depo:** `DoseLogRepository.removeDose(log, medication)` kayıt ve stoğu birlikte yazar (`recordDose`'un tersi). Kuyrukta `doseUndone` girer; **gönderilmemiş onay geri alınırsa ikisi birbirini siler** (sunucuya hiç gitmemiş dozun geri alınması hiç düşmemiş stoğu artırırdı). Geri almadan sonra yeniden onay gelirse ikisi sırayla kalır.
-- **Sunucu:** `undo_dose(p_id, p_amount)` (security invoker): sahibin kendi satırını siler ("Sahip doz kaydını siler" kuralı), satır "alındı" ise stoğu `least(stock + amount, 999)` yapar. İkinci istek stoğu değiştirmez. Stok `record_dose` ile aynı yoldan güncellenir: tetikleyici eski sürüm sanıp atlamaz, `delivered_at` boşalmaz (RLS testinde).
-
-### Sonuçlar
-
-- Yanlış onay yaşlı tarafından düzeltilebilir; aile yanlış bilgiyi kısa süre görebilir.
-- Önceki günün kaydı geri alınamaz; Geçmiş değişmez.
-- **"Tekrar almayın" (A4):** Bugünkü dozu saatinden önce kaydedilen (erken alınan) saat için o günün tekrarlanan hatırlatması kaldırılır; doz saatinde tek seferlik bilgi bildirimi çalar: "Aspirin dozunu 06:30'da aldınız. Tekrar almayın." (kimlik `<ilaç>-<saat>-<tarih>-bilgi`; dokununca onay sayfası açılmaz, `data` boş). Tekrarlanan bildirimin tek günü iptal edilemediği için o saatin sonraki 7 günü tek tek kurulur; saat geçince plan tekrarlanana döner. Önceden atlanan dozun saatinde hiçbir şey çalmaz. Saatin eki (`'da/'de/'te/'ta`) okunuşa göre seçilir (`clockWithLocative`).
-
-## ADR-031: İkinci hatırlatma ve bütçedeki yeri
-
-**Tarih:** 2 Aralık 2026 · **Durum:** Kabul edildi
-
-### Bağlam
-
-- Yaşlı kullanıcı ilk bildirimi kaçırabiliyor (telefon başka odada, ses kısık). Doz 30 dakika sonra "kaçırıldı" sayılıyor ve aile bunu görüyor; arada bir hatırlatma daha bu sayıyı azaltır.
-- iOS en fazla 64 bekleyen bildirim tutar; ADR-026 toplamı 60'ta tutuyor. Tekrarlanan bildirimin tek günü iptal edilemez.
-
-### Karar
-
-- Doz saatinden 30 dakika sonra (kaçırılma anıyla aynı) tek seferlik ikinci hatırlatma: başlık "Hatırlatma: Aspirin", metin "08:00 dozunuz henüz alınmadı. Onaylamak için dokunun." Kimlik `<ilaç>-<saat>-<tarih>-t2`; dokununca o günün onay sayfası açılır.
-- Yalnızca **önümüzdeki 24 saatteki bekleyen dozlar** için kurulur. Plan doz kayıtlarını bilir (`ReminderContext`: telefondaki kayıtlar ve ayar); alınan ve atlanan doza ikinci hatırlatma kurulmaz. Her onay, atlama ve geri almadan sonra `DoseService` planı yeniden kurar; pencere her açılışta ve her kararda ileri kayar.
-- Ayarlar > Bildirimler > "İkinci hatırlatma": Açık / Kapalı kartları (varsayılan açık). Ayar telefonda kullanıcıya özel `u:<id>:reminderSettings` anahtarında (ADR-027); bozuksa varsayılan. Değişince plan yeniden kurulur. Aile telefonunda plan kayıtları bilmediği için ikinci hatırlatma kurulmaz.
-- **Bütçe sırası:** 1) tekrarlanan hatırlatmalar ve "tekrar almayın" bilgileri, 2) 24 saat içindeki süreli ilk hatırlatmalar, 3) ikinci hatırlatmalar, 4) kalan süreli ilk hatırlatmalar en yakından. Sığmayan ilk hatırlatma varsa kurulu son ilk hatırlatma "Uygulamayı açın" der; `remindersUntil` yalnızca ilk hatırlatmalara göre hesaplanır.
-
-### Sonuçlar
-
-- Uygulama 24 saatten uzun hiç açılmaz ve hiç onay yapılmazsa ikinci hatırlatmalar durur; ilk hatırlatmalar sürer.
-- Doz kayıtları okunamazsa plan onlarsız kurulur: ilk hatırlatmalar yine çalar, ikinci hatırlatma kurulmaz (yanlışlıkla alınmış doza çalmasın).
-
-## ADR-032: Doz atlama
-
-**Tarih:** 2 Aralık 2026 · **Durum:** Kabul edildi
-
-### Bağlam
-
-- Doktor bir dozu kesmesini söyleyebilir ya da kullanıcı bilerek almayabilir. Bu doz "kaçırıldı" görünürse hem yanlış bilgi olur hem de aile gereksiz yere uyarılır.
-
-### Karar
-
-- `DoseLog`'a isteğe bağlı `status: 'skipped'` eklendi; yoksa doz alınmıştır. Mevcut alan adları ve `schemaVersion` değişmedi. Bilinmeyen durum değeri "alındı" sayılır. `takenAt` atlamada karar anıdır; sunucuya `taken_at = null` gider.
-- `DoseStatus`'a `atlandi` eklendi. Atlanan doz kaçırılmış sayılmaz, alınmış da sayılmaz: "Bugün 1 / 3" toplamında kalır, alınana eklenmez. Sade ekranın odağı sıradaki doza geçer. Stok değişmez.
-- "Bu dozu atla" İlaç zamanı ve Sade ekranında, onay penceresiyle; gerekçe sorulmaz (ADR-028). Atlama da "Geri al" ile kaldırılır ("Atlamayı geri al").
-- **Uyum:** alınan / (alınan + kaçırılan + atlanan). Geçmiş'te gri "Atlandı" ve uyum kartında "Atlanan doz: N".
-- **Sunucu:** `skip_dose` (security invoker; `record_dose` ile aynı sahiplik ve rıza kuralları). Aile tarafı atlanan dozu okur ve "Atlandı" gösterir.
-
-### Sonuçlar
-
-- Atlanan doz için kaçırılan doz uyarısı çıkmaz (sunucu görevi de aynı kuralı kullanacak).
-
-## ADR-038: Profil düzenleme ve telefonun saat dilimi
-
-**Tarih:** 5 Aralık 2026 · **Durum:** Kabul edildi
-
-### Bağlam
-
-- Ad yalnızca kayıtta yazılıyordu; yanlış yazılan ad düzeltilemiyordu.
-- Kaçırılan doz uyarısını sunucu görevi hesaplayacak (tur3-plan D). "08:00 dozu" hastanın saatine göre bir andır; sunucu hastanın saat dilimini bilmeli. Türkiye dışında (ör. Kıbrıs, kışın UTC+2) yaşayan kullanıcı da var.
-
-### Karar
-
-- **Ad:** Ayarlar > hesap kartındaki kalem → Profil ekranı. Kayıttaki ad kuralı tek fonksiyonda (`nameError`), ad `formatPersonName` ile biçimlenip `ProfileRepository.updateName` ile yazılır, cihaz kopyası güncellenir. Sade modda da aynı ekran.
-- **Saat dilimi:** `profiles.time_zone` (boş olabilir, **sabit varsayılan yok**). Telefon `Intl` ile okuduğu IANA adını `AuthService.loadProfile`'da (giriş, kayıt ve her açılış) profildekiyle karşılaştırır, farklıysa yazar. Yazılamazsa giriş bozulmaz, sonraki açılışta yeniden denenir. Saat dilimi `AuthService`'e fonksiyon olarak verilir (testte sabit değer).
-- Sunucuda tanınmayan ad tetikleyiciyle reddedilir; sütun düzeyindeki güncelleme izni yalnızca `time_zone` için genişletildi, kural aynı (yalnızca kendi satırı).
-- Saat dilimi boş olan hasta sunucu görevinde atlanır: yanlış saate göre uyarı vermektense hiç vermemek. Sunucu tarafının kullanımı ADR-033'tedir.
-- Plandaki ADR-030…037 numaraları korunmak için bu karar 038 numarasını aldı.
-
-### Sonuçlar
-
-- Bağlı aile, profili okuyabildiği için hastanın saat dilimini de görür; düşük hassasiyetli bilgi sayıldı.
-- Yolculukta telefon açıldığında saat dilimi kendiliğinden güncellenir.
-
 ## ADR-037: Hesap silme
 
 **Tarih:** 5 Aralık 2026 · **Durum:** Kabul edildi
@@ -997,3 +975,25 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 - Gerçek kullanımda rıza kanıtının yasal saklama süresi boyunca tutulması gerekebilir; bu prototipte silme talebi öncelikli tutuldu.
 - Silme geri alınamaz; yedek veya bekleme süresi yoktur.
 - Fotoğraflar silinip kullanıcı silinemezse fotoğraflar gider, hesap kalır; kullanıcı yeniden denediğinde silme tamamlanır.
+
+## ADR-038: Profil düzenleme ve telefonun saat dilimi
+
+**Tarih:** 5 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Ad yalnızca kayıtta yazılıyordu; yanlış yazılan ad düzeltilemiyordu.
+- Kaçırılan doz uyarısını sunucu görevi hesaplayacak (tur3-plan D). "08:00 dozu" hastanın saatine göre bir andır; sunucu hastanın saat dilimini bilmeli. Türkiye dışında (ör. Kıbrıs, kışın UTC+2) yaşayan kullanıcı da var.
+
+### Karar
+
+- **Ad:** Ayarlar > hesap kartındaki kalem → Profil ekranı. Kayıttaki ad kuralı tek fonksiyonda (`nameError`), ad `formatPersonName` ile biçimlenip `ProfileRepository.updateName` ile yazılır, cihaz kopyası güncellenir. Sade modda da aynı ekran.
+- **Saat dilimi:** `profiles.time_zone` (boş olabilir, **sabit varsayılan yok**). Telefon `Intl` ile okuduğu IANA adını `AuthService.loadProfile`'da (giriş, kayıt ve her açılış) profildekiyle karşılaştırır, farklıysa yazar. Yazılamazsa giriş bozulmaz, sonraki açılışta yeniden denenir. Saat dilimi `AuthService`'e fonksiyon olarak verilir (testte sabit değer).
+- Sunucuda tanınmayan ad tetikleyiciyle reddedilir; sütun düzeyindeki güncelleme izni yalnızca `time_zone` için genişletildi, kural aynı (yalnızca kendi satırı).
+- Saat dilimi boş olan hasta sunucu görevinde atlanır: yanlış saate göre uyarı vermektense hiç vermemek. Sunucu tarafının kullanımı ADR-033'tedir.
+- Plandaki ADR-030…037 numaraları korunmak için bu karar 038 numarasını aldı.
+
+### Sonuçlar
+
+- Bağlı aile, profili okuyabildiği için hastanın saat dilimini de görür; düşük hassasiyetli bilgi sayıldı.
+- Yolculukta telefon açıldığında saat dilimi kendiliğinden güncellenir.

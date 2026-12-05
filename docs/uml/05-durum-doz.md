@@ -1,6 +1,6 @@
 # 5. Durum diyagramı: bir dozun durumları
 
-Diyagram, bir dozun `DoseStatus` değerleri arasındaki geçişleri gösteriyor. Durumlar saklanmıyor, her seferinde hesaplanıyor (ADR-012). Telefonda yalnızca alınan doz `DoseLog` olarak var. `DoseCalculator.statusOf` kayıt varsa `alindi`, saat 30 dakikadan fazla geçtiyse `kacirildi`, aksi hâlde `bekliyor` döndürüyor. İlacın eklendiği gün, eklenmeden önceki saatler kaçırılmış sayılmıyor; `yarin` olarak işaretleniyor ve ilerlemeye katılmıyor. Kaçırılan doz sonradan onaylanabiliyor. Kesik çizgili ve «planlanan» durumlar 3. parçada gelecek. "Bu dozu atla" seçeneği `Atlandı` durumunu getirecek; sunucudaki `dose_logs.status` sütunu `skipped` değerini şimdiden kabul ediyor. Doz zamanlaması ise `Erken alındı` ve `Geç alındı` durumlarını ayıracak. "Geri al" dozu yeniden `Bekliyor` (ya da süresi geçmişse `Kaçırıldı`) durumuna döndürecek.
+Diyagram, bir dozun `DoseStatus` değerleri arasındaki geçişleri gösteriyor. Durumlar saklanmıyor, her seferinde hesaplanıyor (ADR-012). Telefonda yalnızca kararı verilmiş doz `DoseLog` olarak var: alınan doz kayıt, atlanan doz `status: 'skipped'` kaydı (ADR-032). `DoseCalculator` kayıt varsa `alindi` veya `atlandi`, saat 30 dakikadan fazla geçtiyse `kacirildi`, aksi hâlde `bekliyor` döndürüyor. İlacın eklendiği gün, eklenmeden önceki saatler kaçırılmış sayılmıyor; `yarin` olarak işaretleniyor ve ilerlemeye katılmıyor. Kaçırılan doz sonradan onaylanabiliyor veya atlanabiliyor. Alınan dozun zamanlaması (`DoseTiming`: zamanında, erken, çok erken, geç) ayrı bir durum değil; onay anı ile doz saatinden hesaplanan bir ek (ADR-030). "Geri al" kaydı siliyor ve doz yeniden hesaplanıyor: saat geçmediyse `bekliyor`, geçtiyse `kacirildi`. Geri alma yalnızca dozun kendi gününde yapılabiliyor.
 
 Çıktı: [`cikti/05-durum-doz.svg`](cikti/05-durum-doz.svg), [`cikti/05-durum-doz.png`](cikti/05-durum-doz.png)
 
@@ -12,27 +12,27 @@ stateDiagram-v2
   Yarin --> [*]: Gün biter (takip ertesi gün başlar)
 
   Bekliyor --> Alindi: "Aldım" (DoseLog yazılır)
+  Bekliyor --> Atlandi: "Bu dozu atla" (status skipped)
   Bekliyor --> Kacirildi: Saat + 30 dk geçti (MISSED_AFTER_MS)
   Kacirildi --> Alindi: Geç onay
+  Kacirildi --> Atlandi: "Bu dozu atla"
+  Alindi --> Bekliyor: "Geri al" (aynı gün, saat geçmediyse)
+  Alindi --> Kacirildi: "Geri al" (aynı gün, saat + 30 dk geçtiyse)
+  Atlandi --> Bekliyor: "Geri al"
   Alindi --> [*]
-
-  Bekliyor --> Atlandi: «planlanan» "Bu dozu atla"
-  Bekliyor --> ErkenAlindi: «planlanan» 30 dk'dan önce onay
-  Kacirildi --> GecAlindi: «planlanan» 30 dk'dan sonra onay
-  Alindi --> Bekliyor: «planlanan» "Geri al"
-  ErkenAlindi --> Bekliyor: «planlanan» "Geri al"
   Atlandi --> [*]
-  ErkenAlindi --> [*]
-  GecAlindi --> [*]
+
+  state Alindi {
+    direction LR
+    Zamaninda: Zamanında (±30 dk)
+    Erken: Erken (30 dk – 2 sa önce)
+    CokErken: Çok erken (2 sa'ten önce, soru sorulur)
+    Gec: Geç (30 dk'dan sonra)
+  }
 
   Yarin: Başlamadı (yarin)
   Bekliyor: Bekliyor (bekliyor)
-  Alindi: Alındı (alindi)
+  Alindi: Alındı (alindi) · zamanlaması hesaplanır
   Kacirildi: Kaçırıldı (kacirildi)
-  Atlandi: «planlanan» Atlandı (skipped)
-  ErkenAlindi: «planlanan» Erken / çok erken alındı
-  GecAlindi: «planlanan» Geç alındı
-
-  classDef planned fill:#f4f4f4,stroke:#777,stroke-dasharray:6 4,color:#444
-  class Atlandi, ErkenAlindi, GecAlindi planned
+  Atlandi: Atlandı (atlandi)
 ```

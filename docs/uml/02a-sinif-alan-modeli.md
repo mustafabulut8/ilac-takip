@@ -1,6 +1,6 @@
 # 2a. Sınıf diyagramı: alan modeli
 
-Diyagram, `src/models/` altındaki veri tiplerini ve aralarındaki ilişkileri gösteriyor. `Medication`, bir doz planını (`DosePlan`) genişletiyor. Plan değişince eski plan `pastPlans` içinde `PastPlan` olarak saklanıyor; böylece geçmiş günler değişmiyor (ADR-012). Veritabanına yalnızca alınan dozlar `DoseLog` olarak yazılıyor. `Dose` ve `DoseStatus` saklanmıyor, `DoseCalculator` saatten hesaplıyor. `doseLogIdOf` deterministik bir kimlik üretiyor; bu yüzden bir doz iki kez onaylanamıyor. İlacın türe göre değişen davranışı `MedicationForm` sınıf ailesinde; ayrıntısı 2b'de. Hesap tarafında `Profile`, `UserRole`, `CareLink` ve `InviteCode` var. Kesik çizgili kutular 3. parçada gelecek doz zamanlaması ve "Bu dozu atla" için planlanan durumlar; koddaki adları henüz belli değil.
+Diyagram, `src/models/` altındaki veri tiplerini ve aralarındaki ilişkileri gösteriyor. `Medication`, bir doz planını (`DosePlan`) genişletiyor. Plan değişince eski plan `pastPlans` içinde `PastPlan` olarak saklanıyor; böylece geçmiş günler değişmiyor (ADR-012). Veritabanına yalnızca kararı verilmiş dozlar `DoseLog` olarak yazılıyor: alınan doz ve `status: 'skipped'` ile atlanan doz (ADR-032). `Dose` ve `DoseStatus` saklanmıyor, `DoseCalculator` saatten hesaplıyor. `doseLogIdOf` deterministik bir kimlik üretiyor; bu yüzden bir doz iki kez onaylanamıyor. İlacın türe göre değişen davranışı `MedicationForm` sınıf ailesinde; ayrıntısı 2b'de. Alınan dozun zamanlaması `DoseTiming` da saklanmıyor; onay anı ile doz saatinden `doseTimingOf` hesaplıyor (ADR-030). Silinen ilaç `ArchivedMedication` olarak silinme anıyla tutuluyor; Geçmiş ve rapor silinmeden önceki dozları sayıyor (ADR-036). 3. parçanın diğer modelleri: `ReminderSettings` (ikinci hatırlatma, ADR-031), `FamilyAlertNotice` (aileye giden uyarı, ADR-034) ve `AdherenceReport` (PDF raporu, ADR-035). Hesap tarafında `Profile` (saat dilimiyle, ADR-038), `UserRole`, `CareLink` ve `InviteCode` var.
 
 Çıktı: [`cikti/02a-sinif-alan-modeli.svg`](cikti/02a-sinif-alan-modeli.svg), [`cikti/02a-sinif-alan-modeli.png`](cikti/02a-sinif-alan-modeli.png)
 
@@ -60,6 +60,39 @@ classDiagram
     +date: string
     +time: string
     +takenAt: string
+    +status?: skipped
+  }
+  class ArchivedMedication {
+    <<type>>
+    Medication &
+    +deletedAt: string
+  }
+  class DoseTiming {
+    <<type>>
+    +kind: zamaninda | erken | cok-erken | gec
+    +offsetMs: number
+  }
+  class ReminderSettings {
+    <<type>>
+    +secondReminder: boolean
+  }
+  class FamilyAlertNotice {
+    <<type>>
+    +kind: missed | very_early | late_over_2h
+    +medicationName: string
+    +scheduledAt: string
+    +takenAt: string?
+    +deliveryId: string
+    +patientId: string
+    +doseId: string
+  }
+  class AdherenceReport {
+    <<type>>
+    +patientName: string
+    +period: ReportPeriod
+    +medications: ReportMedication[]
+    +total: ReportCounts
+    +missed / skipped / early / late
   }
   class Dose {
     <<type>>
@@ -68,17 +101,15 @@ classDiagram
     +time: string
     +status: DoseStatus
     +takenAt?: string
+    +timing?: DoseTiming
   }
   class DoseStatus {
     <<enumeration>>
     bekliyor
     alindi
     kacirildi
-    yarin
-  }
-  class PlannedStatus["Doz durumu eki «planlanan»"] {
     atlandi
-    erken / cok erken / gec alindi
+    yarin
   }
   class MedicationForm {
     <<abstract>>
@@ -88,6 +119,7 @@ classDiagram
     +id: string
     +name: string
     +role: UserRole
+    +timeZone?: string
     +createdAt: string
   }
   class UserRole {
@@ -121,12 +153,14 @@ classDiagram
   DoseLog "0..*" --> "1" Medication : medicationId
   Dose "0..*" --> "1" Medication
   Dose --> DoseStatus
-  Dose ..> DoseLog : alindi ise kaydı var
-  DoseStatus .. PlannedStatus : 3. parça
+  Dose ..> DoseLog : alindi / atlandi ise kaydı var
+  Dose --> DoseTiming : alindi ise timing
+  Medication <|-- ArchivedMedication : Medication &
+  AdherenceReport ..> Dose : sayılır
+  FamilyAlertNotice ..> Dose : doseId
   Profile --> UserRole
   CareLink --> UserRole
   Profile "1" -- "0..*" CareLink : bağlı kişiler
   Profile "1" -- "0..1" InviteCode : geçerli kod
 
-  style PlannedStatus fill:#f4f4f4,stroke:#777,stroke-dasharray:6 4
 ```

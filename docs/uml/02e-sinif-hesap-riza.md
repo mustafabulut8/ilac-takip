@@ -1,6 +1,6 @@
 # 2e. Sınıf diyagramı: hesap, oturum, rıza ve eşleştirme
 
-Diyagram, hesapla ilgili servisleri gösteriyor. `AuthService` Supabase Auth'u yalnızca `AuthApi` arayüzü üzerinden görüyor. Profili `ProfileRepository`'den okuyor ve `ProfileCache` ile telefonda saklıyor; böylece uygulama internetsiz de doğru ana ekranla açılıyor (ADR-018). `AccountSession`, hesap değişince eşitlemeyi durduruyor, önceki kullanıcının hatırlatmalarını kaldırıyor ve yerel depoyu yeni kullanıcıya geçiriyor (ADR-027). Bağımlılıklarını yapısal tiplerle (`setUser`, `reset`, `stop`, `clearAll`) alıyor. `ConsentService` rızayı sunucuya yazıyor ve geri alınınca eşitlemeyi kapatıyor (ADR-021). `CareService` davet kodunu üretiyor ve kodu kullanıyor (ADR-023). İnternet gerektiren işlemlerden önce `NetworkStatus` ile bağlantıyı denetliyor. Supabase bağımlılığı yalnızca `services/remote/` altındaki adaptörlerde.
+Diyagram, hesapla ilgili servisleri gösteriyor. `AuthService` Supabase Auth'u yalnızca `AuthApi` arayüzü üzerinden görüyor. Profili `ProfileRepository`'den okuyor ve `ProfileCache` ile telefonda saklıyor; böylece uygulama internetsiz de doğru ana ekranla açılıyor (ADR-018). `AccountSession`, hesap değişince eşitlemeyi durduruyor, önceki kullanıcının hatırlatmalarını kaldırıyor ve yerel depoyu yeni kullanıcıya geçiriyor (ADR-027). Bağımlılıklarını yapısal tiplerle (`setUser`, `reset`, `stop`, `clearAll`) alıyor. `ConsentService` rızayı sunucuya yazıyor ve geri alınınca eşitlemeyi kapatıyor (ADR-021). `CareService` davet kodunu üretiyor ve kodu kullanıyor (ADR-023). İnternet gerektiren işlemlerden önce `NetworkStatus` ile bağlantıyı denetliyor. Supabase bağımlılığı yalnızca `services/remote/` altındaki adaptörlerde. 3. parçada `AuthService` adı ve telefonun saat dilimini profile yazıyor (`updateName`, `deviceTimeZone`, ADR-038). `AccountDeletionService` hesap silmeyi yönetiyor: şifre `AccountDeletionApi.reauthenticate` ile doğrulanıyor, sunucuda silme Edge Function `hesabi-sil`'de (`SupabaseAccountDeletion`), ardından telefonda eşitleme duruyor, hatırlatmalar, fotoğraflar ve `UserScopedStore.removeUserData` ile kullanıcıya özel anahtarlar siliniyor, oturum kapanıyor (ADR-037).
 
 Çıktı: [`cikti/02e-sinif-hesap-riza.svg`](cikti/02e-sinif-hesap-riza.svg), [`cikti/02e-sinif-hesap-riza.png`](cikti/02e-sinif-hesap-riza.png)
 
@@ -12,6 +12,7 @@ classDiagram
     -profiles: ProfileRepository
     -cache: ProfileCache
     -configured: boolean
+    -deviceTimeZone: () => string
     +signUp(input) Profile
     +signIn(email, password) Profile
     +signOut()
@@ -19,6 +20,7 @@ classDiagram
     +getSession() Session
     +currentProfile() Profile
     +updateRole(role) Profile
+    +updateName(name) Profile
     +onSessionChange(listener)
     +setAutoRefresh(active)
   }
@@ -106,4 +108,20 @@ classDiagram
   CareService --> NetworkStatus
   CareApi <|.. SupabaseCareApi
   NetworkStatus <|.. ExpoNetworkStatus
+  class AccountDeletionService {
+    +deleteAccount(userId, email, password)
+  }
+  class AccountDeletionApi {
+    <<interface>>
+    +reauthenticate(email, password)
+    +deleteAccount()
+  }
+  class SupabaseAccountDeletion
+  AccountDeletionService --> AccountDeletionApi
+  AccountDeletionService --> NetworkStatus
+  AccountDeletionService ..> SyncService : stop, setOwner
+  AccountDeletionService ..> NotificationService : clearAll
+  AccountDeletionService ..> UserScopedStore : removeUserData
+  AccountDeletionService ..> AuthService : signOut
+  AccountDeletionApi <|.. SupabaseAccountDeletion
 ```

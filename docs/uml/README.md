@@ -4,7 +4,7 @@ Bu klasördeki diyagramlar bitirme raporunun 7. bölümü (UML) için hazırland
 
 - Her diyagram ayrı bir `.md` dosyasında: üstte Türkçe açıklama, altında Mermaid kodu.
 - Sınıf, arayüz, metot ve tablo adları koddan ve `supabase/migrations/` dosyalarından alındı; koddaki gibi İngilizce bırakıldı.
-- **Planlanan öğeler** (yol haritasının 3–5. parçaları) kesik çizgili ve gri kutularla, «planlanan» etiketiyle gösterildi. Bunlar kodda henüz olmadığı için Türkçe açıklayıcı adlar taşıyor; koddaki adları yazılınca belli olacak.
+- **Planlanan öğeler** (yol haritasının 4–5. parçaları; 3. parça 5 Aralık 2026 itibarıyla kodda) kesik çizgili ve gri kutularla, «planlanan» etiketiyle gösterildi. Bunlar kodda henüz olmadığı için Türkçe açıklayıcı adlar taşıyor; koddaki adları yazılınca belli olacak.
 - Çok büyük diyagramlar anlamlı parçalara bölündü (kullanım durumu iki, sınıf diyagramı yedi parça).
 
 ## Diyagram listesi

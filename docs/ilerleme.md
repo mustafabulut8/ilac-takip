@@ -1,8 +1,25 @@
 # İlerleme
 
-**Son güncelleme:** 2 Aralık 2026
+**Son güncelleme:** 5 Aralık 2026
 
-## Bugün Tamamlananlar (2 Aralık)
+## Bugün Tamamlananlar (5 Aralık)
+
+### 3. parça (dal `feature/tur3`, plan `docs/tur3-plan.md`, ADR-030…038)
+
+- **Doz zamanlaması, "Geri al", çok erken sorusu (A, ADR-030):** zamanlama saklanmıyor, onay anından hesaplanıyor; 2 saatten erken onayda soru; 10 saniye soru sormadan, sonra gün içinde onayla "Geri al"; erken alınan dozun saatinde "Tekrar almayın" bildirimi.
+- **İkinci hatırlatma ve bildirim ayarları (B, ADR-031):** 30 dakika sonra, varsayılan açık; Ayarlar > Bildirimler.
+- **"Bu dozu atla" (C, ADR-032):** Sade ve Standart; stok değişmez, uyumda paydada.
+- **Sunucu görevi (D, ADR-033):** pg_cron + Edge Function `aile-bildirimi`; kurallar uygulamadan kopyalanıyor (`npm run paylas`); hastanın saat dilimi (`WallClock`).
+- **Kanallar ve e-posta (E–F, ADR-034):** panel ("Son uyarılar", "Gördüm") ve e-posta (Resend); yarım kalan dağıtım sonraki çalışmada tamamlanıyor, başarısız e-posta 3 kez deneniyor. **Resend anahtarı henüz girilmedi**; o zamana kadar yalnızca panel kanalı çalışıyor.
+- **Doktor için PDF raporu (G, ADR-035):** 7 gün, 30 gün, 3 ay veya özel dönem; alınan, kaçırılan, atlanan sayıları ayrı; aile de oluşturabiliyor.
+- **Silinen ilacın dozları Geçmiş'te (H, ADR-036):** 2 Aralık'ta düzeltilmişti.
+- **Hesap silme (I, ADR-037):** Edge Function `hesabi-sil`; şifreyle yeniden doğrulama; önce fotoğraflar, sonra kullanıcı. Bulunan hata: yakınına ilaç eklemiş aile üyesinin hesabı silinemiyordu (`created_by` boşalırken tetikleyici "sahip değiştirme" sanıyordu); düzeltildi, RLS testiyle doğrulandı.
+- **Profil düzenleme ve saat dilimi (J, ADR-038).**
+- **Dokümanlar:** UML 01a, 01b, 02a, 02c, 02e, 02f, 04b, 04c, 05, 06 ve 07 kodla eşitlendi; 3. parçanın «planlanan» etiketleri kaldırıldı (kalanlar 4–5. parça ve WhatsApp).
+- **Testler:** Jest 931, Deno 15, RLS 58 (gerçek projeye karşı).
+- **Yeni yerel paketler:** `expo-print`, `expo-sharing`; telefonda denemek için yeni geliştirme derlemesi gerekir.
+
+## Önceki Tamamlananlar (2 Aralık)
 
 ### Rapor 7. bölüm (UML) ve ad düzeltmesi
 
@@ -138,12 +155,14 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 - **Şifre sıfırlama yarım:** Bağlantı e-postayla gidiyor ama yeni şifre Supabase'in varsayılan sayfasında belirleniyor; uygulama içi "yeni şifre" ekranı sonra yapılacak.
 - **Arka plan eşitlemesi simülatörde çalışmaz:** iOS simülatörü arka plan görevini çalıştırmaz; gerçek telefonda denenmeli.
 - **Eski yerel fotoğraf dosyası:** Aile fotoğrafı değiştirince yaşlının telefonundaki eski dosya kullanılmaz ama silinmez.
-- **"Hesabımı sil" "Yakında":** Silme işi sunucu tarafında (Edge Function) yapılmalı; sonraki parçada.
-- **Kaçırılan doz uyarısı yalnızca panel açıkken (3. parçaya):** Aile Paneli'ndeki kırmızı kart, panel açıldığında mevcut doz kurallarıyla (`DoseCalculator`, 30 dakika) hesaplanıyor (`FamilyDashboardService`). Uygulama kapalıyken sunucu taraflı tespit ve aileye e-posta 3. parçada gelecek; kodda `services/family.ts` ve `app/aile.tsx` bu notu taşıyor.
+- ~~"Hesabımı sil" "Yakında".~~ 5 Aralık'ta eklendi (Edge Function `hesabi-sil`, ADR-037).
+- ~~Kaçırılan doz uyarısı yalnızca panel açıkken.~~ 5 Aralık'ta sunucu görevi eklendi (ADR-033, ADR-034).
 - ~~Ad düzenleme ekranı yok.~~ 5 Aralık'ta Ayarlar > hesap kartındaki kalemle eklendi (`profil.tsx`, `AuthService.updateName`).
 - ~~Sade modda yapılmayanlar: "Bu dozu atla" ve profil düzenleme.~~ 3. parçada eklendi.
-- **Bir kez başarısız olan RLS testi (3. parça bitince araştırılacak):** 2 Aralık'ta `npm run test:rls`'in ilk çalıştırmasında `rls-tests/adapters.test.ts` içindeki "eşitleme sorguları (SyncApi) › doz iki kez gönderilse de stok bir kez düşer" testi başarısız oldu (o çalıştırmada 1 başarısız, 41 geçen). Test o sırada `undoDose` ve `skip_dose` adımlarıyla genişletilmişti. Çıktı kaydedilmeden yeniden çalıştırıldığı için **hata mesajı elde yok**; sonraki tam çalıştırma ve dosyanın dört ayrı çalıştırması geçti, 5 Aralık'taki çalıştırma da (45/45) geçti. Olası nedenler: testler arası paylaşılan veri (aynı gerçek projede aynı kullanıcı A ile çalışan `rls.test.ts`'in stok ve `dose_logs` satırları), zamanlama (`Date.now()` tabanlı ilaç kimliği, `takenAt` ile sunucu saati) ya da paralel çalışan test dosyaları. Araştırmada önce test birkaç kez tam takımla çalıştırılıp hata mesajı kaydedilecek. 5 Aralık'tan beri `npm run test:rls` her çalıştırmanın çıktısını `app/.test-logs/rls-<zaman>.txt`'ye de yazar (git dışı); test yeniden düşerse mesaj oradadır.
+- **Bir kez başarısız olan RLS testi (5 Aralık'ta araştırıldı, yeniden üretilemedi):** 2 Aralık'ta `rls-tests/adapters.test.ts` → "doz iki kez gönderilse de stok bir kez düşer" bir kez başarısız olmuştu; hata mesajı kaydedilmemişti. Araştırma: o tarihten sonraki kayıtlı 10 tam çalıştırmanın (normal sırayla) hiçbirinde düşmedi. Test kendi verisini kullanıyor (benzersiz ilaç kimliği, dosya başında kendi rızası); `record_dose` ve `undo_dose` stoğu `updated_at`'e dokunmadan değiştirdiği için "son yazan kazanır" tetikleyicisi bu güncellemeleri atlamıyor. Aynı araştırmada gerçek bir sıra bağımlılığı bulundu ve düzeltildi: yeni `account-deletion.test.ts`, A'nın rızasının olduğunu varsayıyordu; `adapters.test.ts` ve `rls.test.ts` sonda rızayı geri aldığı ve dosyaların sırası sabit olmadığı için takımın tamamında `consent_required` ile düştü (kayıttaki hata). Dosya artık rızayı kendisi verip geri alıyor. Doğrulanmamış açıklama: 2 Aralık'taki çalıştırma `skip_dose`/`undo_dose` migration'ı gönderildikten hemen sonra, bu RPC'leri ilk kez çağıran testti; sunucunun şema önbelleğinin henüz yenilenmemiş olması mümkün. Kanıt olmadığı için kesin sayılmadı. Not: `--randomize` bu takım için uygun değil; `rls.test.ts`'teki testler bilerek sıralı (önce eşleşme, sonra okuma), karıştırılınca 16 test düşer. Test yeniden düşerse mesaj `app/.test-logs/`'ta olacak.
 - **Bildirim izni artık kendiliğinden sorulmuyor:** Kayıttan sonraki Bildirim İzni ekranında veya ana ekrandaki "İzin ver" düğmesiyle soruluyor. 1. turdan kalan, oturumu olmayan kullanıcı da önce hesap açacak.
+- **Resend anahtarı girilmedi:** E-posta kanalı anahtar gelene kadar kurulmuyor; uyarılar yalnızca panelde. Alan adı doğrulanmadan Resend yalnızca hesabı açan adrese gönderebilir (ADR-034).
+- **Yarım dağıtım penceresi 6 saat:** Sunucu görevi 6 saatten uzun durursa o süreden eski uyarılar e-postayla gitmez; panelde son 24 saat görünür (ADR-034).
 
 ## Elle Test Listesi
 
@@ -159,17 +178,20 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 9. **Hesap (2. tur, 1. parça):** Üç rolle birer kayıt; çıkış; yeniden giriş; yanlış şifre; internet kapalıyken giriş ("İnternet bağlantısı yok") ve internet kapalıyken uygulamayı açma (doğru ana ekran açılmalı).
 10. **Sade mod:** Doz saati gelmeden, geçince ("Saati geçti") ve hepsi alınınca (14) ekranları; büyük onay düğmesi stoğu düşürüyor mu?
 11. ~~**Aile (2. tur, 2. parça):** Telefon (sade) ve simülatör (aile) ile birlikte~~ 28 Kasım'da denendi. Kalan: gerçek telefonda arka plan eşitlemesi ve fotoğraf.
+12. **3. parça:** profil düzenleme; ikinci hatırlatma ve "Tekrar almayın"; atla ve "Geri al" (10 sn ve gün içinde); çok erken sorusu; aile "Son uyarılar" ve "Gördüm"; e-posta tercihi; PDF raporu (Son 30 gün, özel dönem); deneme hesabıyla "Hesabımı sil" (yanlış şifre, uçak modu, başarılı silme).
 
 ## Yarın Yapılacaklar
 
 1. ~~**Rapor 7. bölüm (UML)**~~ 2 Aralık'ta tamamlandı.
-2. **3. parça** (yol haritasının b maddesi): doz zamanlamasından başlanacak.
+2. ~~**3. parça**~~ 5 Aralık'ta kodda tamamlandı; simülatörde ve telefonda elle denenecek (aşağıda).
+3. **Resend anahtarı** girilince test e-postası.
+4. **Sesli bildirim:** ses kayıtları hazırlanınca (planda yok; kapsamı birlikte belirlenecek).
 
 ## Yol Haritası
 
 **a. ~~Rapor 7. bölüm (UML).~~** Tamamlandı (2 Aralık, `docs/uml/`, 19 diyagram).
 
-**b. 3. parça:**
+**b. ~~3. parça~~ (5 Aralık'ta kodda tamamlandı, `docs/tur3-plan.md`):**
 
 - **Doz zamanlaması:** zamanında (±30 dk), erken (30 dk–2 saat), çok erken (2 saatten fazla), geç (30 dakikadan fazla).
   - Çok erken onayda kullanıcıya sorulur.

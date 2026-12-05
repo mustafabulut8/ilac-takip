@@ -59,16 +59,19 @@ app/src/
 │   ├── aldim/[id].tsx        # Tam ekran ilaç zamanı ve başarı
 │   ├── sade.tsx, aile.tsx    # Sade ana ekran; Aile Paneli
 │   ├── saglik-verisi-rizasi.tsx, ailemi-bagla.tsx, kodla-baglan.tsx
-│   ├── yakin/[kisiId]/       # Aile: yakının ilaçları (index), ilac-ekle, ilac-duzenle/[id];
-│   │                         #   _layout.tsx o kişiye özel veri sağlayıcısını kurar
-│   └── ayarlar.tsx
+│   ├── yakin/[kisiId]/       # Aile: yakının ilaçları (index), ilac-ekle, ilac-duzenle/[id],
+│   │                         #   rapor; _layout.tsx o kişiye özel veri sağlayıcısını kurar
+│   ├── ayarlar.tsx, profil.tsx, bildirim-ayarlari.tsx
+│   ├── rapor.tsx             # Doktor için PDF raporu (ADR-035)
+│   └── hesabi-sil.tsx        # Hesabı kalıcı olarak silme (ADR-037)
 ├── components/               # Görsel bileşenler
 │   ├── wizard/               # WizardStepLayout ve dokuz adım
 │   ├── form/                 # TextField, FieldError
 │   ├── app-text, icon, card, pill, banner, section-header, screen-header
 │   ├── primary-button, secondary-button (ortak gövde: button-base), icon-button
 │   ├── option-card, chip-group, number-stepper, time-stepper
-│   ├── family/               # PersonCard, MissedAlert (Aile Paneli)
+│   ├── family/               # PersonCard, MissedAlert, RecentAlerts (Aile Paneli)
+│   ├── report/               # AdherenceReportView, DateStepper (PDF raporu)
 │   ├── status-chip, progress-ring, medication-photo, needs-internet
 │   └── dose-card, dose-prompt, dose-done, medication-card, week-days, settings-row, ...
 ├── hooks/                    # useMedications, useTodayDoses, useMedicationWizard, ...
@@ -88,20 +91,29 @@ app/src/
 │   ├── RemoteMedicationRepository.ts, RemoteDoseLogRepository.ts  # Sunucudaki kişi
 │   ├── ConsentService.ts, CareService.ts  # Rıza (ADR-021), davet kodu (ADR-023)
 │   ├── PhotoSync.ts          # Fotoğraf yükleme, imzalı adres önbelleği (ADR-024)
-│   ├── family.ts             # Aile servisleri, FamilyDashboardService (ADR-025)
+│   ├── family.ts             # Aile servisleri, FamilyDashboardService (ADR-025), reportData
+│   ├── ReminderSettingsService.ts  # İkinci hatırlatma ayarı (ADR-031)
+│   ├── DoseAlertDetector.ts, AlertDispatcher.ts  # Aile uyarıları; kanallar Strategy (ADR-033, 034)
+│   ├── FamilyAlertsService.ts  # "Son uyarılar", "Gördüm", e-posta tercihi (ADR-034)
+│   ├── AdherenceReportService.ts, PdfExporter.ts  # PDF uyum raporu (ADR-035)
+│   ├── AccountDeletionService.ts  # Hesap silme sırası (ADR-037)
 │   ├── DeviceStatusReporter.ts  # reminders_until (ADR-025, ADR-026)
 │   ├── remote-ports.ts       # Sunucu portları (MedicationRowsApi, SyncApi, ...)
 │   ├── remote/               # Supabase ve Expo adaptörleri (RLS testleriyle denenir)
 │   ├── supabase.ts           # Tek Supabase istemcisi (createClient<Database>)
 │   └── index.ts              # Bağımlılıkların kurulduğu tek yer (Composition Root)
+├── domain/server-rules.ts    # Sunucu görevine kopyalanan kuralların girişi (`npm run paylas`)
 ├── models/                   # Tipler ve form sınıfları
-│   ├── medication.ts, schedule.ts (plan), dose-log.ts, dose.ts
+│   ├── medication.ts, schedule.ts (plan), dose-log.ts, dose.ts, dose-timing.ts
+│   ├── archived-medication.ts, reminder-settings.ts, family-alert.ts, adherence-report.ts
 │   └── forms/                # MedicationForm (soyut) ve on form sınıfı
 ├── validation/               # schemas (ortak zod sözlüğü), medication-input, auth-input,
 │                             #   wizard-steps (girdi), stored-records, profile-records (sınır)
 ├── types/database.ts         # `npm run tipler` ile Supabase şemasından üretilir
 ├── errors/                   # AppError, ValidationError, StorageError, NotificationError
-├── utils/                    # Saf fonksiyonlar: date, time, schedule, json, id, logger (ILogger)
+├── utils/                    # Saf fonksiyonlar: date, time, schedule, json, id, logger (ILogger),
+│                             #   wall-clock (saat dilimi), turkish (ekler), family-alert-text,
+│                             #   report-html, report-period
 ├── constants/theme.ts        # Yüksek kontrastlı tema
 ├── config.ts                 # Ortam değişkenleri
 └── test-utils/fakes.ts       # Testler için sahte depolama (iki repository'yi de sağlar)
@@ -190,7 +202,7 @@ flowchart TD
 
 Telefonda servisler `OfflineFirst…` depolarını kullanır: yazma önce telefona yapılır, kuyruk `SyncService` ile gönderilir. Aile tarafında aynı `MedicationService` doğrudan `RemoteMedicationRepository` ile ve hatırlatma kurmayan `NO_REMINDERS` ile kurulur (`createFamilyServices`). `saf-alan-katmani` kuralı (dependency-cruiser) "Saf alan katmanı" kutusundaki dosyaların React, React Native, Expo veya Supabase'i import etmesini engeller. Adaptörler bu kuralın dışındadır.
 
-### Planlanan sistem mimarisi
+### Sistem mimarisi (3. parça sonrası)
 
 ```mermaid
 flowchart LR
@@ -214,14 +226,15 @@ flowchart LR
   App --> Auth
   App -- "analiz isteği" --> Edge
   Edge -- "gizli API anahtarı" --> Claude
-  DB -- "kaçırılan doz tetikleyicisi" --> Edge
+  DB -- "pg_cron, 5 dakikada bir" --> Edge
   Edge --> Mail --> Aile
 ```
 
 - **Mobil uygulama:** Veri `MedicationRepository` ve `DoseLogRepository` üzerinden okunur. 2. parçada `services/index.ts` içindeki depo satırları telefon-önce ve sunucu depolarına bağlandı; servisler ve ekranlar değişmedi (ADR-022).
-- **Kaçırılan doz:** Şimdilik Aile Paneli açıldığında hesaplanıyor; sunucu tetikleyicisi ve e-posta 3. parçada.
+- **Kaçırılan doz:** Aile Paneli açıkken telefonda hesaplanıyor; uygulama kapalıyken Edge Function `aile-bildirimi` (pg_cron, 5 dakikada bir) kaçırılan, çok erken ve 2 saatten fazla geç dozları bulup panele ve e-postayla (Resend) iletiyor. Kurallar `app/src`'den `supabase/functions/_shared/kurallar/`'a kopyalanıyor; `npm run paylas -- --kontrol` kopyanın güncelliğini denetliyor (ADR-033, ADR-034).
+- **Hesap silme:** Edge Function `hesabi-sil`; service_role anahtarı yalnızca orada (ADR-037).
 - **Supabase:** Veritabanı, kimlik doğrulama ve satır güvenliği (RLS). Uygulama yalnızca herkese açık anon anahtarı bilir (`config.ts`).
-- **Edge Functions:** Claude API anahtarı yalnızca burada sunucu sırrı olarak tutulur; uygulamaya hiç girmez.
+- **Edge Functions:** service_role, Resend ve (4. parçada) Claude API anahtarları yalnızca burada sunucu sırrı olarak tutulur; uygulamaya hiç girmez.
 - **Claude API:** Kullanım alışkanlıklarının analizi ve yardım metinleri.
 - **E-posta bildirimi:** Kaçırılan dozda aile üyesine e-posta (Push yetkisi ücretsiz Apple hesabında yok; bkz. `kararlar.md` 1. karar).
 
