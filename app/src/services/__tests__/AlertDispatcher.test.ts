@@ -81,4 +81,11 @@ describe('AlertDispatcher (Strategy: panel ve e-posta kanalları, ADR-034)', () 
     ]);
     expect(to.emailsSentToday).toBe(0);
   });
+
+  it('yalnızca istenen kanallar denenir (yeniden deneme: panel zaten gitti)', async () => {
+    const { sender, dispatcher, to } = setup();
+    const deliveries = await dispatcher.dispatch(alert, to, NOW, new Set(['email']));
+    expect(deliveries.map((item) => item.channel)).toEqual(['email']);
+    expect(sender.send).toHaveBeenCalledTimes(1);
+  });
 });
