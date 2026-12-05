@@ -44,6 +44,7 @@ Numaralar eski numaralarla aynıdır: "N. karar", ADR-0NN demektir. Yeni karar e
 | ADR-031 | İkinci hatırlatma ve 60 bildirimlik bütçedeki yeri                  | Kabul edildi                                                 |
 | ADR-032 | Doz atlama                                                          | Kabul edildi                                                 |
 | ADR-033 | Sunucu görevi, kural paylaşımı ve saat dilimi                       | Kabul edildi                                                 |
+| ADR-034 | Bildirim kanalları ve e-posta servisi                               | Kabul edildi                                                 |
 | ADR-036 | Silinen ilaçların arşivi                                            | Kabul edildi; ADR-012'nin "Silinen ilaç" satırını değiştirir |
 | ADR-038 | Profil düzenleme ve telefonun saat dilimi                           | Kabul edildi                                                 |
 
@@ -808,6 +809,29 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 - Görev 5 dakikada bir çalıştığından uyarı en geç ~5 dakika gecikir.
 - Kanallara dağıtım (panel, e-posta) ve tercihler ADR-034'tedir.
 - Sırrı yenilemek: yeni değer hem `supabase secrets set CRON_SECRET=…` hem `vault.update_secret` ile yazılır.
+
+## ADR-034: Bildirim kanalları ve e-posta servisi
+
+**Tarih:** 5 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Sunucu görevi olayları buluyor (ADR-033); aile üyesine ulaştırılmaları gerekiyor. Bugün panel ve e-posta, ileride WhatsApp (ADR-029) olabilir.
+- Ücretsiz e-posta planlarında günlük sınır var; alan adı olmadan gönderim kısıtlı.
+
+### Karar
+
+- **Strategy:** `AlertChannel` arayüzü (`isEnabledFor`, `send`), `PanelChannel` (her zaman; teslimat satırı paneldeki uyarıdır), `EmailChannel` (`EmailSender` portu ile). `AlertDispatcher` kanalları sırayla dener; birinin hatası diğerini durdurmaz, hata `alert_deliveries.error`'a yazılır. Yeni kanal tek sınıftır.
+- **Olaylar:** yalnızca kaçırılan, çok erken ve 2 saatten fazla geç alınan doz. Metin ortak (`utils/family-alert-text.ts`): "Ayşe Yılmaz'ın 08:00 Metformin dozu 08:30'a kadar uygulamada işaretlenmedi. Telefon en son 07:12'de bağlandı." E-postada saatler hastanın saat dilimiyle, panelde telefonun saatiyle. Tavsiye yok (ADR-028). Ad hitapsız yazılır: uygulama kişinin cinsiyetini bilmez, addan çıkarılmaz.
+- **E-posta tercihi:** `notification_preferences.email_alerts`, satır yoksa açık (onaylanan karar 1). Aile üyesi başına günde en fazla 20 başarılı e-posta; sonrası yalnızca panel.
+- **Alıcılar:** `family_alert_recipients()` (yalnızca service_role) e-posta adresini `auth.users`'tan okur; bağlantıdan önceki doz o kişiye gitmez.
+- **Panel:** "Son uyarılar" son 24 saatin görülmemiş panel teslimatlarıdır; Realtime ile güncellenir, "Gördüm" `seen_at`'i doldurur. Panelin kendi hesapladığı kaçırılan doz kartı, sunucu aynı doz için uyarı ürettiyse gösterilmez.
+- **E-posta servisi:** Resend (HTTP API, tek `fetch`). Anahtar yalnızca Supabase secrets'ta (`RESEND_API_KEY`); yoksa e-posta kanalı kurulmaz, panel çalışır. Gönderen `ALERT_FROM` (varsayılan `onboarding@resend.dev`). Hata metnindeki e-posta adresleri kayda `<adres>` olarak yazılır.
+
+### Sonuçlar
+
+- Alan adı olmadan Resend yalnızca hesabı açan adrese gönderir; başka adrese giden e-posta hata olarak kaydedilir, panel yine çalışır.
+- Servis değiştirmek tek adaptördür (`supabase/functions/aile-bildirimi/resend.ts`).
 
 ## ADR-036: Silinen ilaçların arşivi
 

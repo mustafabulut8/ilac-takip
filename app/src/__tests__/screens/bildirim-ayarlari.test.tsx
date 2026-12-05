@@ -13,6 +13,19 @@ jest.mock('@/hooks/useNotificationPermission', () => ({
   useNotificationPermission: () => mockPermission,
 }));
 jest.mock('@/hooks/useReminderSettings', () => ({ useReminderSettings: () => mockSettings }));
+const mockRole = { role: 'standart' };
+jest.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
+    profile: { role: mockRole.role },
+    session: { user: { email: 'aile@ornek.com' } },
+  }),
+}));
+const mockEmail = {
+  enabled: true as boolean | null,
+  setEnabled: jest.fn(),
+  error: null as string | null,
+};
+jest.mock('@/hooks/useEmailAlerts', () => ({ useEmailAlerts: () => mockEmail }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), replace: jest.fn(), canGoBack: () => true },
 }));
@@ -22,6 +35,7 @@ jest.mock('react-native-safe-area-context', () => ({
 
 describe('Bildirim ayarları (hasta)', () => {
   beforeEach(() => {
+    mockRole.role = 'standart';
     mockPermission.missing = false;
     mockSettings.settings = { secondReminder: true };
     mockSettings.error = null;
@@ -47,5 +61,30 @@ describe('Bildirim ayarları (hasta)', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Bildirimlere izin ver' }));
     expect(mockPermission.request).toHaveBeenCalled();
     expect(screen.getByText('Ayar kaydedilemedi. Lütfen tekrar deneyin.')).toBeTruthy();
+  });
+});
+
+describe('Bildirim ayarları (aile)', () => {
+  beforeEach(() => {
+    mockRole.role = 'aile';
+    mockEmail.enabled = true;
+    mockEmail.setEnabled.mockReset().mockResolvedValue(undefined);
+  });
+
+  it('"E-posta ile haber ver" varsayılan açık; adres ve kapsam yazılır; ikinci hatırlatma yok', async () => {
+    await render(<NotificationSettingsScreen />);
+    expect(screen.getByText('E-posta ile haber ver')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'E-postalar aile@ornek.com adresine gider: kaçırılan, çok erken ve 2 saatten fazla geç alınan dozlar.',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText('İkinci hatırlatma')).toBeNull();
+    expect(screen.getByRole('radio', { name: /^Açık/ }).props.accessibilityState).toEqual({
+      checked: true,
+    });
+
+    await fireEvent.press(screen.getByRole('radio', { name: /^Kapalı/ }));
+    await waitFor(() => expect(mockEmail.setEnabled).toHaveBeenCalledWith(false));
   });
 });

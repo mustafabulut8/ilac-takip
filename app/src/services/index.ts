@@ -33,6 +33,8 @@ import { RemoteMedicationRepository } from './RemoteMedicationRepository';
 import { backgroundSync } from './remote/BackgroundSync';
 import { ExpoNetworkStatus } from './remote/ExpoNetworkStatus';
 import { RealtimeMedicationChanges } from './remote/RealtimeMedicationChanges';
+import { SupabaseFamilyAlerts } from './remote/SupabaseFamilyAlerts';
+import { FamilyAlertsService } from './FamilyAlertsService';
 import { SupabaseCareApi } from './remote/SupabaseCareApi';
 import { SupabaseConsentApi } from './remote/SupabaseConsentApi';
 import { SupabaseDeviceStatus } from './remote/SupabaseDeviceStatus';
@@ -118,6 +120,12 @@ const repositories: { medications: MedicationRepository; doseLogs: DoseLogReposi
 };
 export const networkStatus = new ExpoNetworkStatus();
 export const realtimeMedicationChanges = new RealtimeMedicationChanges(supabase);
+const familyAlertsApi = new SupabaseFamilyAlerts(supabase);
+/** Aile Paneli "Son uyarılar" ve "E-posta ile haber ver" (ADR-034). */
+export const familyAlerts = new FamilyAlertsService(familyAlertsApi, systemClock);
+/** Aile üyesine yeni uyarı düşünce haber verir (Realtime). */
+export const subscribeToFamilyAlerts = (caregiverId: string, onChange: () => void) =>
+  familyAlertsApi.subscribe(caregiverId, onChange);
 export const doseCalculator = new DoseCalculator();
 const doseLogRows = new SupabaseDoseLogRows(supabase);
 const deviceStatus = new SupabaseDeviceStatus(supabase);

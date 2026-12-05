@@ -1,7 +1,18 @@
 // deno test supabase/functions/aile-bildirimi
-import { assertEquals } from 'jsr:@std/assert@1';
+import { assertEquals, assertStringIncludes } from 'jsr:@std/assert@1';
 
-import { runFamilyAlertJob, type AlertJobDb, type AlertRow } from './job.ts';
+import {
+  AlertDispatcher,
+  EmailChannel,
+  PanelChannel,
+} from '../_shared/kurallar/domain/server-rules.ts';
+import {
+  runFamilyAlertJob,
+  type AlertJobDb,
+  type DeliveryRow,
+  type InsertedAlert,
+  type RecipientRow,
+} from './job.ts';
 
 const MEDICATION_ROW = {
   id: 'ilac1',
@@ -27,57 +38,109 @@ const MEDICATION_ROW = {
   deleted_at: null,
 };
 
-function fakeDb(timeZone: string, existing = new Set<string>()) {
-  const inserted: AlertRow[] = [];
+const RECIPIENT: RecipientRow = {
+  caregiver_id: 'aile-b',
+  email: 'aile@ornek.com',
+  email_alerts: true,
+  linked_at: '2026-12-01T00:00:00Z',
+  emails_today: 0,
+};
+
+function setup(timeZone: string, recipients: RecipientRow[] = [RECIPIENT]) {
+  const existing = new Set<string>();
+  const alerts: InsertedAlert[] = [];
+  const deliveries: DeliveryRow[] = [];
+  const sent: { to: string; subject: string; text: string }[] = [];
   const db: AlertJobDb = {
     patients: () =>
       Promise.resolve({
-        data: [{ patient_id: 'hasta-a', time_zone: timeZone, since: '2026-12-05T00:00:00Z' }],
+        data: [
+          {
+            patient_id: 'hasta-a',
+            name: 'Ayşe Yılmaz',
+            time_zone: timeZone,
+            since: '2026-12-05T00:00:00Z',
+            last_synced_at: '2026-12-05T04:12:00Z',
+          },
+        ],
         error: null,
       }),
     medications: () => Promise.resolve({ data: [MEDICATION_ROW], error: null }),
     doseLogs: () => Promise.resolve({ data: [], error: null }),
     insertAlerts: (rows) => {
-      const fresh = rows.filter((row) => !existing.has(`${row.dose_id}:${row.kind}`));
+      const fresh = rows
+        .filter((row) => !existing.has(`${row.dose_id}:${row.kind}`))
+        .map((row, index) => ({ ...row, id: `uyari${alerts.length + index + 1}` }));
       for (const row of fresh) existing.add(`${row.dose_id}:${row.kind}`);
-      inserted.push(...fresh);
-      return Promise.resolve({
-        data: fresh.map((_, index) => ({ id: String(index) })),
-        error: null,
-      });
+      alerts.push(...fresh);
+      return Promise.resolve({ data: fresh, error: null });
+    },
+    recipients: () => Promise.resolve({ data: recipients, error: null }),
+    insertDeliveries: (rows) => {
+      deliveries.push(...rows);
+      return Promise.resolve({ data: null, error: null });
     },
   };
-  return { db, inserted, existing };
+  const dispatcher = new AlertDispatcher([
+    new PanelChannel(),
+    new EmailChannel({ send: (message) => Promise.resolve(void sent.push(message)) }),
+  ]);
+  return { db, dispatcher, alerts, deliveries, sent };
 }
 
-Deno.test(
-  'İstanbul 08:31: kaçırılan doz bir kez yazılır; ikinci çalışmada yeniden yazılmaz',
-  async () => {
-    const now = new Date('2026-12-05T05:31:00Z');
-    const { db, inserted } = fakeDb('Europe/Istanbul');
+const NOW = new Date('2026-12-05T05:31:00Z');
 
-    assertEquals(await runFamilyAlertJob(db, now), { patients: 1, inserted: 1, failed: 0 });
-    assertEquals(inserted[0]?.dose_id, 'ilac1_2026-12-05_08:00');
-    assertEquals(inserted[0]?.scheduled_at, '2026-12-05T05:00:00.000Z');
-    assertEquals(await runFamilyAlertJob(db, now), { patients: 1, inserted: 0, failed: 0 });
+Deno.test(
+  'İstanbul 08:31: uyarı bir kez yazılır, panel ve e-posta gider; ikinci çalışmada tekrar etmez',
+  async () => {
+    const { db, dispatcher, alerts, deliveries, sent } = setup('Europe/Istanbul');
+
+    assertEquals(await runFamilyAlertJob(db, dispatcher, NOW), {
+      patients: 1,
+      inserted: 1,
+      deliveries: 2,
+      emailErrors: 0,
+      failed: 0,
+    });
+    assertEquals(alerts[0]?.scheduled_at, '2026-12-05T05:00:00.000Z');
+    assertEquals(
+      deliveries.map((row) => row.channel),
+      ['panel', 'email'],
+    );
+    assertEquals(sent[0]?.subject, 'İlaç hatırlatması: Ayşe Yılmaz');
+    // Saatler hastanın saat dilimiyle yazılır.
+    assertStringIncludes(
+      sent[0]?.text ?? '',
+      "Ayşe Yılmaz'ın 08:00 Aspirin dozu 08:30'a kadar uygulamada işaretlenmedi. Telefon en son 07:12'de bağlandı.",
+    );
+
+    const again = await runFamilyAlertJob(db, dispatcher, NOW);
+    assertEquals([again.inserted, again.deliveries, sent.length], [0, 0, 1]);
   },
 );
 
 Deno.test('Famagusta (kışın UTC+2) aynı anda 07:31: olay yok', async () => {
-  const { db } = fakeDb('Asia/Famagusta');
-  assertEquals(await runFamilyAlertJob(db, new Date('2026-12-05T05:31:00Z')), {
-    patients: 1,
-    inserted: 0,
-    failed: 0,
-  });
+  const { db, dispatcher } = setup('Asia/Famagusta');
+  assertEquals((await runFamilyAlertJob(db, dispatcher, NOW)).inserted, 0);
 });
 
+Deno.test(
+  'bağlantıdan önceki doz o aile üyesine gitmez; e-postası kapalı olana yalnızca panel',
+  async () => {
+    const { db, dispatcher, deliveries } = setup('Europe/Istanbul', [
+      { ...RECIPIENT, caregiver_id: 'yeni', linked_at: '2026-12-05T05:10:00Z' },
+      { ...RECIPIENT, caregiver_id: 'kapali', email_alerts: false },
+    ]);
+    await runFamilyAlertJob(db, dispatcher, NOW);
+    assertEquals(
+      deliveries.map((row) => `${row.caregiver_id}:${row.channel}`),
+      ['kapali:panel'],
+    );
+  },
+);
+
 Deno.test('bir hastanın hatası görevi durdurmaz', async () => {
-  const { db } = fakeDb('Europe/Istanbul');
+  const { db, dispatcher } = setup('Europe/Istanbul');
   db.medications = () => Promise.resolve({ data: null, error: { message: 'bağlantı' } });
-  assertEquals(await runFamilyAlertJob(db, new Date('2026-12-05T05:31:00Z')), {
-    patients: 1,
-    inserted: 0,
-    failed: 1,
-  });
+  assertEquals((await runFamilyAlertJob(db, dispatcher, NOW)).failed, 1);
 });

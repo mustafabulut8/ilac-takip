@@ -10,6 +10,52 @@ export type Database = {
   };
   public: {
     Tables: {
+      alert_deliveries: {
+        Row: {
+          alert_id: string;
+          caregiver_id: string;
+          channel: string;
+          error: string | null;
+          id: string;
+          seen_at: string | null;
+          sent_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          alert_id: string;
+          caregiver_id: string;
+          channel: string;
+          error?: string | null;
+          id?: string;
+          seen_at?: string | null;
+          sent_at?: string;
+        };
+        Update: {
+          alert_id?: string;
+          caregiver_id?: string;
+          channel?: string;
+          error?: string | null;
+          id?: string;
+          seen_at?: string | null;
+          sent_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'alert_deliveries_alert_id_fkey';
+            columns: ['alert_id'];
+            isOneToOne: false;
+            referencedRelation: 'family_alerts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'alert_deliveries_caregiver_id_fkey';
+            columns: ['caregiver_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       care_links: {
         Row: {
           caregiver_id: string;
@@ -383,6 +429,30 @@ export type Database = {
           },
         ];
       };
+      notification_preferences: {
+        Row: {
+          email_alerts: boolean;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          email_alerts?: boolean;
+          user_id: string;
+        };
+        Update: {
+          email_alerts?: boolean;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notification_preferences_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           ad: string;
@@ -423,9 +493,21 @@ export type Database = {
       family_alert_patients: {
         Args: Record<PropertyKey, never>;
         Returns: {
+          last_synced_at: string;
+          name: string;
           patient_id: string;
           since: string;
           time_zone: string;
+        }[];
+      };
+      family_alert_recipients: {
+        Args: { p_patient: string };
+        Returns: {
+          caregiver_id: string;
+          email: string;
+          email_alerts: boolean;
+          emails_today: number;
+          linked_at: string;
         }[];
       };
       grant_health_consent: {

@@ -45,6 +45,7 @@ describe('oturumsuz istemci (anon)', () => {
     ],
     ['undo_dose', { p_id: 'x', p_amount: 1 }],
     ['family_alert_patients', {}],
+    ['family_alert_recipients', { p_patient: '00000000-0000-0000-0000-000000000000' }],
   ] as const)('%s fonksiyonunu çağıramaz (izin reddi)', async (name, args) => {
     const { error } = await newClient().rpc(name, args as never);
     expect(error?.code).toBe('42501');

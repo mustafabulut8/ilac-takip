@@ -1,4 +1,4 @@
-import type { DoseLog } from '@/models';
+import type { DoseLog, FamilyAlertNotice } from '@/models';
 import type { MedicationRow } from '@/validation/medication-rows';
 
 /**
@@ -70,4 +70,14 @@ export interface DeviceStatusApi {
 /** Aile tarafı: yakının telefonundaki hatırlatmalar ne zamana kadar kurulu (satır yoksa `null`). */
 export interface DeviceStatusReader {
   remindersUntil(ownerId: string): Promise<string | null>;
+}
+
+/** Aile tarafı uyarılar ve e-posta tercihi (gerçeği: `remote/SupabaseFamilyAlerts`). */
+export interface FamilyAlertsApi {
+  /** Bu kullanıcının `since`'ten sonra panele düşmüş, görülmemiş uyarıları. */
+  unseenSince(since: string): Promise<FamilyAlertNotice[]>;
+  markSeen(deliveryId: string, seenAt: string): Promise<void>;
+  /** Tercih satırı yoksa `null`. */
+  emailAlerts(userId: string): Promise<boolean | null>;
+  setEmailAlerts(userId: string, enabled: boolean): Promise<void>;
 }

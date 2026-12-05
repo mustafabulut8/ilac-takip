@@ -3,6 +3,7 @@ import {
   isLateOverTwoHours,
   type Dose,
   type DoseLog,
+  type FamilyAlertKind,
   type Medication,
 } from '@/models';
 import { addDays, atTime, parseDate } from '@/utils/date';
@@ -10,15 +11,12 @@ import { WallClock } from '@/utils/wall-clock';
 
 import { DoseCalculator } from './DoseCalculator';
 
-/** Aileye bildirilen olay (ADR-033). Değerler veritabanındaki `family_alerts.kind` ile aynı. */
-export type DoseAlertKind = 'missed' | 'very_early' | 'late_over_2h';
-
 export type DoseAlert = {
   /** `dose_logs.id` ile aynı biçim; aynı doz için tek olay (`unique (dose_id, kind)`). */
   doseId: string;
   medicationId: string;
   medicationName: string;
-  kind: DoseAlertKind;
+  kind: FamilyAlertKind;
   /** Dozun gerçek anı (UTC). */
   scheduledAt: Date;
   /** Yalnızca alınmış dozda: onay anı (ISO, telefonun yazdığı gibi). */
@@ -84,7 +82,7 @@ export class DoseAlertDetector {
   }
 
   /** Atlanan, bekleyen ve zamanında/erken alınan doz için olay yok. */
-  private kindOf(dose: Dose): DoseAlertKind | null {
+  private kindOf(dose: Dose): FamilyAlertKind | null {
     if (dose.status === 'kacirildi') return 'missed';
     if (dose.status !== 'alindi' || !dose.timing) return null;
     if (dose.timing.kind === 'cok-erken') return 'very_early';

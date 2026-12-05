@@ -6,6 +6,8 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ### 3. parça (`feature/tur3`)
 
+- **Eklendi:** Aile Paneli'nde "Son uyarılar": kaçırılan, çok erken ve 2 saatten fazla geç alınan dozlar; "Gördüm" ile kapanır.
+- **Eklendi:** Aile için Ayarlar > Bildirimler > "E-posta ile haber ver" (varsayılan açık).
 - **Eklendi:** Sunucu görevi: kaçırılan, çok erken ve 2 saatten fazla geç alınan dozlar uygulama kapalıyken de her 5 dakikada bulunur ve aile için kaydedilir (bildirim kanalları sonraki adımda).
 - **Eklendi:** Profil düzenleme: Ayarlar'daki hesap kartında kaleme dokunup ad değiştirilebilir.
 - **Eklendi:** Telefonun saat dilimi girişte ve her açılışta profile yazılır (kaçırılan doz uyarısı için).

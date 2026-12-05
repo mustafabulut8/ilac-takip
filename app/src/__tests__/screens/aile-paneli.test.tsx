@@ -9,12 +9,16 @@ const mockNow = new Date(2026, 10, 27, 9, 45);
 const mockState = { online: true, people: null as unknown, error: null as string | null };
 const mockList = { medications: [] as Medication[] };
 const mockUndelivered = { ids: [] as string[] };
+const mockAlerts = { alerts: [] as unknown[], markSeen: jest.fn() };
 
 jest.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ profile: { name: 'Ayşe' } }) }));
 jest.mock('@/hooks/useNow', () => ({ useNow: () => mockNow }));
 jest.mock('@/hooks/useOnline', () => ({ useOnline: () => mockState.online }));
 jest.mock('@/hooks/useFamilyDashboard', () => ({
   useFamilyDashboard: () => ({ people: mockState.people, error: mockState.error }),
+}));
+jest.mock('@/hooks/useFamilyAlerts', () => ({
+  useFamilyAlerts: () => ({ alerts: mockAlerts.alerts, markSeen: mockAlerts.markSeen }),
 }));
 jest.mock('@/hooks/useCareSubject', () => ({
   useCareSubject: () => ({ patientId: 'fatma', name: 'Fatma Bulut' }),
@@ -74,6 +78,7 @@ beforeEach(() => {
   mockState.people = [fatma];
   mockList.medications = [];
   mockUndelivered.ids = [];
+  mockAlerts.alerts = [];
 });
 
 describe('Aile Paneli', () => {
@@ -205,5 +210,44 @@ describe('Yakının ilaçları (yönet)', () => {
       pathname: '/yakin/[kisiId]/ilac-duzenle/[id]',
       params: { kisiId: 'fatma', id: 'met' },
     });
+  });
+});
+
+describe('Aile Paneli: Son uyarılar (sunucu görevi, ADR-034)', () => {
+  const serverAlert = {
+    deliveryId: 'teslim1',
+    sentAt: '2026-11-27T08:31:00.000Z',
+    patientId: 'fatma',
+    doseId: 'met_2026-11-27_09:00',
+    medicationName: 'Metformin',
+    kind: 'missed',
+    scheduledAt: '2026-11-27T08:00:00.000Z',
+    takenAt: null,
+  };
+
+  it('uyarı telefonun saatiyle yazılır; aynı doz için ikinci kırmızı kart çıkmaz', async () => {
+    mockAlerts.alerts = [serverAlert];
+    await render(<FamilyHomeScreen />);
+    expect(screen.getByText('Son uyarılar')).toBeTruthy();
+    expect(screen.getByText('Doz işaretlenmedi')).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Fatma Bulut'un 09:00 Metformin dozu 09:30'a kadar uygulamada işaretlenmedi.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText('Annem 09:00 dozunu almadı')).toBeNull();
+  });
+
+  it('"Gördüm" uyarıyı kapatır', async () => {
+    mockAlerts.alerts = [serverAlert];
+    await render(<FamilyHomeScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Gördüm' }));
+    expect(mockAlerts.markSeen).toHaveBeenCalledWith('teslim1');
+  });
+
+  it('uyarı yokken bölüm görünmez; panelin kendi hesabı sürer', async () => {
+    await render(<FamilyHomeScreen />);
+    expect(screen.queryByText('Son uyarılar')).toBeNull();
+    expect(screen.getByText('Annem 09:00 dozunu almadı')).toBeTruthy();
   });
 });

@@ -7,6 +7,7 @@ import { Banner } from '@/components/banner';
 import { Card } from '@/components/card';
 import { MissedAlert } from '@/components/family/missed-alert';
 import { PersonCard } from '@/components/family/person-card';
+import { RecentAlerts } from '@/components/family/recent-alerts';
 import { FieldError } from '@/components/form/field-error';
 import { Icon } from '@/components/icon';
 import { OFFLINE_MESSAGE } from '@/components/needs-internet';
@@ -15,9 +16,11 @@ import { SecondaryButton } from '@/components/secondary-button';
 import { SettingsButton } from '@/components/settings-button';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
+import { useFamilyAlerts } from '@/hooks/useFamilyAlerts';
 import { useFamilyDashboard, type FamilyPerson } from '@/hooks/useFamilyDashboard';
 import { useNow } from '@/hooks/useNow';
 import { useOnline } from '@/hooks/useOnline';
+import { doseLogIdOf } from '@/models';
 import { greetingFor } from '@/utils/time';
 
 /** Hiç bağlantı yokken: yakınını bağlamaya çağıran boş durum. */
@@ -42,18 +45,31 @@ function EmptyState() {
   );
 }
 
-/** Her yakının kaçırılan dozları; panel her açıldığında yeniden hesaplanır. */
-function MissedAlerts({ people, now }: { people: FamilyPerson[]; now: Date }) {
+/**
+ * Her yakının kaçırılan dozları; panel her açıldığında yeniden hesaplanır. Sunucu görevi
+ * aynı doz için uyarı ürettiyse (`reported`) o doz yalnızca "Son uyarılar"da görünür.
+ */
+function MissedAlerts({
+  people,
+  now,
+  reported,
+}: {
+  people: FamilyPerson[];
+  now: Date;
+  reported: Set<string>;
+}) {
   return people.flatMap(({ link, summary }) =>
     summary && summary !== 'error'
-      ? summary.missed.map((dose) => (
-          <MissedAlert
-            key={`${link.id}-${dose.medication.id}-${dose.date}-${dose.time}`}
-            dose={dose}
-            relation={link.relationLabel}
-            now={now}
-          />
-        ))
+      ? summary.missed
+          .filter((dose) => !reported.has(doseLogIdOf(dose.medication.id, dose.date, dose.time)))
+          .map((dose) => (
+            <MissedAlert
+              key={`${link.id}-${dose.medication.id}-${dose.date}-${dose.time}`}
+              dose={dose}
+              relation={link.relationLabel}
+              now={now}
+            />
+          ))
       : [],
   );
 }
@@ -81,8 +97,9 @@ function People({ people, online, now }: { people: FamilyPerson[]; online: boole
 /**
  * Aile Paneli: kaçırılan doz uyarıları ve her yakın için ayrı kişi kartı.
  *
- * Kaçırılan dozlar şimdilik yalnızca panel açıldığında hesaplanır. Uygulama kapalıyken
- * sunucu taraflı tespit ve e-posta bildirimi 3. parçada gelecek (docs/ilerleme.md).
+ * Uygulama kapalıyken de sunucu görevi kaçırılan, çok erken ve 2 saatten fazla geç alınan
+ * dozları bulur ("Son uyarılar", ADR-033, ADR-034). Panel açıkken kendi hesabıyla da
+ * kaçırılan dozu gösterir; sunucu aynı doz için uyarı ürettiyse kart bir kez görünür.
  */
 export default function FamilyHomeScreen() {
   const insets = useSafeAreaInsets();
@@ -90,6 +107,8 @@ export default function FamilyHomeScreen() {
   const now = useNow();
   const online = useOnline();
   const { people, error } = useFamilyDashboard();
+  const { alerts, markSeen } = useFamilyAlerts();
+  const reported = new Set(alerts.map((alert) => alert.doseId));
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + Spacing.two }]}>
@@ -103,7 +122,14 @@ export default function FamilyHomeScreen() {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.five }]}>
         <FieldError message={error} />
         {!online && <Banner tone="warning" icon="warning" title={OFFLINE_MESSAGE} />}
-        {people && <MissedAlerts people={people} now={now} />}
+        {people && (
+          <RecentAlerts
+            alerts={alerts}
+            links={people.map((person) => person.link)}
+            onSeen={markSeen}
+          />
+        )}
+        {people && <MissedAlerts people={people} now={now} reported={reported} />}
         {people && <People people={people} online={online} now={now} />}
       </ScrollView>
     </View>

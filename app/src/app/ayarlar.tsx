@@ -107,8 +107,8 @@ function HealthDataGroup() {
   );
 }
 
-/** Bildirimler (ilaç sahibi ayar ekranına gider, aile yalnızca izin verir) ve yazı boyutu. */
-function AppGroup({ ownsMedications }: { ownsMedications: boolean }) {
+/** Bildirimler (izin, ikinci hatırlatma veya e-posta tercihi) ve yazı boyutu. */
+function AppGroup() {
   const permission = useNotificationPermission();
   return (
     <Group title="UYGULAMA">
@@ -116,7 +116,7 @@ function AppGroup({ ownsMedications }: { ownsMedications: boolean }) {
         icon="bell"
         label="Bildirimler"
         value={permission.missing ? 'Kapalı' : 'Açık'}
-        onPress={ownsMedications ? () => router.push('/bildirim-ayarlari') : permission.request}
+        onPress={() => router.push('/bildirim-ayarlari')}
       />
       <SettingsRow icon="textSize" label="Yazı boyutu" value="Telefon ayarına uyar" />
     </Group>
@@ -150,7 +150,7 @@ export default function SettingsScreen() {
 
         <AccountGroup />
         {ownsMedications && <HealthDataGroup />}
-        <AppGroup ownsMedications={ownsMedications} />
+        <AppGroup />
         <Group title="GİZLİLİK">
           <SettingsRow
             icon="document"

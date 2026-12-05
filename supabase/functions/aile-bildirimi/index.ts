@@ -4,7 +4,17 @@
 // Veritabanına service_role ile bağlanır; bu anahtar yalnızca Edge Function ortamındadır.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+import {
+  AlertDispatcher,
+  EmailChannel,
+  PanelChannel,
+  type AlertChannel,
+} from '../_shared/kurallar/domain/server-rules.ts';
 import { runFamilyAlertJob, type AlertJobDb } from './job.ts';
+import { ResendEmailSender } from './resend.ts';
+
+/** Alan adı doğrulanana kadar Resend'in deneme göndereni (tur3-plan F). */
+const DEFAULT_FROM = 'İlaç Takip <onboarding@resend.dev>';
 
 /** Zamanlamaya dayalı karşılaştırmayla sırrın tahmin edilmemesi için sabit süreli eşitlik. */
 function sameSecret(given: string | null, expected: string) {
@@ -37,8 +47,28 @@ function supabaseDb(): AlertJobDb {
       db
         .from('family_alerts')
         .upsert(rows, { onConflict: 'patient_id,dose_id,kind', ignoreDuplicates: true })
-        .select('id'),
+        .select(
+          'id, patient_id, dose_id, medication_id, medication_name, kind, scheduled_at, taken_at',
+        ),
+    recipients: (patientId) => db.rpc('family_alert_recipients', { p_patient: patientId }),
+    insertDeliveries: (rows) =>
+      db
+        .from('alert_deliveries')
+        .upsert(rows, { onConflict: 'alert_id,caregiver_id,channel', ignoreDuplicates: true }),
   };
+}
+
+/** Panel her zaman; e-posta yalnızca Resend anahtarı tanımlıysa (anahtar yoksa panel çalışır). */
+function dispatcher() {
+  const channels: AlertChannel[] = [new PanelChannel()];
+  const apiKey = Deno.env.get('RESEND_API_KEY');
+  if (apiKey) {
+    const from = Deno.env.get('ALERT_FROM') ?? DEFAULT_FROM;
+    channels.push(new EmailChannel(new ResendEmailSender(apiKey, from)));
+  } else {
+    console.warn('aile-bildirimi: RESEND_API_KEY yok; yalnızca panel kanalı.');
+  }
+  return new AlertDispatcher(channels);
 }
 
 Deno.serve(async (request) => {
@@ -47,7 +77,7 @@ Deno.serve(async (request) => {
     return new Response('Yetkisiz', { status: 401 });
   }
   try {
-    const summary = await runFamilyAlertJob(supabaseDb(), new Date());
+    const summary = await runFamilyAlertJob(supabaseDb(), dispatcher(), new Date());
     return Response.json(summary);
   } catch (error) {
     console.error('aile-bildirimi: görev çalışmadı', error);

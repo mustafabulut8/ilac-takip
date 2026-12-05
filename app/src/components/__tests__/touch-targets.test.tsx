@@ -13,6 +13,7 @@ import { SkipDoseButton, UndoDoseButton } from '../dose-decision-buttons';
 import { ConsentCheckbox } from '../form/consent-checkbox';
 import { IconButton } from '../icon-button';
 import { NumberStepper } from '../number-stepper';
+import { RecentAlerts } from '../family/recent-alerts';
 import { OptionCard } from '../option-card';
 import { PrimaryButton } from '../primary-button';
 import { RoleOption } from '../role-option';
@@ -67,6 +68,27 @@ const CASES: [string, () => ReactElement][] = [
   ],
   ['Hafta günleri', () => <WeekDays days={week.days} selectedDate="2026-11-18" onSelect={noop} />],
   ['Çok erken sorusu', () => <VeryEarlyPrompt time="20:00" onYes={noop} onNo={noop} />],
+  [
+    'Son uyarılar',
+    () => (
+      <RecentAlerts
+        alerts={[
+          {
+            deliveryId: 't1',
+            sentAt: '2026-12-05T05:31:00Z',
+            patientId: 'p',
+            doseId: 'd',
+            medicationName: 'Aspirin',
+            kind: 'missed',
+            scheduledAt: '2026-12-05T05:00:00Z',
+            takenAt: null,
+          },
+        ]}
+        links={[]}
+        onSeen={noop}
+      />
+    ),
+  ],
   ['Bu dozu atla', () => <SkipDoseButton onSkip={async () => undefined} />],
   ['Geri al', () => <UndoDoseButton onUndo={async () => undefined} />],
 ];

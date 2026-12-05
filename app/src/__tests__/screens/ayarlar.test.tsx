@@ -140,4 +140,12 @@ describe('Ayarlar > Bildirimler', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Profili düzenle' }));
     expect(router.push).toHaveBeenCalledWith('/profil');
   });
+
+  it('aile üyesi de bildirim ayarları ekranını açar (e-posta tercihi)', async () => {
+    const { router } = jest.requireMock('expo-router');
+    mockAuth.profile = { id: 'u1', name: 'ayşe', role: 'aile', createdAt: '' };
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Bildirimler, Açık' }));
+    expect(router.push).toHaveBeenCalledWith('/bildirim-ayarlari');
+  });
 });

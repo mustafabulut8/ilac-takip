@@ -449,3 +449,42 @@ describe('aile uyarıları (family_alerts, 3. parça D)', () => {
     expect((await a.db.rpc('family_alert_patients')).error?.code).toBe('42501');
   });
 });
+
+describe('uyarı teslimatları ve bildirim tercihi (3. parça E)', () => {
+  it('teslimatı yalnızca sunucu görevi yazar; kimse başkasınınkini görmez', async () => {
+    for (const client of [a, b, c]) {
+      const { error } = await client.db.from('alert_deliveries').insert({
+        alert_id: '00000000-0000-0000-0000-000000000000',
+        caregiver_id: client.id,
+        channel: 'panel',
+      });
+      expect(error).not.toBeNull();
+    }
+    expect((await c.db.from('alert_deliveries').select('id')).data).toEqual([]);
+  });
+
+  it('herkes yalnızca kendi e-posta tercihini yazar ve okur', async () => {
+    expect(
+      (await b.db.from('notification_preferences').upsert({ user_id: b.id, email_alerts: false }))
+        .error,
+    ).toBeNull();
+    expect(
+      (await b.db.from('notification_preferences').select('email_alerts').eq('user_id', b.id)).data,
+    ).toEqual([{ email_alerts: false }]);
+    expect(
+      (await c.db.from('notification_preferences').select('email_alerts').eq('user_id', b.id)).data,
+    ).toEqual([]);
+    expect(
+      (await c.db.from('notification_preferences').upsert({ user_id: b.id, email_alerts: true }))
+        .error,
+    ).not.toBeNull();
+    // Sonraki çalıştırmalar için varsayılana döner.
+    await b.db.from('notification_preferences').update({ email_alerts: true }).eq('user_id', b.id);
+  });
+
+  it('görevin alıcı listesi oturumlu kullanıcıya kapalı (e-posta adresleri)', async () => {
+    expect((await b.db.rpc('family_alert_recipients', { p_patient: a.id })).error?.code).toBe(
+      '42501',
+    );
+  });
+});
