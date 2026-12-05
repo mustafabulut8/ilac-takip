@@ -43,8 +43,8 @@ Numaralar eski numaralarla aynıdır: "N. karar", ADR-0NN demektir. Yeni karar e
 | ADR-030 | Doz zamanlaması, çok erken sorusu ve "Geri al"                      | Kabul edildi                                                 |
 | ADR-031 | İkinci hatırlatma ve 60 bildirimlik bütçedeki yeri                  | Kabul edildi                                                 |
 | ADR-032 | Doz atlama                                                          | Kabul edildi                                                 |
-| ADR-033 | Profil düzenleme ve telefonun saat dilimi                           | Kabul edildi                                                 |
 | ADR-036 | Silinen ilaçların arşivi                                            | Kabul edildi; ADR-012'nin "Silinen ilaç" satırını değiştirir |
+| ADR-038 | Profil düzenleme ve telefonun saat dilimi                           | Kabul edildi                                                 |
 
 ## ADR-001: iOS Push Notifications yetkisi kaldırıldı
 
@@ -869,7 +869,7 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 
 - Atlanan doz için kaçırılan doz uyarısı çıkmaz (sunucu görevi de aynı kuralı kullanacak).
 
-## ADR-033: Profil düzenleme ve telefonun saat dilimi
+## ADR-038: Profil düzenleme ve telefonun saat dilimi
 
 **Tarih:** 5 Aralık 2026 · **Durum:** Kabul edildi
 
@@ -883,7 +883,8 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 - **Ad:** Ayarlar > hesap kartındaki kalem → Profil ekranı. Kayıttaki ad kuralı tek fonksiyonda (`nameError`), ad `formatPersonName` ile biçimlenip `ProfileRepository.updateName` ile yazılır, cihaz kopyası güncellenir. Sade modda da aynı ekran.
 - **Saat dilimi:** `profiles.time_zone` (boş olabilir, **sabit varsayılan yok**). Telefon `Intl` ile okuduğu IANA adını `AuthService.loadProfile`'da (giriş, kayıt ve her açılış) profildekiyle karşılaştırır, farklıysa yazar. Yazılamazsa giriş bozulmaz, sonraki açılışta yeniden denenir. Saat dilimi `AuthService`'e fonksiyon olarak verilir (testte sabit değer).
 - Sunucuda tanınmayan ad tetikleyiciyle reddedilir; sütun düzeyindeki güncelleme izni yalnızca `time_zone` için genişletildi, kural aynı (yalnızca kendi satırı).
-- Saat dilimi boş olan hasta sunucu görevinde atlanır: yanlış saate göre uyarı vermektense hiç vermemek.
+- Saat dilimi boş olan hasta sunucu görevinde atlanır: yanlış saate göre uyarı vermektense hiç vermemek. Sunucu tarafının kullanımı ADR-033'tedir.
+- Plandaki ADR-030…037 numaraları korunmak için bu karar 038 numarasını aldı.
 
 ### Sonuçlar
 
