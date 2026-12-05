@@ -1,4 +1,5 @@
 import { SupabaseCareApi } from '../src/services/remote/SupabaseCareApi';
+import { SupabaseConsentApi } from '../src/services/remote/SupabaseConsentApi';
 import { SupabaseMedicationRows } from '../src/services/remote/SupabaseMedicationRows';
 import { CareService } from '../src/services/CareService';
 import { newClient, signInAs, testMedication, type Db, type TestUser } from './clients';
@@ -11,8 +12,17 @@ import { newClient, signInAs, testMedication, type Db, type TestUser } from './c
 const online = { isOnline: async () => true };
 let a: TestUser;
 
+// Diğer test dosyaları sonda A'nın rızasını geri alır ve dosyaların sırası sabit değildir;
+// bu dosya davet kodu için gereken rızayı kendisi verir, sonda geri alır.
 beforeAll(async () => {
   a = await signInAs('A', 'Test Hasta', 'standart');
+  await new SupabaseConsentApi(a.db).grant('rls-test');
+});
+
+afterAll(async () => {
+  const consent = new SupabaseConsentApi(a.db);
+  await consent.removeOwnPhotos();
+  await consent.withdraw();
 });
 
 async function throwawayAccount(role: 'standart' | 'aile') {
