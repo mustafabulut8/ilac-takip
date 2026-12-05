@@ -11,9 +11,11 @@ const KEY = 'reminderSettings';
 
 const schema = z.object({
   secondReminder: z.boolean().catch(DEFAULT_REMINDER_SETTINGS.secondReminder),
+  // Ses ayarından önceki kayıtlarda alan yok; Türkçe ses kullanılır (ADR-039).
+  sound: z.enum(['tr', 'en', 'default']).catch(DEFAULT_REMINDER_SETTINGS.sound),
 });
 
-/** Hatırlatma ayarları telefonda; okunamazsa varsayılan (ikinci hatırlatma açık). */
+/** Hatırlatma ayarları telefonda; okunamazsa varsayılan (ikinci hatırlatma açık, Türkçe ses). */
 export class ReminderSettingsStore {
   private readonly store: KeyValueStore;
 

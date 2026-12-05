@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 
 import { userMessageOf } from '@/errors';
-import { DEFAULT_REMINDER_SETTINGS, type ReminderSettings } from '@/models';
+import { DEFAULT_REMINDER_SETTINGS, type NotificationSound, type ReminderSettings } from '@/models';
 import { reminderSettings } from '@/services';
 import { logger } from '@/utils/logger';
 
 import { useMedications } from './useMedications';
 
-/** Ayarlar > Bildirimler: "İkinci hatırlatma" ayarı; değişince hatırlatmalar yeniden kurulur. */
+/**
+ * Ayarlar > Bildirimler: "İkinci hatırlatma" ve "Bildirim sesi"; değişince hatırlatmalar
+ * yeniden kurulur.
+ */
 export function useReminderSettings() {
   const { medications } = useMedications();
   const [settings, setSettings] = useState<ReminderSettings | null>(null);
@@ -24,8 +27,8 @@ export function useReminderSettings() {
     };
   }, []);
 
-  const setSecondReminder = async (secondReminder: boolean) => {
-    const next = { ...(settings ?? DEFAULT_REMINDER_SETTINGS), secondReminder };
+  const change = async (patch: Partial<ReminderSettings>) => {
+    const next = { ...(settings ?? DEFAULT_REMINDER_SETTINGS), ...patch };
     setError(null);
     try {
       await reminderSettings.update(next, medications);
@@ -36,5 +39,8 @@ export function useReminderSettings() {
     }
   };
 
-  return { settings, setSecondReminder, error };
+  const setSecondReminder = (secondReminder: boolean) => change({ secondReminder });
+  const setSound = (sound: NotificationSound) => change({ sound });
+
+  return { settings, setSecondReminder, setSound, error };
 }

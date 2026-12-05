@@ -17,6 +17,7 @@ import { useActiveAccount } from '@/hooks/useActiveAccount';
 import { useAuth } from '@/hooks/useAuth';
 import { useCloudSync } from '@/hooks/useCloudSync';
 import { useConsent } from '@/hooks/useConsent';
+import { useDoseAnnouncements } from '@/hooks/useDoseAnnouncements';
 import { useDoseNotificationTaps } from '@/hooks/useDoseNotificationTaps';
 import { useMedications } from '@/hooks/useMedications';
 import { useReminderSync } from '@/hooks/useReminderSync';
@@ -54,6 +55,7 @@ function AppStack() {
   }, [ready]);
 
   useDoseNotificationTaps(ready);
+  useDoseAnnouncements(ready);
   useReminderSync();
   useCloudSync();
 

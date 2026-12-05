@@ -29,6 +29,7 @@ describe('ReminderPlanner: ikinci hatırlatma (ADR-031)', () => {
       title: 'Hatırlatma: Aspirin',
       body: '08:00 dozunuz henüz alınmadı. Onaylamak için dokunun.',
       data: { medicationId: 'ilac1', time: '08:00', date: '2026-11-16' },
+      kind: 'dose',
     });
   });
 
@@ -74,6 +75,11 @@ describe('ReminderPlanner: erken alınan doz için "tekrar almayın" (ADR-030)',
     expect(info?.content.body).toBe("Aspirin dozunu 06:30'da aldınız. Tekrar almayın.");
     // Dokununca onay sayfası açılmaz.
     expect(info?.content.data).toEqual({});
+    // "İlaç vakti" sesi çalmaz (ADR-039).
+    expect(info?.content.kind).toBe('info');
+    expect(
+      reminders.filter((item) => item !== info).every((item) => item.content.kind === 'dose'),
+    ).toBe(true);
 
     expect(ids(reminders)).not.toContain('ilac1-08:00');
     expect(ids(reminders)).toContain('ilac1-20:00');

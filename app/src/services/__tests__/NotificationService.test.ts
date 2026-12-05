@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
 
 import { NotificationError } from '@/errors';
+import type { DoseLog, NotificationSound } from '@/models';
 import { makeMedication } from '@/test-utils/fakes';
 import { logger } from '@/utils/logger';
 
@@ -9,6 +10,7 @@ import { NotificationService, type NotificationsApi } from '../NotificationServi
 function fakeApi(scheduledIds: string[] = []) {
   const api = {
     emitTap: (_response: Notifications.NotificationResponse) => {},
+    emitReceived: (_notification: Notifications.Notification) => {},
     removeListener: jest.fn(),
     setNotificationHandler: jest.fn(),
     setNotificationChannelAsync: jest.fn().mockResolvedValue(null),
@@ -24,7 +26,14 @@ function fakeApi(scheduledIds: string[] = []) {
       .mockReturnValue(null),
     addNotificationResponseReceivedListener: jest.fn(),
     clearLastNotificationResponseAsync: jest.fn().mockResolvedValue(undefined),
+    addNotificationReceivedListener: jest.fn(),
   };
+  api.addNotificationReceivedListener.mockImplementation(
+    (listener: (notification: Notifications.Notification) => void) => {
+      api.emitReceived = listener;
+      return { remove: api.removeListener };
+    },
+  );
   api.addNotificationResponseReceivedListener.mockImplementation(
     (listener: (response: Notifications.NotificationResponse) => void) => {
       api.emitTap = listener;
@@ -115,7 +124,8 @@ describe('NotificationService planlama', () => {
     const ios = fakeApi();
     await new NotificationService(android, 'android', FIXED_NOW).requestPermission();
     await new NotificationService(ios, 'ios', FIXED_NOW).requestPermission();
-    expect(android.setNotificationChannelAsync).toHaveBeenCalledTimes(1);
+    // Standart, Türkçe ve İngilizce ses için birer kanal (ADR-039).
+    expect(android.setNotificationChannelAsync).toHaveBeenCalledTimes(3);
     expect(ios.setNotificationChannelAsync).not.toHaveBeenCalled();
   });
 
@@ -429,5 +439,140 @@ describe('NotificationService bildirim içeriği ve plan (karakterizasyon)', () 
     expect(await service.permissionStatus()).toBe('undetermined');
     api.getPermissionsAsync.mockResolvedValue({ granted: false, canAskAgain: false });
     expect(await service.permissionStatus()).toBe('denied');
+  });
+});
+
+describe('NotificationService bildirim sesi (ADR-039)', () => {
+  const context = (sound: NotificationSound, doseLogs: DoseLog[] = []) => ({
+    doseLogs: async () => doseLogs,
+    settings: async () => ({ secondReminder: false, sound }),
+  });
+  const notification = (data: Record<string, unknown>) =>
+    ({ request: { content: { data } } }) as unknown as Notifications.Notification;
+  const aspirin = makeMedication({ times: ['08:00'] });
+
+  it('doz hatırlatması seçilen dilin sesini çalar; standart seste telefonun sesi', async () => {
+    const cases = [
+      ['tr', 'ilac_vakti_tr.wav'],
+      ['en', 'medicine_time_en.wav'],
+      ['default', true],
+    ] as const;
+    for (const [sound, expected] of cases) {
+      const api = fakeApi();
+      await new NotificationService(api, 'ios', FIXED_NOW, context(sound)).sync([aspirin]);
+      expect(api.scheduleNotificationAsync.mock.calls[0][0].content.sound).toBe(expected);
+    }
+  });
+
+  it('"Tekrar almayın" bildirimi "İlaç vakti" sesini asla çalmaz', async () => {
+    const taken: DoseLog = {
+      id: 'ilac1_2026-11-16_08:00',
+      medicationId: 'ilac1',
+      date: '2026-11-16',
+      time: '08:00',
+      takenAt: new Date(2026, 10, 16, 6, 30).toISOString(),
+    };
+    const api = fakeApi();
+    await new NotificationService(
+      api,
+      'android',
+      () => new Date(2026, 10, 16, 6, 30),
+      context('tr', [taken]),
+    ).sync([aspirin]);
+
+    const requests = api.scheduleNotificationAsync.mock.calls.map(([request]) => request);
+    const info = requests.find((request) => request.identifier.endsWith('-bilgi'));
+    expect(info?.content.sound).toBe(true);
+    expect(info?.trigger).toMatchObject({ channelId: 'ilac-hatirlatma' });
+    const doses = requests.filter((request) => request !== info);
+    expect(doses.length).toBeGreaterThan(0);
+    expect(doses.every((request) => request.content.sound === 'ilac_vakti_tr.wav')).toBe(true);
+  });
+
+  it('Android: her ses için ayrı kanal; doz hatırlatması seçilen sesin kanalına kurulur', async () => {
+    const api = fakeApi();
+    await new NotificationService(api, 'android', FIXED_NOW, context('en')).sync([aspirin]);
+    expect(
+      api.setNotificationChannelAsync.mock.calls.map(([id, channel]) => [id, channel.sound]),
+    ).toEqual([
+      ['ilac-hatirlatma', undefined],
+      ['ilac-hatirlatma-tr', 'ilac_vakti_tr.wav'],
+      ['ilac-hatirlatma-en', 'medicine_time_en.wav'],
+    ]);
+    expect(api.scheduleNotificationAsync.mock.calls[0][0].trigger).toMatchObject({
+      channelId: 'ilac-hatirlatma-en',
+    });
+  });
+
+  it('ses değişince kurulu hatırlatmaların hepsi yeniden kurulur; erteleme ve test kalır', async () => {
+    const api = fakeApi(['ilac1-08:00', 'eski-09:00', 'ertele-ilac1_2026-11-16_08:00', 'test-1']);
+    await new NotificationService(api, 'ios', FIXED_NOW, context('en')).sync([aspirin], {
+      rescheduleAll: true,
+    });
+    expect(api.cancelScheduledNotificationAsync.mock.calls).toEqual([
+      ['ilac1-08:00'],
+      ['eski-09:00'],
+    ]);
+    expect(scheduledIdsOf(api)).toEqual(['ilac1-08:00']);
+    expect(api.scheduleNotificationAsync.mock.calls[0][0].content.sound).toBe(
+      'medicine_time_en.wav',
+    );
+  });
+
+  it('erteleme ve test bildirimi de seçilen sesi çalar', async () => {
+    const api = fakeApi();
+    const service = new NotificationService(api, 'android', FIXED_NOW, context('en'));
+    await service.snooze({ medication: aspirin, date: '2026-11-16', time: '08:00' });
+    await service.scheduleTest({
+      medication: aspirin,
+      date: '2026-11-16',
+      time: '08:00',
+      status: 'bekliyor',
+    });
+    for (const [request] of api.scheduleNotificationAsync.mock.calls) {
+      expect(request.content.sound).toBe('medicine_time_en.wav');
+      expect(request.trigger).toMatchObject({ channelId: 'ilac-hatirlatma-en' });
+    }
+  });
+
+  it('uygulama açıkken doz bildirimi sesli okunacağı için ses çalmaz', async () => {
+    const api = fakeApi();
+    new NotificationService(api, 'ios', FIXED_NOW, context('tr')).configure();
+    const handler = api.setNotificationHandler.mock.calls[0][0];
+    expect(
+      await handler.handleNotification(notification({ medicationId: 'ilac1', time: '08:00' })),
+    ).toMatchObject({ shouldShowBanner: true, shouldPlaySound: false });
+    // "Tekrar almayın" okunmaz; standart sesi çalar.
+    expect(await handler.handleNotification(notification({}))).toMatchObject({
+      shouldPlaySound: true,
+    });
+  });
+
+  it('standart ses seçiliyse veya ayar okunamazsa uygulama açıkken de ses çalar', async () => {
+    const standard = fakeApi();
+    new NotificationService(standard, 'ios', FIXED_NOW, context('default')).configure();
+    const broken = fakeApi();
+    new NotificationService(broken, 'ios', FIXED_NOW, {
+      doseLogs: async () => [],
+      settings: () => Promise.reject(new Error('disk')),
+    }).configure();
+    for (const api of [standard, broken]) {
+      const handler = api.setNotificationHandler.mock.calls[0][0];
+      expect(
+        await handler.handleNotification(notification({ medicationId: 'ilac1', time: '08:00' })),
+      ).toMatchObject({ shouldPlaySound: true });
+    }
+  });
+
+  it('uygulama açıkken gelen doz bildirimini bildirir; bilgi bildirimini ve bozuk veriyi yok sayar', () => {
+    const api = fakeApi();
+    const onArrive = jest.fn();
+    const stop = new NotificationService(api, 'ios', FIXED_NOW).subscribeToDoseArrivals(onArrive);
+    api.emitReceived(notification({ medicationId: 'ilac1', time: '08:00' }));
+    api.emitReceived(notification({}));
+    api.emitReceived(notification({ medicationId: 'ilac1', time: '25:00' }));
+    expect(onArrive.mock.calls).toEqual([[{ medicationId: 'ilac1', time: '08:00' }]]);
+    stop();
+    expect(api.removeListener).toHaveBeenCalled();
   });
 });

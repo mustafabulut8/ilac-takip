@@ -54,7 +54,7 @@ beforeEach(() => {
   mockApi.markSeen.mockResolvedValue(undefined);
   mockApi.emailAlerts.mockResolvedValue(true);
   mockApi.setEmailAlerts.mockResolvedValue(undefined);
-  mockApi.loadSettings.mockResolvedValue({ secondReminder: true });
+  mockApi.loadSettings.mockResolvedValue({ secondReminder: true, sound: 'tr' });
   mockApi.updateSettings.mockResolvedValue(undefined);
 });
 
@@ -130,10 +130,26 @@ describe('useEmailAlerts', () => {
 describe('useReminderSettings', () => {
   it('ayarı okur; değişince ilaç listesiyle kaydeder', async () => {
     const { result } = await renderHook(() => useReminderSettings());
-    await waitFor(() => expect(result.current.settings).toEqual({ secondReminder: true }));
+    await waitFor(() =>
+      expect(result.current.settings).toEqual({ secondReminder: true, sound: 'tr' }),
+    );
     await act(() => result.current.setSecondReminder(false));
-    expect(mockApi.updateSettings).toHaveBeenCalledWith({ secondReminder: false }, mockMedications);
-    expect(result.current.settings).toEqual({ secondReminder: false });
+    expect(mockApi.updateSettings).toHaveBeenCalledWith(
+      { secondReminder: false, sound: 'tr' },
+      mockMedications,
+    );
+    expect(result.current.settings).toEqual({ secondReminder: false, sound: 'tr' });
+  });
+
+  it('bildirim sesi değişince diğer ayar korunarak kaydedilir', async () => {
+    const { result } = await renderHook(() => useReminderSettings());
+    await waitFor(() => expect(result.current.settings).not.toBeNull());
+    await act(() => result.current.setSound('en'));
+    expect(mockApi.updateSettings).toHaveBeenCalledWith(
+      { secondReminder: true, sound: 'en' },
+      mockMedications,
+    );
+    expect(result.current.settings).toEqual({ secondReminder: true, sound: 'en' });
   });
 
   it('kayıt hatası Türkçe gösterilir, ayar değişmez', async () => {
@@ -142,6 +158,6 @@ describe('useReminderSettings', () => {
     await waitFor(() => expect(result.current.settings).not.toBeNull());
     await act(() => result.current.setSecondReminder(false));
     expect(result.current.error).toBe('Ayar kaydedilemedi. Lütfen tekrar deneyin.');
-    expect(result.current.settings).toEqual({ secondReminder: true });
+    expect(result.current.settings).toEqual({ secondReminder: true, sound: 'tr' });
   });
 });

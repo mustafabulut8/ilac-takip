@@ -28,7 +28,8 @@
       [
         "expo-notifications",
         {
-          "enableRemoteNotifications": false
+          "enableRemoteNotifications": false,
+          "sounds": ["./assets/sounds/ilac_vakti_tr.wav", "./assets/sounds/medicine_time_en.wav"]
         }
       ],
       [

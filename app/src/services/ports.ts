@@ -13,8 +13,11 @@ export type Clock = () => Date;
 export const systemClock: Clock = () => new Date();
 
 /** İlaç değişince hatırlatmaları eşitleyen taraf (gerçeği: NotificationService). */
+/** `rescheduleAll`: kurulu hatırlatmalar da silinip yeniden kurulur (ses değişince, ADR-039). */
+export type SyncOptions = { rescheduleAll?: boolean };
+
 export interface ReminderScheduler {
-  sync(medications: Medication[]): Promise<void>;
+  sync(medications: Medication[], options?: SyncOptions): Promise<void>;
   cancelMedication(medication: Medication): Promise<void>;
 }
 

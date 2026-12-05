@@ -97,6 +97,8 @@ app/src/
 │   ├── FamilyAlertsService.ts  # "Son uyarılar", "Gördüm", e-posta tercihi (ADR-034)
 │   ├── AdherenceReportService.ts, PdfExporter.ts  # PDF uyum raporu (ADR-035)
 │   ├── AccountDeletionService.ts  # Hesap silme sırası (ADR-037)
+│   ├── DoseAnnouncer.ts, SpeechService.ts  # Uygulama açıkken sesli okuma (ADR-039)
+│   ├── notification-sound.ts  # Ses dosyası ve Android kanalı seçimi (ADR-039)
 │   ├── DeviceStatusReporter.ts  # reminders_until (ADR-025, ADR-026)
 │   ├── remote-ports.ts       # Sunucu portları (MedicationRowsApi, SyncApi, ...)
 │   ├── remote/               # Supabase ve Expo adaptörleri (RLS testleriyle denenir)
@@ -113,7 +115,7 @@ app/src/
 ├── errors/                   # AppError, ValidationError, StorageError, NotificationError
 ├── utils/                    # Saf fonksiyonlar: date, time, schedule, json, id, logger (ILogger),
 │                             #   wall-clock (saat dilimi), turkish (ekler), family-alert-text,
-│                             #   report-html, report-period
+│                             #   report-html, report-period, dose-announcement
 ├── constants/theme.ts        # Yüksek kontrastlı tema
 ├── config.ts                 # Ortam değişkenleri
 └── test-utils/fakes.ts       # Testler için sahte depolama (iki repository'yi de sağlar)

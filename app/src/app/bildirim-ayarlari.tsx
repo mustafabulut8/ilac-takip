@@ -12,10 +12,11 @@ import { useAuth } from '@/hooks/useAuth';
 import { useEmailAlerts } from '@/hooks/useEmailAlerts';
 import { useNotificationPermission } from '@/hooks/useNotificationPermission';
 import { useReminderSettings } from '@/hooks/useReminderSettings';
+import type { NotificationSound } from '@/models';
 
 /**
- * Ayarlar > Bildirimler: izin durumu; hastada "İkinci hatırlatma" (ADR-031), ailede
- * "E-posta ile haber ver" (ADR-034).
+ * Ayarlar > Bildirimler: izin durumu; hastada "Bildirim sesi" (ADR-039) ve "İkinci
+ * hatırlatma" (ADR-031), ailede "E-posta ile haber ver" (ADR-034).
  */
 export default function NotificationSettingsScreen() {
   const insets = useSafeAreaInsets();
@@ -51,17 +52,82 @@ export default function NotificationSettingsScreen() {
         {profile?.role === 'aile' ? (
           <EmailAlertsCard email={session?.user.email} />
         ) : (
-          <SecondReminderCard />
+          <ReminderCards />
         )}
       </ScrollView>
     </View>
   );
 }
 
+/**
+ * Hastanın iki kartı tek ayar durumunu paylaşır; her kart kancayı ayrı çağırsaydı birinin
+ * eski kopyası öbürünün değişikliğini geri yazardı.
+ */
+function ReminderCards() {
+  const { settings, setSound, setSecondReminder, error } = useReminderSettings();
+  return (
+    <>
+      <SoundCard sound={settings?.sound} onChange={setSound} />
+      <SecondReminderCard
+        secondReminder={settings?.secondReminder}
+        onChange={setSecondReminder}
+        error={error}
+      />
+    </>
+  );
+}
+
+/** "Bildirim sesi": Sade ve Standart aynı ayarı kullanır (ADR-039). */
+function SoundCard({
+  sound,
+  onChange,
+}: {
+  sound?: NotificationSound;
+  onChange: (sound: NotificationSound) => void;
+}) {
+  return (
+    <Card style={styles.section}>
+      <AppText size="subtitle" weight="bold" accessibilityRole="header">
+        Bildirim sesi
+      </AppText>
+      <AppText color={Colors.textSecondary}>
+        İlaç saatinde çalan ses. Uygulama açıksa ilacın adı, dozu ve aç/tok bilgisi de okunur.
+        Telefon sessizdeyse ses çalmaz.
+      </AppText>
+      <View accessibilityRole="radiogroup" style={styles.options}>
+        <OptionCard
+          label="Türkçe"
+          detail="“İlaç vakti” der"
+          selected={sound === 'tr'}
+          onPress={() => onChange('tr')}
+        />
+        <OptionCard
+          label="English"
+          detail="“Medicine time” der"
+          selected={sound === 'en'}
+          onPress={() => onChange('en')}
+        />
+        <OptionCard
+          label="Standart ses"
+          detail="Telefonun bildirim sesi"
+          selected={sound === 'default'}
+          onPress={() => onChange('default')}
+        />
+      </View>
+    </Card>
+  );
+}
+
 /** "İkinci hatırlatma": Switch yerine büyük Açık / Kapalı kartları (tur3-plan J). */
-function SecondReminderCard() {
-  const { settings, setSecondReminder, error } = useReminderSettings();
-  const secondReminder = settings?.secondReminder;
+function SecondReminderCard({
+  secondReminder,
+  onChange,
+  error,
+}: {
+  secondReminder?: boolean;
+  onChange: (secondReminder: boolean) => void;
+  error: string | null;
+}) {
   return (
     <Card style={styles.section}>
       <AppText size="subtitle" weight="bold" accessibilityRole="header">
@@ -75,13 +141,13 @@ function SecondReminderCard() {
           label="Açık"
           detail="30 dakika sonra bir kez daha"
           selected={secondReminder === true}
-          onPress={() => setSecondReminder(true)}
+          onPress={() => onChange(true)}
         />
         <OptionCard
           label="Kapalı"
           detail="Yalnızca ilacın saatinde"
           selected={secondReminder === false}
-          onPress={() => setSecondReminder(false)}
+          onPress={() => onChange(false)}
         />
       </View>
       {error && (

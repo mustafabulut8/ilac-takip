@@ -4,15 +4,22 @@ import NotificationSettingsScreen from '@/app/bildirim-ayarlari';
 
 const mockPermission = { status: 'granted', missing: false, request: jest.fn() };
 const mockSettings = {
-  settings: { secondReminder: true } as { secondReminder: boolean } | null,
+  settings: { secondReminder: true, sound: 'tr' } as {
+    secondReminder: boolean;
+    sound: string;
+  } | null,
   setSecondReminder: jest.fn(),
+  setSound: jest.fn(),
   error: null as string | null,
 };
 
 jest.mock('@/hooks/useNotificationPermission', () => ({
   useNotificationPermission: () => mockPermission,
 }));
-jest.mock('@/hooks/useReminderSettings', () => ({ useReminderSettings: () => mockSettings }));
+const mockUseReminderSettings = jest.fn(() => mockSettings);
+jest.mock('@/hooks/useReminderSettings', () => ({
+  useReminderSettings: () => mockUseReminderSettings(),
+}));
 const mockRole = { role: 'standart' };
 jest.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
@@ -37,9 +44,32 @@ describe('Bildirim ayarları (hasta)', () => {
   beforeEach(() => {
     mockRole.role = 'standart';
     mockPermission.missing = false;
-    mockSettings.settings = { secondReminder: true };
+    mockSettings.settings = { secondReminder: true, sound: 'tr' };
     mockSettings.error = null;
     mockSettings.setSecondReminder.mockReset().mockResolvedValue(undefined);
+    mockSettings.setSound.mockReset().mockResolvedValue(undefined);
+  });
+
+  it('bildirim sesi varsayılan Türkçe; "English" veya "Standart ses" seçilebilir (ADR-039)', async () => {
+    await render(<NotificationSettingsScreen />);
+    expect(screen.getByText('Bildirim sesi')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /^Türkçe/ }).props.accessibilityState).toEqual({
+      checked: true,
+    });
+    expect(screen.getByRole('radio', { name: /^English/ }).props.accessibilityState).toEqual({
+      checked: false,
+    });
+
+    await fireEvent.press(screen.getByRole('radio', { name: /^English/ }));
+    await waitFor(() => expect(mockSettings.setSound).toHaveBeenCalledWith('en'));
+    await fireEvent.press(screen.getByRole('radio', { name: /^Standart ses/ }));
+    await waitFor(() => expect(mockSettings.setSound).toHaveBeenCalledWith('default'));
+  });
+
+  it('iki kart aynı ayarı kullanır: biri değişince öbürünün eski değeri geri yazılmaz', async () => {
+    mockUseReminderSettings.mockClear();
+    await render(<NotificationSettingsScreen />);
+    expect(mockUseReminderSettings).toHaveBeenCalledTimes(1);
   });
 
   it('ikinci hatırlatma varsayılan açık; "Kapalı" seçilince ayar değişir', async () => {
@@ -80,6 +110,7 @@ describe('Bildirim ayarları (aile)', () => {
       ),
     ).toBeTruthy();
     expect(screen.queryByText('İkinci hatırlatma')).toBeNull();
+    expect(screen.queryByText('Bildirim sesi')).toBeNull();
     expect(screen.getByRole('radio', { name: /^Açık/ }).props.accessibilityState).toEqual({
       checked: true,
     });

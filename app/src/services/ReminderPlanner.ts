@@ -44,6 +44,12 @@ export type ReminderContent = {
   title: string;
   body: string;
   data: DoseNotificationData;
+  /**
+   * `dose`: ilk ve ikinci hatırlatma, seçilen "İlaç vakti" sesini çalar. `info`: "Tekrar
+   * almayın"; ilacı almaması gereken anda "İlaç vakti" demek tehlikeli, standart ses çalar
+   * (ADR-039).
+   */
+  kind: 'dose' | 'info';
 };
 
 /**
@@ -92,6 +98,7 @@ export class ReminderPlanner {
       title: `İlaç saati: ${medication.name}`,
       body: `${time} dozunuz: ${medication.dose}. Onaylamak için dokunun.`,
       data,
+      kind: 'dose',
     };
   }
 
@@ -198,6 +205,7 @@ export class ReminderPlanner {
           title: `${name}: tekrar almayın`,
           body: `${name} dozunu ${taken} aldınız. Tekrar almayın.`,
           data: {},
+          kind: 'info',
         },
         trigger: { kind: 'date', date: at },
         at,
@@ -237,6 +245,7 @@ export class ReminderPlanner {
         title: `Hatırlatma: ${medication.name}`,
         body: `${time} dozunuz henüz alınmadı. Onaylamak için dokunun.`,
         data: { medicationId: medication.id, time, date },
+        kind: 'dose',
       },
       trigger: { kind: 'date', date: at },
       at,

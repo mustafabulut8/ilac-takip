@@ -31,6 +31,8 @@ import { UserScopedStore } from './local/UserScopedStore';
 import { LocalDoseLogRepository } from './local/LocalDoseLogRepository';
 import { ReminderSettingsStore } from './local/ReminderSettingsStore';
 import { ReminderSettingsService } from './ReminderSettingsService';
+import { DoseAnnouncer } from './DoseAnnouncer';
+import { SpeechService } from './SpeechService';
 import { LocalMedicationRepository } from './local/LocalMedicationRepository';
 import { RemoteMedicationRepository } from './RemoteMedicationRepository';
 import { backgroundSync } from './remote/BackgroundSync';
@@ -96,6 +98,10 @@ export const notificationService = new NotificationService(
 export const reminderSettings = new ReminderSettingsService(
   reminderSettingsStore,
   notificationService,
+);
+/** Uygulama açıkken gelen doz bildirimini seçilen dilde okur (ADR-039). */
+export const doseAnnouncer = new DoseAnnouncer(new SpeechService(), () =>
+  reminderSettingsStore.load(),
 );
 export const syncService = new SyncService({
   local: local.medications,

@@ -49,6 +49,7 @@ Numaralar eski numaralarla aynıdır: "N. karar", ADR-0NN demektir. Yeni karar e
 | ADR-036 | Silinen ilaçların arşivi                                            | Kabul edildi; ADR-012'nin "Silinen ilaç" satırını değiştirir |
 | ADR-037 | Hesap silme                                                         | Kabul edildi                                                 |
 | ADR-038 | Profil düzenleme ve telefonun saat dilimi                           | Kabul edildi                                                 |
+| ADR-039 | Sesli bildirim                                                      | Kabul edildi                                                 |
 
 ## ADR-001: iOS Push Notifications yetkisi kaldırıldı
 
@@ -997,3 +998,29 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 
 - Bağlı aile, profili okuyabildiği için hastanın saat dilimini de görür; düşük hassasiyetli bilgi sayıldı.
 - Yolculukta telefon açıldığında saat dilimi kendiliğinden güncellenir.
+
+## ADR-039: Sesli bildirim
+
+**Tarih:** 5 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Yaşlı kullanıcı telefonun standart bildirim sesini her zaman ilaçla ilişkilendirmiyor; "İlaç vakti" diyen bir ses daha anlaşılır.
+- iOS ve Android bildirim sesini uygulamaya gömülü sabit bir dosyadan çalar; ilaca özel kayıt kurulamaz. iOS'ta ses 30 saniyeden kısa olmalı.
+- Erken alınan dozun saatindeki "Tekrar almayın" bildirimi de bir hatırlatmadır. O anda "İlaç vakti" demek kullanıcıyı ikinci kez ilaç almaya yöneltebilir.
+
+### Karar
+
+- **Ayar:** Ayarlar > Bildirimler > "Bildirim sesi": Türkçe / English / Standart ses, varsayılan Türkçe (`ReminderSettings.sound`). Sade ve Standart aynı ayarı kullanır. Ayar alanı olmayan eski kayıt Türkçe sayılır.
+- **Hangi bildirim:** İlk ve ikinci hatırlatma, erteleme ve test bildirimi seçilen sesi çalar. "Tekrar almayın" (`ReminderContent.kind = 'info'`) **her zaman standart ses** çalar.
+- **Dosyalar:** `assets/sounds/ilac_vakti_tr.wav` ve `medicine_time_en.wav`; expo-notifications eklentisiyle gömülür. Biçim iOS ve Android'in ikisinde de çalan WAV: mono, 44,1 kHz, 16 bit PCM, 30 saniyeden kısa. Android kaynak adında tire olamadığı için ad alt çizgilidir. Biçim ve süre testle denetlenir. Geçici dosyalar macOS `say` ile üretildi (Yelda, Samantha); kullanıcının kendi kaydı aynı adla değiştirilir.
+- **Android:** Android 8+ sesi kanaldan alır ve kanalın sesi sonradan değişmez; bu yüzden her ses için ayrı kanal vardır (`ilac-hatirlatma`, `-tr`, `-en`). Standart kanal eski kimliğini korur.
+- **Ses değişince:** Bildirim kimlikleri sesten bağımsız olduğu için eşitleme farkı görmez. `ReminderSettingsService` sesin değiştiğini görünce `sync(..., { rescheduleAll: true })` çağırır; kurulu hatırlatmalar silinip yeni sesle kurulur. Erteleme ve test bildirimlerine dokunulmaz.
+- **Uygulama açıkken:** Doz bildirimi gelince `DoseAnnouncer` ilacın adını, dozunu ve aç/tok bilgisini seçilen dilde okur (expo-speech, `SpeechService`): "İlaç vakti. Parol, 1 tablet. Tok karnına alın." Okuma ile bildirim sesi üst üste binmesin diye o anda bildirim sesi çalmaz; okuma "İlaç vakti" ile başlar. Standart ses seçiliyse okuma yoktur. Yalnızca kullanıcının girdiği bilgiler okunur (ADR-028).
+- **Sessiz mod:** iOS sessiz moddayken bildirim sesi de sesli okuma da çalmaz; bu, telefonun kuralıdır ve uygulama aşmaz.
+
+### Sonuçlar
+
+- Doz metni ("1 tablet") Türkçe girildiği için İngilizce okumada doz Türkçe okunur.
+- Yeni yerel paket (`expo-speech`) ve gömülü dosyalar yüzünden telefonda yeni derleme gerekir. Ses dosyası değişince de yeniden derlenmelidir.
+- Ses değişikliği kaydedildikten sonra yeniden kurma başarısız olursa eski sesli hatırlatmalar bir sonraki ses değişikliğine kadar kalır; ayar yine kaydedilmiş sayılır.

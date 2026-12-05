@@ -4,7 +4,7 @@
 
 ## Bugün Tamamlananlar (5 Aralık)
 
-### 3. parça (dal `feature/tur3`, plan `docs/tur3-plan.md`, ADR-030…038)
+### 3. parça (dal `feature/tur3`, plan `docs/tur3-plan.md`, ADR-030…039)
 
 - **Doz zamanlaması, "Geri al", çok erken sorusu (A, ADR-030):** zamanlama saklanmıyor, onay anından hesaplanıyor; 2 saatten erken onayda soru; 10 saniye soru sormadan, sonra gün içinde onayla "Geri al"; erken alınan dozun saatinde "Tekrar almayın" bildirimi.
 - **İkinci hatırlatma ve bildirim ayarları (B, ADR-031):** 30 dakika sonra, varsayılan açık; Ayarlar > Bildirimler.
@@ -16,8 +16,24 @@
 - **Hesap silme (I, ADR-037):** Edge Function `hesabi-sil`; şifreyle yeniden doğrulama; önce fotoğraflar, sonra kullanıcı. Bulunan hata: yakınına ilaç eklemiş aile üyesinin hesabı silinemiyordu (`created_by` boşalırken tetikleyici "sahip değiştirme" sanıyordu); düzeltildi, RLS testiyle doğrulandı.
 - **Profil düzenleme ve saat dilimi (J, ADR-038).**
 - **Dokümanlar:** UML 01a, 01b, 02a, 02c, 02e, 02f, 04b, 04c, 05, 06 ve 07 kodla eşitlendi; 3. parçanın «planlanan» etiketleri kaldırıldı (kalanlar 4–5. parça ve WhatsApp).
-- **Testler:** Jest 931, Deno 15, RLS 58 (gerçek projeye karşı).
-- **Yeni yerel paketler:** `expo-print`, `expo-sharing`; telefonda denemek için yeni geliştirme derlemesi gerekir.
+- **Testler:** Jest 955, Deno 15, RLS 58 (gerçek projeye karşı).
+- **Sesli bildirim (M, ADR-039):** Ayarlar > Bildirimler > "Bildirim sesi" (Türkçe / English / Standart ses, varsayılan Türkçe). İlk ve ikinci hatırlatma "İlaç vakti" sesini çalıyor, "Tekrar almayın" standart sesi. Uygulama açıkken ilacın adı, dozu ve aç/tok bilgisi seçilen dilde okunuyor (expo-speech). Android için her sese ayrı kanal.
+- **Yeni yerel paketler:** `expo-print`, `expo-sharing`, `expo-speech`; telefonda denemek için yeni geliştirme derlemesi gerekir.
+
+### Kendi ses kaydını koyma
+
+Geçici sesler macOS `say` ile üretildi. Kendi kaydını aynı adla değiştir; biçim mono, 44,1 kHz, 16 bit PCM WAV ve 30 saniyeden kısa olmalı (`src/__tests__/notification-sounds.test.ts` denetler):
+
+```bash
+cd app
+afconvert -f WAVE -d LEI16@44100 -c 1 ~/Desktop/kayit-tr.m4a assets/sounds/ilac_vakti_tr.wav
+afconvert -f WAVE -d LEI16@44100 -c 1 ~/Desktop/kayit-en.m4a assets/sounds/medicine_time_en.wav
+afinfo assets/sounds/ilac_vakti_tr.wav   # 1 ch, 44100 Hz, Int16 ve süre
+npm run kontrol
+npx expo prebuild -p ios --clean && npx expo run:ios   # ses dosyası uygulamaya gömülür
+```
+
+Telefonda iOS eski sesi önbellekte tutabilir; değişmezse uygulamayı silip yeniden kur.
 
 ## Önceki Tamamlananlar (2 Aralık)
 
@@ -162,6 +178,8 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 - **Bir kez başarısız olan RLS testi (5 Aralık'ta araştırıldı, yeniden üretilemedi):** 2 Aralık'ta `rls-tests/adapters.test.ts` → "doz iki kez gönderilse de stok bir kez düşer" bir kez başarısız olmuştu; hata mesajı kaydedilmemişti. Araştırma: o tarihten sonraki kayıtlı 10 tam çalıştırmanın (normal sırayla) hiçbirinde düşmedi. Test kendi verisini kullanıyor (benzersiz ilaç kimliği, dosya başında kendi rızası); `record_dose` ve `undo_dose` stoğu `updated_at`'e dokunmadan değiştirdiği için "son yazan kazanır" tetikleyicisi bu güncellemeleri atlamıyor. Aynı araştırmada gerçek bir sıra bağımlılığı bulundu ve düzeltildi: yeni `account-deletion.test.ts`, A'nın rızasının olduğunu varsayıyordu; `adapters.test.ts` ve `rls.test.ts` sonda rızayı geri aldığı ve dosyaların sırası sabit olmadığı için takımın tamamında `consent_required` ile düştü (kayıttaki hata). Dosya artık rızayı kendisi verip geri alıyor. Doğrulanmamış açıklama: 2 Aralık'taki çalıştırma `skip_dose`/`undo_dose` migration'ı gönderildikten hemen sonra, bu RPC'leri ilk kez çağıran testti; sunucunun şema önbelleğinin henüz yenilenmemiş olması mümkün. Kanıt olmadığı için kesin sayılmadı. Not: `--randomize` bu takım için uygun değil; `rls.test.ts`'teki testler bilerek sıralı (önce eşleşme, sonra okuma), karıştırılınca 16 test düşer. Test yeniden düşerse mesaj `app/.test-logs/`'ta olacak.
 - **Bildirim izni artık kendiliğinden sorulmuyor:** Kayıttan sonraki Bildirim İzni ekranında veya ana ekrandaki "İzin ver" düğmesiyle soruluyor. 1. turdan kalan, oturumu olmayan kullanıcı da önce hesap açacak.
 - **Resend anahtarı girilmedi:** E-posta kanalı anahtar gelene kadar kurulmuyor; uyarılar yalnızca panelde. Alan adı doğrulanmadan Resend yalnızca hesabı açan adrese gönderebilir (ADR-034).
+- **İngilizce okumada doz Türkçe:** Doz metni ("1 tablet") girildiği gibi okunur (ADR-039).
+- **Sesli bildirim simülatörde sınırlı:** Simülatör bildirim sesini çalar ama sessiz mod düğmesi ve kilit ekranı davranışı gerçek telefonda denenmeli.
 - **Yarım dağıtım penceresi 6 saat:** Sunucu görevi 6 saatten uzun durursa o süreden eski uyarılar e-postayla gitmez; panelde son 24 saat görünür (ADR-034).
 
 ## Elle Test Listesi
@@ -178,14 +196,14 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 9. **Hesap (2. tur, 1. parça):** Üç rolle birer kayıt; çıkış; yeniden giriş; yanlış şifre; internet kapalıyken giriş ("İnternet bağlantısı yok") ve internet kapalıyken uygulamayı açma (doğru ana ekran açılmalı).
 10. **Sade mod:** Doz saati gelmeden, geçince ("Saati geçti") ve hepsi alınınca (14) ekranları; büyük onay düğmesi stoğu düşürüyor mu?
 11. ~~**Aile (2. tur, 2. parça):** Telefon (sade) ve simülatör (aile) ile birlikte~~ 28 Kasım'da denendi. Kalan: gerçek telefonda arka plan eşitlemesi ve fotoğraf.
-12. **3. parça:** profil düzenleme; ikinci hatırlatma ve "Tekrar almayın"; atla ve "Geri al" (10 sn ve gün içinde); çok erken sorusu; aile "Son uyarılar" ve "Gördüm"; e-posta tercihi; PDF raporu (Son 30 gün, özel dönem); deneme hesabıyla "Hesabımı sil" (yanlış şifre, uçak modu, başarılı silme).
+12. **3. parça:** profil düzenleme; ikinci hatırlatma ve "Tekrar almayın"; atla ve "Geri al" (10 sn ve gün içinde); çok erken sorusu; aile "Son uyarılar" ve "Gördüm"; e-posta tercihi; PDF raporu (Son 30 gün, özel dönem); deneme hesabıyla "Hesabımı sil" (yanlış şifre, uçak modu, başarılı silme); bildirim sesi (Türkçe, English, Standart; "Tekrar almayın" standart ses; uygulama açıkken sesli okuma).
 
 ## Yarın Yapılacaklar
 
 1. ~~**Rapor 7. bölüm (UML)**~~ 2 Aralık'ta tamamlandı.
 2. ~~**3. parça**~~ 5 Aralık'ta kodda tamamlandı; simülatörde ve telefonda elle denenecek (aşağıda).
 3. **Resend anahtarı** girilince test e-postası.
-4. **Sesli bildirim:** ses kayıtları hazırlanınca (planda yok; kapsamı birlikte belirlenecek).
+4. ~~**Sesli bildirim**~~ 5 Aralık'ta eklendi; kendi ses kayıtlarını koy (yukarıdaki komut).
 
 ## Yol Haritası
 

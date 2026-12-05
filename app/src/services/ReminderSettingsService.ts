@@ -21,11 +21,15 @@ export class ReminderSettingsService {
     return this.store.load();
   }
 
-  /** Kaydedilemezse hata fırlatır; hatırlatmalar kurulamazsa ayar yine geçerlidir. */
+  /**
+   * Kaydedilemezse hata fırlatır; hatırlatmalar kurulamazsa ayar yine geçerlidir. Ses
+   * değiştiyse kurulu hatırlatmalar da yeni sesle yeniden kurulur (ADR-039).
+   */
   async update(settings: ReminderSettings, medications: Medication[]) {
+    const previous = await this.store.load();
     await this.store.save(settings);
     try {
-      await this.reminders.sync(medications);
+      await this.reminders.sync(medications, { rescheduleAll: previous.sound !== settings.sound });
     } catch (error) {
       logger.warn('Ayar değişti ama hatırlatmalar yeniden kurulamadı:', error);
     }
