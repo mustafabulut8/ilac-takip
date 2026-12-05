@@ -26,7 +26,7 @@ export class ProfileRepository {
   async fetch(userId: string): Promise<Profile> {
     const { data, error } = await this.db
       .from('profiles')
-      .select('id, ad, rol, olusturma_zamani')
+      .select('id, ad, rol, olusturma_zamani, time_zone')
       .eq('id', userId)
       .maybeSingle();
     if (error) throw toAuthError(error);
@@ -44,6 +44,20 @@ export class ProfileRepository {
 
   async updateRole(userId: string, role: UserRole): Promise<void> {
     const { error } = await this.db.from('profiles').update({ rol: role }).eq('id', userId);
+    if (error) throw toAuthError(error);
+  }
+
+  async updateName(userId: string, name: string): Promise<void> {
+    const { error } = await this.db.from('profiles').update({ ad: name }).eq('id', userId);
+    if (error) throw toAuthError(error);
+  }
+
+  /** Sunucu tanımadığı saat dilimini `invalid_time_zone` ile reddeder. */
+  async updateTimeZone(userId: string, timeZone: string): Promise<void> {
+    const { error } = await this.db
+      .from('profiles')
+      .update({ time_zone: timeZone })
+      .eq('id', userId);
     if (error) throw toAuthError(error);
   }
 }

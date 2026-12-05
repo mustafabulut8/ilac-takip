@@ -343,6 +343,7 @@ export type Database = {
           id: string;
           olusturma_zamani: string;
           rol: string;
+          time_zone: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -350,12 +351,14 @@ export type Database = {
           id: string;
           olusturma_zamani?: string;
           rol: string;
+          time_zone?: string | null;
         };
         Update: {
           ad?: string;
           id?: string;
           olusturma_zamani?: string;
           rol?: string;
+          time_zone?: string | null;
         };
         Relationships: [];
       };

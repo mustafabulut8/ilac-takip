@@ -6,6 +6,8 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ### 3. parça (`feature/tur3`)
 
+- **Eklendi:** Profil düzenleme: Ayarlar'daki hesap kartında kaleme dokunup ad değiştirilebilir.
+- **Eklendi:** Telefonun saat dilimi girişte ve her açılışta profile yazılır (kaçırılan doz uyarısı için).
 - **Eklendi:** İkinci hatırlatma: doz 30 dakika içinde onaylanmazsa bir kez daha bildirim gelir. Ayarlar > Bildirimler'den kapatılabilir (varsayılan açık).
 - **Eklendi:** Doz saatinden önce alınan ilaç için o saatte "Tekrar almayın" bildirimi; o günün normal hatırlatması çalmaz.
 - **Eklendi:** "Bu dozu atla" (İlaç zamanı ve Sade ekranı, onay penceresiyle). Atlanan doz Geçmiş'te ve Aile Paneli'nde "Atlandı" görünür, stok değişmez; uyum yüzdesi alınan / (alınan + kaçırılan + atlanan).

@@ -24,6 +24,7 @@ const profileRowSchema = z.object({
   ad: z.string(),
   rol: userRoleSchema,
   olusturma_zamani: z.string().catch(''),
+  time_zone: z.string().nullable().optional().catch(null),
 });
 
 /** Cihazdaki kopya; uygulamanın alan adlarıyla yazılır. */
@@ -32,6 +33,7 @@ const cachedProfileSchema = z.object({
   name: z.string(),
   role: userRoleSchema,
   createdAt: z.string().catch(''),
+  timeZone: z.string().nullable().optional().catch(undefined),
 });
 
 /** Sunucudan gelen satırı profile çevirir; geçersizse kaydeder ve `null` döner. */
@@ -42,8 +44,15 @@ export function parseProfileRow(row: unknown): Profile | null {
     logger.warn(`Sunucudan gelen profil geçersiz: ${describeIssues(result.error)}`);
     return null;
   }
-  const { id, ad, rol, olusturma_zamani } = result.data;
-  return { id, name: formatPersonName(ad), role: rol, createdAt: olusturma_zamani };
+  const { id, ad, rol, olusturma_zamani, time_zone } = result.data;
+  return {
+    id,
+    name: formatPersonName(ad),
+    role: rol,
+    createdAt: olusturma_zamani,
+    // Eski satırda sütun yoksa alan da yoktur.
+    ...(time_zone !== undefined && { timeZone: time_zone }),
+  };
 }
 
 /** Cihazdaki metni profile çevirir; yoksa, bozuksa veya başka kullanıcınınsa `null`. */

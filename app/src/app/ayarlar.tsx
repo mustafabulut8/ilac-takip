@@ -107,11 +107,26 @@ function HealthDataGroup() {
   );
 }
 
+/** Bildirimler (ilaç sahibi ayar ekranına gider, aile yalnızca izin verir) ve yazı boyutu. */
+function AppGroup({ ownsMedications }: { ownsMedications: boolean }) {
+  const permission = useNotificationPermission();
+  return (
+    <Group title="UYGULAMA">
+      <SettingsRow
+        icon="bell"
+        label="Bildirimler"
+        value={permission.missing ? 'Kapalı' : 'Açık'}
+        onPress={ownsMedications ? () => router.push('/bildirim-ayarlari') : permission.request}
+      />
+      <SettingsRow icon="textSize" label="Yazı boyutu" value="Telefon ayarına uyar" />
+    </Group>
+  );
+}
+
 /** Ayarlar - Hesap (Stitch 19) ve Çıkış onayı (Stitch 20). */
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const { profile, session, homeRoute, signOut } = useAuth();
-  const permission = useNotificationPermission();
   const logout = useFormSubmit();
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   const ownsMedications = profile?.role === 'sade' || profile?.role === 'standart';
@@ -127,20 +142,15 @@ export default function SettingsScreen() {
       />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.five }]}>
-        <ProfileCard name={profile?.name} email={session?.user.email} />
+        <ProfileCard
+          name={profile?.name}
+          email={session?.user.email}
+          onEdit={profile ? () => router.push('/profil') : undefined}
+        />
 
         <AccountGroup />
         {ownsMedications && <HealthDataGroup />}
-        <Group title="UYGULAMA">
-          <SettingsRow
-            icon="bell"
-            label="Bildirimler"
-            value={permission.missing ? 'Kapalı' : 'Açık'}
-            // İlaç sahibi ikinci hatırlatmayı da buradan ayarlar; aile yalnızca izin verir.
-            onPress={ownsMedications ? () => router.push('/bildirim-ayarlari') : permission.request}
-          />
-          <SettingsRow icon="textSize" label="Yazı boyutu" value="Telefon ayarına uyar" />
-        </Group>
+        <AppGroup ownsMedications={ownsMedications} />
         <Group title="GİZLİLİK">
           <SettingsRow
             icon="document"

@@ -167,11 +167,20 @@ export const medicationService = new MedicationService(
   notificationService,
   systemClock,
 );
+/** Telefonun IANA saat dilimi; Intl veremezse null (profile yazılmaz). */
+function deviceTimeZone(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+  } catch {
+    return null;
+  }
+}
 export const authService = new AuthService(
   supabase.auth,
   new ProfileRepository(supabase),
   new ProfileCache(AsyncStorage),
   isSupabaseConfigured(),
+  deviceTimeZone,
 );
 
 /**

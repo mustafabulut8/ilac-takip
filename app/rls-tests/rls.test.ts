@@ -126,6 +126,43 @@ describe('eşleşmeden sonra', () => {
   });
 });
 
+describe('profil: ad ve saat dilimi (3. parça)', () => {
+  const zoneOf = async (id: string) =>
+    (await a.db.from('profiles').select('time_zone').eq('id', id).single()).data?.time_zone;
+
+  it('A kendi saat dilimini yazar ve değiştirir; tanınmayan ad reddedilir', async () => {
+    expect(
+      (await a.db.from('profiles').update({ time_zone: 'Asia/Famagusta' }).eq('id', a.id)).error,
+    ).toBeNull();
+    expect(await zoneOf(a.id)).toBe('Asia/Famagusta');
+    expect(
+      (await a.db.from('profiles').update({ time_zone: 'Europe/Istanbul' }).eq('id', a.id)).error,
+    ).toBeNull();
+    expect(await zoneOf(a.id)).toBe('Europe/Istanbul');
+
+    const { error } = await a.db
+      .from('profiles')
+      .update({ time_zone: 'Mars/Olympus' })
+      .eq('id', a.id);
+    expect(error?.message).toContain('invalid_time_zone');
+    expect(await zoneOf(a.id)).toBe('Europe/Istanbul');
+  });
+
+  it('başkasının adını veya saat dilimini kimse değiştiremez', async () => {
+    await b.db.from('profiles').update({ ad: 'Değişti', time_zone: 'UTC' }).eq('id', a.id);
+    await c.db.from('profiles').update({ ad: 'Değişti', time_zone: 'UTC' }).eq('id', a.id);
+    const { data } = await a.db.from('profiles').select('ad, time_zone').eq('id', a.id).single();
+    expect(data).toEqual({ ad: 'Test Sade', time_zone: 'Europe/Istanbul' });
+  });
+
+  it('A adını değiştirir; boş ad reddedilir', async () => {
+    expect((await a.db.from('profiles').update({ ad: '   ' }).eq('id', a.id)).error).not.toBeNull();
+    expect(
+      (await a.db.from('profiles').update({ ad: 'Test Sade' }).eq('id', a.id)).error,
+    ).toBeNull();
+  });
+});
+
 describe('ilaçlar', () => {
   it('A kendi ilacını ekler; ekleyen sunucuda yazılır, "telefona ulaştı" dolar', async () => {
     const { data, error } = await a.db

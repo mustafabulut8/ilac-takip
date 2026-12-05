@@ -27,6 +27,7 @@ function fakeService(session: unknown = SESSION) {
     signOut: jest.fn().mockResolvedValue(undefined),
     resetPassword: jest.fn().mockResolvedValue(undefined),
     updateRole: jest.fn().mockResolvedValue({ ...SADE, role: 'aile' }),
+    updateName: jest.fn().mockResolvedValue({ ...SADE, name: 'Ayşe Yılmaz' }),
   };
   return { service, emit: (next: unknown) => emit(next) };
 }
@@ -107,6 +108,10 @@ describe('AuthProvider', () => {
 
     await act(() => result.current.updateRole('aile'));
     expect(result.current.homeRoute).toBe('/aile');
+
+    await act(() => result.current.updateName('ayşe yılmaz'));
+    expect(service.updateName).toHaveBeenCalledWith('ayşe yılmaz');
+    expect(result.current.profile?.name).toBe('Ayşe Yılmaz');
 
     await act(() => result.current.resetPassword('a@b.co'));
     expect(service.resetPassword).toHaveBeenCalledWith('a@b.co');

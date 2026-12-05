@@ -89,6 +89,7 @@ function AppStack() {
           <Stack.Screen name="aldim/[id]" />
           <Stack.Screen name="ayarlar" />
           <Stack.Screen name="bildirim-ayarlari" />
+          <Stack.Screen name="profil" />
           <Stack.Screen name="kullanim-bicimi" />
           {/* İlk kez sorulurken geri kaydırma kapalı; Ayarlar'dan açılınca da aynı ekran. */}
           <Stack.Screen name="saglik-verisi-rizasi" options={{ gestureEnabled: false }} />

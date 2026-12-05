@@ -24,6 +24,7 @@ type AuthContextValue = {
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   updateRole: (role: UserRole) => Promise<void>;
+  updateName: (name: string) => Promise<void>;
   retryProfile: () => Promise<void>;
   finishOnboarding: () => void;
 };
@@ -42,6 +43,7 @@ export type AuthSessionService = Pick<
   | 'signOut'
   | 'resetPassword'
   | 'updateRole'
+  | 'updateName'
 >;
 
 /**
@@ -155,6 +157,10 @@ export function AuthProvider({
     acceptProfile(await service.updateRole(role));
   };
 
+  const updateName = async (name: string) => {
+    acceptProfile(await service.updateName(name));
+  };
+
   const homeRoute = homeRouteOf({
     hasSession: !!session,
     role: profile?.role ?? null,
@@ -176,6 +182,7 @@ export function AuthProvider({
         signOut,
         resetPassword: (email) => service.resetPassword(email),
         updateRole,
+        updateName,
         retryProfile: loadProfile,
         finishOnboarding: () => setOnboarding(false),
       }}>

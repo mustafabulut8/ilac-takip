@@ -133,4 +133,11 @@ describe('Ayarlar > Bildirimler', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Bildirimler, Açık' }));
     expect(router.push).toHaveBeenCalledWith('/bildirim-ayarlari');
   });
+
+  it('hesap kartındaki kalem profil ekranını açar', async () => {
+    const { router } = jest.requireMock('expo-router');
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Profili düzenle' }));
+    expect(router.push).toHaveBeenCalledWith('/profil');
+  });
 });

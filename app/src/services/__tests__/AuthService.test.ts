@@ -66,7 +66,7 @@ function makeBackend(row: unknown = ROW, rowError: unknown = null) {
   return { authApi: auth as unknown as AuthApi, db, auth, from, query, unsubscribe };
 }
 
-function setup(row?: unknown, rowError?: unknown) {
+function setup(row?: unknown, rowError?: unknown, timeZone: string | null = null) {
   const mocks = makeBackend(row, rowError);
   const cache = new MemoryCache();
   const service = new AuthService(
@@ -74,6 +74,7 @@ function setup(row?: unknown, rowError?: unknown) {
     new ProfileRepository(mocks.db),
     new ProfileCache(cache),
     true,
+    () => timeZone,
   );
   return { ...mocks, cache, service };
 }
@@ -242,6 +243,7 @@ describe('AuthService yapılandırılmamışsa', () => {
       new ProfileRepository(db),
       new ProfileCache(new MemoryCache()),
       false,
+      () => null,
     );
     await expect(service.signIn('ayse@mail.com', 'gizli1234')).rejects.toMatchObject({
       kind: 'not_configured',
@@ -407,6 +409,7 @@ describe('AuthService çevrimdışı açılış ve oturum süresi', () => {
       new ProfileRepository(mocks.db),
       new ProfileCache(cache),
       true,
+      () => null,
     );
     return { ...mocks, service };
   }
@@ -448,5 +451,61 @@ describe('AuthService çevrimdışı açılış ve oturum süresi', () => {
     auth.getSession.mockResolvedValue({ data: { session: null }, error: { code: 'bad_jwt' } });
     await expect(service.getSession()).resolves.toBeNull();
     await expect(service.currentProfile()).resolves.toBeNull();
+  });
+});
+
+describe('AuthService: telefonun saat dilimi profile yazılır (tur3-plan D3)', () => {
+  it('açılışta saat dilimi yoksa yazılır; profil ve cihaz kopyası onu taşır', async () => {
+    const { service, query, cache } = setup(ROW, null, 'Europe/Istanbul');
+    await expect(service.currentProfile()).resolves.toEqual({
+      ...PROFILE,
+      timeZone: 'Europe/Istanbul',
+    });
+    expect(query.update).toHaveBeenCalledWith({ time_zone: 'Europe/Istanbul' });
+    expect(JSON.parse(cache.items.get('profile') ?? '{}').timeZone).toBe('Europe/Istanbul');
+  });
+
+  it('girişte değişmişse güncellenir (Kıbrıs, kışın UTC+2); aynıysa yazılmaz', async () => {
+    const changed = setup({ ...ROW, time_zone: 'Europe/Istanbul' }, null, 'Asia/Famagusta');
+    await changed.service.signIn('ayse@mail.com', 'gizli1234');
+    expect(changed.query.update).toHaveBeenCalledWith({ time_zone: 'Asia/Famagusta' });
+
+    const same = setup({ ...ROW, time_zone: 'Asia/Famagusta' }, null, 'Asia/Famagusta');
+    await same.service.signIn('ayse@mail.com', 'gizli1234');
+    expect(same.query.update).not.toHaveBeenCalled();
+  });
+
+  it('telefon saat dilimini veremezse veya yazılamazsa giriş yine başarılıdır', async () => {
+    const unknown = setup(ROW, null, null);
+    await expect(unknown.service.currentProfile()).resolves.toEqual(PROFILE);
+    expect(unknown.query.update).not.toHaveBeenCalled();
+
+    const failing = setup(ROW, null, 'Europe/Istanbul');
+    failing.query.eq.mockImplementation(() =>
+      failing.query.update.mock.calls.length > 0
+        ? Promise.resolve({ error: { message: 'invalid_time_zone' } })
+        : failing.query,
+    );
+    await expect(failing.service.currentProfile()).resolves.toEqual(PROFILE);
+  });
+});
+
+describe('AuthService.updateName (Profil düzenleme)', () => {
+  it('adı biçimlendirip kaydeder ve yeni profili döner', async () => {
+    const { service, query } = setup();
+    query.maybeSingle.mockResolvedValue({ data: { ...ROW, ad: 'Ayşe Yılmaz' }, error: null });
+    await expect(service.updateName('  ayşe   yılmaz ')).resolves.toMatchObject({
+      name: 'Ayşe Yılmaz',
+    });
+    expect(query.update).toHaveBeenCalledWith({ ad: 'Ayşe Yılmaz' });
+  });
+
+  it('boş veya çok uzun ad alan hatasıyla reddedilir; istek gönderilmez', async () => {
+    const { service, query } = setup();
+    await expect(service.updateName('   ')).rejects.toEqual(
+      new ValidationError({ name: 'Adınızı yazın.' }),
+    );
+    await expect(service.updateName('a'.repeat(101))).rejects.toBeInstanceOf(ValidationError);
+    expect(query.update).not.toHaveBeenCalled();
   });
 });

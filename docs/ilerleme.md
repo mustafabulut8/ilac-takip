@@ -140,8 +140,9 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 - **Eski yerel fotoğraf dosyası:** Aile fotoğrafı değiştirince yaşlının telefonundaki eski dosya kullanılmaz ama silinmez.
 - **"Hesabımı sil" "Yakında":** Silme işi sunucu tarafında (Edge Function) yapılmalı; sonraki parçada.
 - **Kaçırılan doz uyarısı yalnızca panel açıkken (3. parçaya):** Aile Paneli'ndeki kırmızı kart, panel açıldığında mevcut doz kurallarıyla (`DoseCalculator`, 30 dakika) hesaplanıyor (`FamilyDashboardService`). Uygulama kapalıyken sunucu taraflı tespit ve aileye e-posta 3. parçada gelecek; kodda `services/family.ts` ve `app/aile.tsx` bu notu taşıyor.
-- **Ad düzenleme ekranı yok:** Ad yalnızca kayıtta yazılıyor. Profil düzenleme eklenince yeni ad da `formatPersonName` (`utils/name.ts`) ile biçimlendirilip saklanmalı.
-- **Sade modda yapılmayanlar:** "Bu dozu atla" onayı ve profil düzenleme (kalem) bu parçada yok.
+- ~~Ad düzenleme ekranı yok.~~ 5 Aralık'ta Ayarlar > hesap kartındaki kalemle eklendi (`profil.tsx`, `AuthService.updateName`).
+- ~~Sade modda yapılmayanlar: "Bu dozu atla" ve profil düzenleme.~~ 3. parçada eklendi.
+- **Bir kez başarısız olan RLS testi (3. parça bitince araştırılacak):** 2 Aralık'ta `npm run test:rls`'in ilk çalıştırmasında `rls-tests/adapters.test.ts` içindeki "eşitleme sorguları (SyncApi) › doz iki kez gönderilse de stok bir kez düşer" testi başarısız oldu (o çalıştırmada 1 başarısız, 41 geçen). Test o sırada `undoDose` ve `skip_dose` adımlarıyla genişletilmişti. Çıktı kaydedilmeden yeniden çalıştırıldığı için **hata mesajı elde yok**; sonraki tam çalıştırma ve dosyanın dört ayrı çalıştırması geçti, 5 Aralık'taki çalıştırma da (45/45) geçti. Olası nedenler: testler arası paylaşılan veri (aynı gerçek projede aynı kullanıcı A ile çalışan `rls.test.ts`'in stok ve `dose_logs` satırları), zamanlama (`Date.now()` tabanlı ilaç kimliği, `takenAt` ile sunucu saati) ya da paralel çalışan test dosyaları. Araştırmada önce test birkaç kez tam takımla çalıştırılıp hata mesajı kaydedilecek.
 - **Bildirim izni artık kendiliğinden sorulmuyor:** Kayıttan sonraki Bildirim İzni ekranında veya ana ekrandaki "İzin ver" düğmesiyle soruluyor. 1. turdan kalan, oturumu olmayan kullanıcı da önce hesap açacak.
 
 ## Elle Test Listesi
