@@ -5,9 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useLabDetail } from '@/hooks/useLabDetail';
+import { useLabFileActions } from '@/hooks/useLabFileActions';
 import { useLabFileUri } from '@/hooks/useLabFileUri';
 import { useLabPagePicker } from '@/hooks/useLabPagePicker';
 import type { LabFile, LabResult } from '@/models';
+import { labMetaOf } from '@/utils/lab-library';
 
 import { AppText } from '../app-text';
 import { Card } from '../card';
@@ -16,11 +18,11 @@ import { FieldError } from '../form/field-error';
 import { IconButton } from '../icon-button';
 import { ScreenHeader } from '../screen-header';
 import { SecondaryButton } from '../secondary-button';
-import { labMetaOf } from './lab-card';
 import { LabNotFound } from './lab-not-found';
 import { LabPageSources } from './lab-page-sources';
 import { LabPageThumb } from './lab-page-thumb';
 import type { LabRoutes } from './lab-routes';
+import { LabShareButton } from './lab-share-button';
 
 type LabDetailScreenProps = {
   id: string;
@@ -33,6 +35,7 @@ type LabDetailScreenProps = {
 /** Tahlil detayı: bilgiler, sayfalar, sayfa ekleme, düzenle ve sil (ADR-041). */
 export function LabDetailScreen({ id, routes, simple, readOnlyNote }: LabDetailScreenProps) {
   const detail = useLabDetail(id);
+  const files = useLabFileActions(id);
   const insets = useSafeAreaInsets();
   const [confirming, setConfirming] = useState(false);
   const picker = useLabPagePicker({
@@ -70,7 +73,11 @@ export function LabDetailScreen({ id, routes, simple, readOnlyNote }: LabDetailS
             index={index}
             editable={canEdit && lab.files.length > 1}
             busy={detail.busy}
-            onOpen={() => router.push(routes.page(lab.id, index))}
+            onOpen={() =>
+              file.kind === 'pdf'
+                ? void files.open(file.id)
+                : router.push(routes.page(lab.id, index))
+            }
             onMove={(offset) => void detail.moveFile(file.id, offset)}
             onRemove={() => void detail.removeFile(file.id)}
           />
@@ -81,9 +88,12 @@ export function LabDetailScreen({ id, routes, simple, readOnlyNote }: LabDetailS
             disabled={detail.room === 0 || detail.busy}
             onCamera={picker.takePhoto}
             onGallery={picker.pickPhotos}
+            onDocument={simple ? undefined : picker.pickDocuments}
           />
         )}
-        <FieldError message={detail.error} />
+        <FieldError message={detail.error ?? files.error} />
+
+        <LabShareButton mode={files.shareMode} busy={files.busy} onShare={files.share} />
 
         <DetailActions
           canEdit={canEdit}
@@ -161,7 +171,7 @@ type PageRowProps = {
   onRemove: () => void;
 };
 
-/** Bir sayfa: dokununca tam ekran; düzenlenebiliyorsa yukarı, aşağı ve kaldır. */
+/** Bir sayfa: dokununca tam ekran (PDF telefonun görüntüleyicisinde); düzenlenebiliyorsa yukarı, aşağı ve kaldır. */
 function PageRow({ lab, file, index, editable, busy, onOpen, onMove, onRemove }: PageRowProps) {
   const uri = useLabFileUri(lab, file, 'thumb');
   const number = `${index + 1}. sayfa`;
@@ -169,7 +179,9 @@ function PageRow({ lab, file, index, editable, busy, onOpen, onMove, onRemove }:
     <View style={styles.pageRow}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${number}, büyüterek aç`}
+        accessibilityLabel={
+          file.kind === 'pdf' ? `${number} (PDF), telefonda aç` : `${number}, büyüterek aç`
+        }
         onPress={onOpen}
         style={styles.pageOpen}>
         <LabPageThumb uri={uri} isPdf={file.kind === 'pdf'} name={file.displayName} size={96} />

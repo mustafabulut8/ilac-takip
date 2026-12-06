@@ -1,6 +1,9 @@
+import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 
+import { MAX_LAB_FILES } from '@/models';
 import type { LabSource } from '@/services';
+import { labFileKindOf } from '@/utils/lab-files';
 
 type PagePickerOptions = {
   /** Tahlile daha kaç sayfa eklenebilir (en fazla 10). */
@@ -17,7 +20,23 @@ function picked(result: ImagePicker.ImagePickerResult): LabSource[] {
   return result.assets.map((asset) => ({ uri: asset.uri, kind: 'image' }));
 }
 
-/** Tahlil sayfası ekleme: kamerayla çekme ve galeriden birden çok seçme. */
+/** "Dosya yükle": PDF ve resimler (8. karar: SDK 58 `File.pickFileAsync`, yeni paket yok). */
+const DOCUMENT_TYPES = ['application/pdf', 'image/*'];
+
+/** Seçilen dosyalardan desteklenenler; atlanan varsa nedeni. */
+function documentsOf(files: File[], room: number) {
+  const sources: LabSource[] = [];
+  let problem: string | null = null;
+  for (const file of files) {
+    const kind = labFileKindOf(file.type || null, file.name);
+    if (!kind) problem = 'Yalnızca fotoğraf ve PDF eklenebilir.';
+    else sources.push({ uri: file.uri, kind, name: file.name });
+  }
+  if (sources.length > room) problem = `Bir tahlile en fazla ${MAX_LAB_FILES} sayfa eklenebilir.`;
+  return { sources: sources.slice(0, room), problem };
+}
+
+/** Tahlil sayfası ekleme: kamerayla çekme, galeriden birden çok seçme ve dosya yükleme. */
 export function useLabPagePicker({ room, onPicked, onError }: PagePickerOptions) {
   const deliver = (sources: LabSource[]) => {
     if (sources.length > 0) onPicked(sources);
@@ -45,5 +64,13 @@ export function useLabPagePicker({ room, onPicked, onError }: PagePickerOptions)
     );
   };
 
-  return { takePhoto, pickPhotos };
+  const pickDocuments = async () => {
+    const result = await File.pickFileAsync({ multipleFiles: true, mimeTypes: DOCUMENT_TYPES });
+    if (result.canceled) return;
+    const { sources, problem } = documentsOf(result.result, room);
+    deliver(sources);
+    if (problem) onError(problem);
+  };
+
+  return { takePhoto, pickPhotos, pickDocuments };
 }

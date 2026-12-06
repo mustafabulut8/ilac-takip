@@ -25,6 +25,9 @@ import { LabFileLocator } from './LabFileLocator';
 import { LabResultService } from './LabResultService';
 import { MedicationService } from './MedicationService';
 import { PdfExporter } from './PdfExporter';
+import { SystemFileViewer } from './SystemFileViewer';
+import { FileSharer } from './FileSharer';
+import { LabShareService } from './LabShareService';
 import { NotificationService } from './NotificationService';
 import { OfflineFirstDoseLogRepository, OfflineFirstMedicationRepository, Outbox } from './Outbox';
 import { PhotoService } from './PhotoService';
@@ -64,6 +67,7 @@ export type { FamilySnapshot, FamilySummary } from './family';
 export type { DaySummary, HistoryDay } from './HistoryService';
 export type { LabFileLocator } from './LabFileLocator';
 export type { LabResultService, LabSource } from './LabResultService';
+export type { LabShareService } from './LabShareService';
 export type { MedicationChanges, MedicationService } from './MedicationService';
 export type { NotificationPermissionStatus } from './NotificationService';
 export type { SyncService } from './SyncService';
@@ -180,6 +184,12 @@ export const consentService = new ConsentService(
 export const historyService = new HistoryService(doseCalculator);
 export const adherenceReports = new AdherenceReportService(doseCalculator);
 export const reportExporter = new PdfExporter();
+/** PDF'i telefonun görüntüleyicisinde açma ve paylaşma (ADR-041, 8. karar). */
+export const labShareService = new LabShareService(
+  new SystemFileViewer(),
+  new FileSharer(),
+  reportExporter,
+);
 /** Aile: yakının rapor verisi (silinmiş ilaçlar dahil) sunucudan. */
 export const familyReportData = (patientId: string, fromDate: string) =>
   familyServicesFor(patientId).reportData(fromDate);

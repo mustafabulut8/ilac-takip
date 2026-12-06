@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import { StorageError } from '@/errors';
 import type { LabResultDraft } from '@/models';
-import { makeLab } from '@/test-utils/lab-fakes';
+import { FakeLabSharing, makeLab } from '@/test-utils/lab-fakes';
 
 import { LabResultsProvider, useLabResults, type LabResultsServices } from '../lab-results';
 
@@ -33,6 +33,7 @@ function fakeServices(): LabResultsServices & {
       remove: jest.fn().mockResolvedValue([]),
     },
     locator: { uriOf: jest.fn().mockResolvedValue('file:///x.jpg') },
+    sharing: new FakeLabSharing(),
   };
 }
 

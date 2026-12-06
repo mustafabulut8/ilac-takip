@@ -3,17 +3,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Colors, Radius, Shadow, Spacing } from '@/constants/theme';
 import { useLabFileUri } from '@/hooks/useLabFileUri';
-import { LAB_KIND_LABELS, type LabResult } from '@/models';
-import { formatDayMonthYear, parseDate } from '@/utils/date';
+import type { LabResult } from '@/models';
+import { labMetaOf } from '@/utils/lab-library';
 
 import { AppText } from '../app-text';
 import { Icon } from '../icon';
-
-/** Kartın altındaki bilgi: "Kan · 20 Kasım 2026". */
-export function labMetaOf(lab: Pick<LabResult, 'kind' | 'takenOn'>) {
-  const day = parseDate(lab.takenOn);
-  return `${LAB_KIND_LABELS[lab.kind]} · ${day ? formatDayMonthYear(day) : lab.takenOn}`;
-}
 
 /** Izgaradaki tahlil kartı: küçük resim (PDF'te belge ikonu), başlık, tür ve tarih. */
 export function LabCard({

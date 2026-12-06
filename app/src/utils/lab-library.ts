@@ -1,6 +1,6 @@
-import type { LabKind, LabResult } from '@/models/lab-result';
+import { LAB_KIND_LABELS, type LabKind, type LabResult } from '@/models/lab-result';
 
-import { monthName, parseDate } from './date';
+import { formatDayMonthYear, monthName, parseDate } from './date';
 
 /** Tahlillerim ekranının gruplama, filtre ve araması (saf; ADR-041). */
 
@@ -67,4 +67,10 @@ export function filterLabs(labs: LabResult[], filter: LabFilter) {
       (filter.kind === null || lab.kind === filter.kind) &&
       matchesQuery(lab, filter.query),
   );
+}
+
+/** Kartta ve paylaşılan PDF'te: "Kan · 20 Kasım 2026". */
+export function labMetaOf(lab: Pick<LabResult, 'kind' | 'takenOn'>) {
+  const day = parseDate(lab.takenOn);
+  return `${LAB_KIND_LABELS[lab.kind]} · ${day ? formatDayMonthYear(day) : lab.takenOn}`;
 }

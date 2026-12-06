@@ -8,6 +8,8 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 - **Eklendi:** Tahlil sonuçlarının fotoğrafları telefonda saklanıyor (yıl ve aya göre gruplu). Standart modda dördüncü sekme "Tahlillerim"; yıl, tür ve başlığa göre süzme var. Sade modda ana ekranın en altındaki "Tahlillerim" düğmesiyle açılıyor; yalnızca fotoğraf çekilip ekleniyor.
 - **Eklendi:** Tahlil detayı: sayfaları sıralama ve kaldırma, sayfa ekleme, bilgileri düzenleme, silme (onaylı). Sayfaya dokununca tam ekranda yakınlaştırılarak okunuyor.
+- **Eklendi:** Standart modda "Dosya yükle (PDF)": PDF ve resim dosyaları sayfa olarak eklenebiliyor. PDF, telefonun kendi görüntüleyicisinde açılıyor (iOS'ta QuickLook, Android'de PDF okuyucu).
+- **Eklendi:** "Paylaş": tek dosyalı tahlil olduğu gibi, birden çok fotoğraflı tahlil başlık ve tarihle tek PDF olarak paylaşılıyor; tam ekranda "Bu sayfayı paylaş".
 - **Not:** Uygulama tahlil değerlerini okumaz ve yorumlamaz (ADR-028).
 
 ### Açılış düzeltmesi (`fix/ayar-yukleme`, v0.6.1)

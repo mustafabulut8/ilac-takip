@@ -1,4 +1,5 @@
 import type { DoseLog, Medication, ReminderSettings } from '@/models';
+import type { ViewableFile } from '@/utils/lab-share';
 
 /**
  * Servislerin dış dünyadan beklediği küçük arayüzler (bağımlılığın tersine çevrilmesi).
@@ -61,4 +62,14 @@ export interface LabFileStore {
   removeFiles(labId: string, fileNames: string[]): void;
   /** Tahlilin klasörünü bütün dosyalarıyla siler. */
   removeLab(labId: string): void;
+}
+
+/**
+ * Dosyayı telefonun kendi görüntüleyicisinde açar (ADR-041, 8. karar): bugün `File.preview`
+ * (iOS'ta QuickLook, Android'de PDF okuyucu). Çalışmazsa yalnızca adaptör değişir.
+ */
+export type { ViewableFile };
+
+export interface FileViewer {
+  open(file: ViewableFile): Promise<void>;
 }

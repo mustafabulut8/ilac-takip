@@ -4,7 +4,7 @@ import { LabResultsProvider, type LabResultsServices } from '@/context/lab-resul
 import type { LabResult } from '@/models';
 import { LabResultService } from '@/services/LabResultService';
 
-import { FakeLabFiles, MemoryLabResults } from './lab-fakes';
+import { FakeLabFiles, FakeLabSharing, MemoryLabResults } from './lab-fakes';
 
 /**
  * Kanca ve ekran testleri için gerçek `LabResultService`, bellekte depo ve sahte dosyalarla
@@ -25,7 +25,9 @@ export function makeLabHarness(
     newId: () => `yeni${++next}`,
     author: null,
   });
+  const sharing = new FakeLabSharing();
   const services: LabResultsServices = {
+    sharing,
     labs: service,
     locator: { uriOf: async (lab, file, which) => `file:///${lab.id}/${file.id}-${which}` },
     canEdit,
@@ -33,5 +35,5 @@ export function makeLabHarness(
   const wrapper = ({ children }: { children: ReactNode }) => (
     <LabResultsProvider services={services}>{children}</LabResultsProvider>
   );
-  return { repository, files, services, wrapper };
+  return { repository, files, sharing, services, wrapper };
 }

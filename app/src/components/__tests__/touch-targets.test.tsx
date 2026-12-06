@@ -28,6 +28,7 @@ import { WeekDays } from '../week-days';
 import { LabCard } from '../labs/lab-card';
 import { LabFilters } from '../labs/lab-filters';
 import { LabPageSources } from '../labs/lab-page-sources';
+import { LabShareButton } from '../labs/lab-share-button';
 import { makeLab } from '@/test-utils/lab-fakes';
 import { makeLabHarness } from '@/test-utils/lab-providers';
 
@@ -123,6 +124,7 @@ const CASES: [string, () => ReactElement][] = [
     'Tahlil sayfası ekleme',
     () => <LabPageSources onCamera={noop} onGallery={noop} onDocument={noop} />,
   ],
+  ['Tahlil paylaş', () => <LabShareButton mode="combined" busy={false} onShare={noop} />],
   [
     'Tahlil filtreleri',
     () => (

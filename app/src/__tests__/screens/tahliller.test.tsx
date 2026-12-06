@@ -1,10 +1,12 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { File } from 'expo-file-system';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import type { ReactElement } from 'react';
 
 import { LabDetailScreen } from '@/components/labs/lab-detail-screen';
 import { OWN_LAB_ROUTES } from '@/components/labs/lab-routes';
+import { AppError } from '@/errors';
 import type { LabResult } from '@/models';
 import { makeLab, makeLabFile } from '@/test-utils/lab-fakes';
 import { makeLabHarness } from '@/test-utils/lab-providers';
@@ -39,6 +41,7 @@ jest.mock('expo-router', () => ({
   },
   useLocalSearchParams: jest.fn(),
 }));
+jest.mock('expo-file-system', () => ({ File: { pickFileAsync: jest.fn() } }));
 jest.mock('expo-image-picker', () => ({
   requestCameraPermissionsAsync: jest.fn(),
   launchCameraAsync: jest.fn(),
@@ -62,6 +65,15 @@ const hemogram = makeLab('a', {
   files: [makeLabFile('p1'), makeLabFile('p2')],
 });
 const urine = makeLab('b', { title: 'Tam idrar', kind: 'idrar', takenOn: '2025-03-02' });
+const xray = makeLab('c', {
+  title: 'Röntgen',
+  kind: 'goruntuleme',
+  takenOn: '2026-10-01',
+  files: [
+    makeLabFile('r1'),
+    makeLabFile('r2', { kind: 'pdf', fileName: 'r2.pdf', displayName: 'Rapor.pdf' }),
+  ],
+});
 
 async function show(element: ReactElement, labs: LabResult[] = [hemogram, urine]) {
   const harness = makeLabHarness(labs);
@@ -155,6 +167,22 @@ describe('Tahlil ekle', () => {
       place: 'Aile hekimi',
     });
     expect(harness.files.saved).toEqual(['yeni1/yeni2.jpg']);
+  });
+
+  it('standart: "Dosya yükle (PDF)" ile PDF sayfa olarak eklenir', async () => {
+    jest.mocked(File.pickFileAsync).mockResolvedValue({
+      canceled: false,
+      result: [{ uri: 'file:///sonuc.pdf', name: 'Sonuç.pdf', type: 'application/pdf' }],
+    } as never);
+    const harness = await show(<AddLabScreen />, []);
+    await fireEvent.press(screen.getByRole('button', { name: 'Dosya yükle (PDF)' }));
+    await waitFor(() => expect(screen.getByText('Sayfalar (1)')).toBeTruthy());
+    await fireEvent.press(screen.getByRole('button', { name: 'Kaydet' }));
+    await waitFor(() => expect(harness.repository.items).toHaveLength(1));
+    expect(harness.repository.items[0]?.files[0]).toMatchObject({
+      kind: 'pdf',
+      displayName: 'Sonuç.pdf',
+    });
   });
 
   it('sayfa yoksa kaydetmez ve nedenini söyler', async () => {
@@ -266,6 +294,54 @@ describe('Tahlil detayı', () => {
     expect(screen.queryByRole('button', { name: 'Fotoğraf çek' })).toBeNull();
   });
 
+  it('fotoğraflı tahlil "Paylaş" ile tek PDF olarak paylaşılır', async () => {
+    params.mockReturnValue({ id: 'a' });
+    const harness = await show(<LabDetailRoute />);
+    await waitFor(() => expect(screen.getByText('Sayfalar (2)')).toBeTruthy());
+    await fireEvent.press(screen.getByRole('button', { name: 'Paylaş' }));
+    await waitFor(() =>
+      expect(harness.sharing.calls).toEqual([
+        ['share', 'a', 'file:///a/p1-page,file:///a/p2-page'],
+      ]),
+    );
+  });
+
+  it('PDF sayfasına dokununca telefonun görüntüleyicisi açılır; karışık tahlil sayfa sayfa paylaşılır', async () => {
+    params.mockReturnValue({ id: 'c' });
+    const harness = await show(<LabDetailRoute />, [xray]);
+    await waitFor(() => expect(screen.getByText('Sayfalar (2)')).toBeTruthy());
+    expect(screen.getByRole('button', { name: 'Dosya yükle (PDF)' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: '2. sayfa (PDF), telefonda aç' }));
+    await waitFor(() =>
+      expect(harness.sharing.calls).toEqual([['open', 'c', 'r2', 'file:///c/r2-page']]),
+    );
+    expect(router.push).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Paylaş' })).toBeNull();
+    expect(screen.getByText('Bu tahlilin sayfalarını tek tek paylaşabilirsiniz.')).toBeTruthy();
+  });
+
+  it('açma veya paylaşma başarısızsa Türkçe mesaj', async () => {
+    params.mockReturnValue({ id: 'c' });
+    const harness = await show(<LabDetailRoute />, [xray]);
+    await waitFor(() => expect(screen.getByText('Sayfalar (2)')).toBeTruthy());
+    harness.sharing.failWith = new AppError(
+      'x',
+      'Bu dosyayı açabilecek bir uygulama bulunamadı. "Paylaş" ile başka bir uygulamada açabilirsiniz.',
+    );
+    await fireEvent.press(screen.getByRole('button', { name: '2. sayfa (PDF), telefonda aç' }));
+    await waitFor(() =>
+      expect(screen.getByText(/açabilecek bir uygulama bulunamadı/)).toBeTruthy(),
+    );
+  });
+
+  it('sade modda PDF yükleme yoktur', async () => {
+    mockRole = 'sade';
+    params.mockReturnValue({ id: 'a' });
+    await show(<LabDetailRoute />);
+    await waitFor(() => expect(screen.getByText('Sayfalar (2)')).toBeTruthy());
+    expect(screen.queryByRole('button', { name: 'Dosya yükle (PDF)' })).toBeNull();
+  });
+
   it('olmayan tahlilde "Tahlil bulunamadı."', async () => {
     params.mockReturnValue({ id: 'yok' });
     await show(<LabDetailRoute />);
@@ -295,6 +371,27 @@ describe('Tam ekran sayfa', () => {
     expect(router.setParams).toHaveBeenCalledWith({ i: '1' });
     await fireEvent.press(screen.getByRole('button', { name: 'Kapat' }));
     expect(router.back).toHaveBeenCalled();
+  });
+
+  it('sayfa "Bu sayfayı paylaş" ile paylaşılır', async () => {
+    params.mockReturnValue({ id: 'a', i: '1' });
+    const harness = await show(<LabPageRoute />);
+    await waitFor(() => expect(screen.getByText('2 / 2')).toBeTruthy());
+    await fireEvent.press(screen.getByRole('button', { name: 'Bu sayfayı paylaş' }));
+    await waitFor(() =>
+      expect(harness.sharing.calls).toEqual([['sharePage', 'a', 'p2', 'file:///a/p2-page']]),
+    );
+  });
+
+  it('PDF sayfası tam ekranda değil, telefonun görüntüleyicisinde açılır', async () => {
+    params.mockReturnValue({ id: 'c', i: '1' });
+    const harness = await show(<LabPageRoute />, [xray]);
+    await waitFor(() => expect(screen.getByText('Rapor.pdf')).toBeTruthy());
+    expect(screen.queryByText(/Yakınlaştırılabilir/)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'PDF’i aç' }));
+    await waitFor(() =>
+      expect(harness.sharing.calls).toEqual([['open', 'c', 'r2', 'file:///c/r2-page']]),
+    );
   });
 
   it('geçersiz sıra son sayfaya iner', async () => {

@@ -7,6 +7,7 @@ import {
 } from '@/models';
 
 import { formatDayMonth, formatDayMonthYear, parseDate } from './date';
+import { escapeHtml } from './html';
 import { formatTime } from './time';
 
 /**
@@ -15,18 +16,6 @@ import { formatTime } from './time';
  * kuralları (18pt) PDF'e uygulanmaz. Yorum, renkli değerlendirme veya "iyi/kötü" yoktur
  * (ADR-028): yalnızca kayıtların sayımı.
  */
-
-const ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-};
-
-function escape(text: string) {
-  return text.replace(/[&<>"']/g, (char) => ESCAPES[char] ?? char);
-}
 
 function dayText(day: string) {
   const date = parseDate(day);
@@ -45,19 +34,19 @@ const countsLine = (counts: ReportCounts) =>
   `Alınan ${counts.taken} · Kaçırılan ${counts.missed} · Atlanan ${counts.skipped}`;
 
 function medicationName(medication: ReportMedication) {
-  const name = escape(medication.name);
+  const name = escapeHtml(medication.name);
   if (!medication.deletedAt) return name;
-  return `${name} <span class="not">(silindi: ${escape(formatDayMonth(new Date(medication.deletedAt)))})</span>`;
+  return `${name} <span class="not">(silindi: ${escapeHtml(formatDayMonth(new Date(medication.deletedAt)))})</span>`;
 }
 
 function medicationRow(medication: ReportMedication) {
   return `<tr>
   <td>${medicationName(medication)}</td>
-  <td>${escape(medication.dose)}</td>
-  <td>${escape(medication.times.join(', '))}</td>
-  <td>${escape(MEAL_TIMING_LABELS[medication.mealTiming])}</td>
+  <td>${escapeHtml(medication.dose)}</td>
+  <td>${escapeHtml(medication.times.join(', '))}</td>
+  <td>${escapeHtml(MEAL_TIMING_LABELS[medication.mealTiming])}</td>
   <td class="sayi">${percent(medication.counts.adherence)}</td>
-  <td>${escape(countsLine(medication.counts))}<br>Erken ${medication.counts.early} · Geç ${medication.counts.late}</td>
+  <td>${escapeHtml(countsLine(medication.counts))}<br>Erken ${medication.counts.early} · Geç ${medication.counts.late}</td>
 </tr>`;
 }
 
@@ -67,9 +56,9 @@ function doseList(title: string, entries: ReportDoseEntry[], withTiming: boolean
   const rows = entries
     .map((entry) => {
       const timing = withTiming
-        ? `<td>${entry.takenAt ? clockOf(entry.takenAt) : ''}</td><td>${escape(entry.timingLabel ?? '')}</td>`
+        ? `<td>${entry.takenAt ? clockOf(entry.takenAt) : ''}</td><td>${escapeHtml(entry.timingLabel ?? '')}</td>`
         : '';
-      return `<tr><td>${escape(dayText(entry.date))}</td><td>${escape(entry.time)}</td><td>${escape(entry.medicationName)}</td>${timing}</tr>`;
+      return `<tr><td>${escapeHtml(dayText(entry.date))}</td><td>${escapeHtml(entry.time)}</td><td>${escapeHtml(entry.medicationName)}</td>${timing}</tr>`;
     })
     .join('\n');
   return `<h2>${title}</h2>
@@ -102,12 +91,12 @@ export function reportHtml(report: AdherenceReport) {
 <style>${STYLE}</style></head>
 <body>
 <h1>İlaç kullanım raporu</h1>
-<p><strong>${escape(report.patientName)}</strong></p>
-<p>Dönem: ${escape(period)}</p>
-<p>Oluşturulma: ${escape(`${formatDayMonthYear(created)} ${clockOf(report.createdAt)}`)}</p>
+<p><strong>${escapeHtml(report.patientName)}</strong></p>
+<p>Dönem: ${escapeHtml(period)}</p>
+<p>Oluşturulma: ${escapeHtml(`${formatDayMonthYear(created)} ${clockOf(report.createdAt)}`)}</p>
 
 <h2>Toplam</h2>
-<p class="ozet">Uyum ${percent(report.total.adherence)}: ${escape(countsLine(report.total))}</p>
+<p class="ozet">Uyum ${percent(report.total.adherence)}: ${escapeHtml(countsLine(report.total))}</p>
 <p>Erken ${report.total.early} · Geç ${report.total.late}</p>
 <p class="not">Uyum = alınan / (alınan + kaçırılan + atlanan). Erken ve geç, saatinden 30 dakikadan fazla önce veya sonra alındı olarak işaretlenen dozlardır.</p>
 

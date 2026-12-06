@@ -5,8 +5,10 @@ import type { LabFile, LabResult, LabResultDraft } from '@/models';
 import {
   labFileLocator,
   labResultService,
+  labShareService,
   type LabFileLocator,
   type LabResultService,
+  type LabShareService,
   type LabSource,
 } from '@/services';
 import { logger } from '@/utils/logger';
@@ -18,6 +20,7 @@ export type LabResultsServices = {
     'load' | 'add' | 'update' | 'addFiles' | 'removeFile' | 'moveFile' | 'remove'
   >;
   locator: Pick<LabFileLocator, 'uriOf'>;
+  sharing: Pick<LabShareService, 'open' | 'sharePage' | 'share'>;
   /** Tahlili bu kişi değiştirebilir mi? Aile yalnızca kendi eklediğini (ADR-041). */
   canEdit?: (lab: LabResult) => boolean;
 };
@@ -35,6 +38,11 @@ type LabResultsContextValue = {
   remove: (id: string) => Promise<void>;
   canEdit: (lab: LabResult) => boolean;
   uriOf: (lab: LabResult, file: LabFile, which: 'page' | 'thumb') => Promise<string | null>;
+  /** Sayfayı telefonun görüntüleyicisinde açar (PDF; 8. karar). */
+  openFile: (lab: LabResult, file: LabFile) => Promise<void>;
+  shareFile: (lab: LabResult, file: LabFile) => Promise<void>;
+  /** Tahlilin tamamını paylaşır (tek dosya ya da fotoğraflardan tek PDF). */
+  share: (lab: LabResult) => Promise<void>;
 };
 
 const LabResultsContext = createContext<LabResultsContextValue | null>(null);
@@ -42,6 +50,7 @@ const LabResultsContext = createContext<LabResultsContextValue | null>(null);
 const DEFAULT_SERVICES: LabResultsServices = {
   labs: labResultService,
   locator: labFileLocator,
+  sharing: labShareService,
 };
 
 const everyone = () => true;
@@ -89,6 +98,8 @@ export function LabResultsProvider({
     return result.lab;
   };
 
+  const pageUri = (lab: LabResult, file: LabFile) => services.locator.uriOf(lab, file, 'page');
+
   return (
     <LabResultsContext.Provider
       value={{
@@ -106,6 +117,14 @@ export function LabResultsProvider({
         remove: async (id) => setLabs(await services.labs.remove(latest.current, id)),
         canEdit: services.canEdit ?? everyone,
         uriOf: (lab, file, which) => services.locator.uriOf(lab, file, which),
+        openFile: async (lab, file) => services.sharing.open(lab, file, await pageUri(lab, file)),
+        shareFile: async (lab, file) =>
+          services.sharing.sharePage(lab, file, await pageUri(lab, file)),
+        share: async (lab) =>
+          services.sharing.share(
+            lab,
+            await Promise.all(lab.files.map((file) => pageUri(lab, file))),
+          ),
       }}>
       {children}
     </LabResultsContext.Provider>

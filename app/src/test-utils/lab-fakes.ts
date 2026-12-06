@@ -85,3 +85,26 @@ export function makeLab(id: string, overrides: Partial<LabResult> = {}): LabResu
     ...overrides,
   };
 }
+
+/** Açma ve paylaşma çağrılarını kaydeder: [işlem, tahlil, (sayfa), adres(ler)]. */
+export class FakeLabSharing {
+  calls: string[][] = [];
+  failWith: Error | null = null;
+
+  private record(call: string[]) {
+    if (this.failWith) throw this.failWith;
+    this.calls.push(call);
+  }
+
+  async open(lab: LabResult, file: LabFile, uri: string | null) {
+    this.record(['open', lab.id, file.id, String(uri)]);
+  }
+
+  async sharePage(lab: LabResult, file: LabFile, uri: string | null) {
+    this.record(['sharePage', lab.id, file.id, String(uri)]);
+  }
+
+  async share(lab: LabResult, uris: (string | null)[]) {
+    this.record(['share', lab.id, uris.join(',')]);
+  }
+}

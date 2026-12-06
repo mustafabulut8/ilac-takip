@@ -66,6 +66,7 @@ export function LabAddScreen({ routes, simple, subtitle }: LabAddScreenProps) {
           disabled={!form.canAddPages}
           onCamera={picker.takePhoto}
           onGallery={picker.pickPhotos}
+          onDocument={simple ? undefined : picker.pickDocuments}
         />
         <FieldError message={form.fieldErrors.files} />
       </View>
