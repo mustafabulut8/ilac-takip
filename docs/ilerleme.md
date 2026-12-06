@@ -20,6 +20,13 @@
 - **Sesli bildirim (M, ADR-039):** Ayarlar > Bildirimler > "Bildirim sesi" (Türkçe / English / Standart ses, varsayılan Türkçe). İlk ve ikinci hatırlatma "İlaç vakti" sesini çalıyor, "Tekrar almayın" standart sesi. Uygulama açıkken ilacın adı, dozu ve aç/tok bilgisi seçilen dilde okunuyor (expo-speech). Android için her sese ayrı kanal.
 - **Yeni yerel paketler:** `expo-print`, `expo-sharing`, `expo-speech`; telefonda denemek için yeni geliştirme derlemesi gerekir.
 
+### 6 Aralık: simülatör denemesinden çıkan düzeltmeler
+
+- **Bulgu:** Simülatörde onaylanan çok erken doz sunucuya hiç gitmedi; doz kuyrukta kalmış, ardından hesap değiştirilince eşitleme durmuştu. Bu yüzden aile uyarısı, e-posta ve paneldeki etiket çıkmadı (veritabanı ve simülatördeki yerel depo okunarak kanıtlandı).
+- **Düzeltme (TDD):** değişiklik kuyruğa girince 500 ms içinde tek eşitleme; çıkışta kuyruk en fazla 5 saniye gönderilmeye çalışılıyor, kalan varsa çıkış onayında sayısı yazıyor (ADR-022 eki).
+- **Panel:** "Çok erken alındı" kırmızı ve rozetli, "Erken" ve "Geç" kahverengi; çok erken için kart yalnızca "Son uyarılar"da.
+- **E-posta:** Resend hesabı musbulut04@gmail.com ile açıldı; alan adı doğrulanmadan yalnızca bu adrese e-posta gider.
+
 ### Kendi ses kaydını koyma
 
 Geçici sesler macOS `say` ile üretildi. Kendi kaydını aynı adla değiştir; biçim mono, 44,1 kHz, 16 bit PCM WAV ve 30 saniyeden kısa olmalı (`src/__tests__/notification-sounds.test.ts` denetler):

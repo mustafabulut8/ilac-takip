@@ -6,6 +6,9 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ### 3. parça (`feature/tur3`)
 
+- **Düzeltildi:** Doz onayı, atlama, geri alma ve ilaç değişiklikleri artık hemen (yarım saniye içinde) sunucuya gönderiliyor; önce uygulama öne gelene kadar bekliyordu.
+- **Düzeltildi:** Çıkışta gönderilmeyi bekleyen kayıtlar birkaç saniye içinde gönderiliyor; gönderilemeyen varsa çıkış onayında sayısı yazıyor, kayıt silinmiyor.
+- **Değişti:** Aile Paneli'nde "Çok erken alındı" kırmızı ve "Çok erken" rozetiyle, "Erken alındı" ve "Geç alındı" kahverengiyle yazılıyor.
 - **Eklendi:** Ayarlar > Bildirimler > "Bildirim sesi": hatırlatmalar "İlaç vakti" (Türkçe) veya "Medicine time" (English) der; Standart ses de seçilebilir. Uygulama açıkken ilacın adı, dozu ve aç/tok bilgisi sesli okunur. "Tekrar almayın" bildirimi her zaman standart sesi çalar.
 - **Eklendi:** Ayarlar > "Hesabımı sil": şifreyle onaylanan kalıcı hesap silme; sunucudaki bütün veri, fotoğraflar ve telefondaki kullanıcı verisi silinir.
 - **Eklendi:** Doktor için PDF uyum raporu (Ayarlar > "Doktor için rapor"; aile için yakının sayfasında "Rapor oluştur"): son 7 gün, 30 gün, 3 ay veya özel dönem; alınan, kaçırılan ve atlanan sayıları ayrı ayrı.
