@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import FamilyHomeScreen from '@/app/aile';
+import { Colors } from '@/constants/theme';
 import FamilyMedicationsScreen from '@/app/yakin/[kisiId]/index';
 import type { Dose, Medication } from '@/models';
 import { makeMedication } from '@/test-utils/fakes';
@@ -9,12 +11,16 @@ const mockNow = new Date(2026, 10, 27, 9, 45);
 const mockState = { online: true, people: null as unknown, error: null as string | null };
 const mockList = { medications: [] as Medication[] };
 const mockUndelivered = { ids: [] as string[] };
+const mockAlerts = { alerts: [] as unknown[], markSeen: jest.fn() };
 
 jest.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ profile: { name: 'Ayşe' } }) }));
 jest.mock('@/hooks/useNow', () => ({ useNow: () => mockNow }));
 jest.mock('@/hooks/useOnline', () => ({ useOnline: () => mockState.online }));
 jest.mock('@/hooks/useFamilyDashboard', () => ({
   useFamilyDashboard: () => ({ people: mockState.people, error: mockState.error }),
+}));
+jest.mock('@/hooks/useFamilyAlerts', () => ({
+  useFamilyAlerts: () => ({ alerts: mockAlerts.alerts, markSeen: mockAlerts.markSeen }),
 }));
 jest.mock('@/hooks/useCareSubject', () => ({
   useCareSubject: () => ({ patientId: 'fatma', name: 'Fatma Bulut' }),
@@ -74,9 +80,69 @@ beforeEach(() => {
   mockState.people = [fatma];
   mockList.medications = [];
   mockUndelivered.ids = [];
+  mockAlerts.alerts = [];
 });
 
 describe('Aile Paneli', () => {
+  it('alınan dozun zamanlaması yazılır: erken ve geç; zamanında dozda ek yazı yok', async () => {
+    const taken = (medication: Medication, time: string, offsetMs: number): Dose => ({
+      ...dose(medication, time, 'alindi'),
+      timing: {
+        kind: offsetMs < 0 ? 'erken' : offsetMs > 1_800_000 ? 'gec' : 'zamaninda',
+        offsetMs,
+      },
+    });
+    mockState.people = [
+      person('fatma', 'Fatma Bulut', 'Annem', {
+        medications: [met, cor, ato],
+        doses: [
+          taken(met, '09:00', -70 * 60_000),
+          taken(cor, '13:00', 45 * 60_000),
+          taken(ato, '21:00', 0),
+        ],
+        progress: { taken: 3, total: 3 },
+        missed: [],
+        undeliveredIds: [],
+        remindersUntil: null,
+      }),
+    ];
+    await render(<FamilyHomeScreen />);
+
+    expect(screen.getByText('Erken alındı · 1 saat 10 dakika önce')).toBeTruthy();
+    expect(screen.getByText('Geç alındı · 45 dakika sonra')).toBeTruthy();
+    expect(screen.queryAllByText(/alındı ·/)).toHaveLength(2);
+  });
+
+  it('çok erken alınan doz kırmızı ve rozetle; erken ve geç kahverengi; ayrı kırmızı kart yok', async () => {
+    const colorOf = (text: string) => StyleSheet.flatten(screen.getByText(text).props.style).color;
+    mockState.people = [
+      person('fatma', 'Fatma Bulut', 'Annem', {
+        medications: [met, cor, ato],
+        doses: [
+          { ...dose(met, '09:00', 'alindi'), timing: { kind: 'erken', offsetMs: -70 * 60_000 } },
+          { ...dose(cor, '13:00', 'alindi'), timing: { kind: 'gec', offsetMs: 45 * 60_000 } },
+          // Saati henüz gelmemiş, 3 saat önce alınmış doz.
+          {
+            ...dose(ato, '21:00', 'alindi'),
+            timing: { kind: 'cok-erken', offsetMs: -180 * 60_000 },
+          },
+        ],
+        progress: { taken: 3, total: 3 },
+        missed: [],
+        undeliveredIds: [],
+        remindersUntil: null,
+      }),
+    ];
+    await render(<FamilyHomeScreen />);
+
+    expect(colorOf('Çok erken alındı · 3 saat önce')).toBe(Colors.danger);
+    expect(screen.getByText('Çok erken')).toBeTruthy();
+    expect(colorOf('Erken alındı · 1 saat 10 dakika önce')).toBe(Colors.pending);
+    expect(colorOf('Geç alındı · 45 dakika sonra')).toBe(Colors.pending);
+    // Çok erken için kart yalnızca "Son uyarılar"da (sunucu uyarısı); panel kendi kartını açmaz.
+    expect(screen.queryByText(/kaçırıldı/i)).toBeNull();
+  });
+
   it('kırmızı uyarı kartı kaçırılan dozu gösterir; "Annemi ara" düğmesi yok', async () => {
     await render(<FamilyHomeScreen />);
     expect(screen.getByText('Annem 09:00 dozunu almadı')).toBeTruthy();
@@ -176,5 +242,44 @@ describe('Yakının ilaçları (yönet)', () => {
       pathname: '/yakin/[kisiId]/ilac-duzenle/[id]',
       params: { kisiId: 'fatma', id: 'met' },
     });
+  });
+});
+
+describe('Aile Paneli: Son uyarılar (sunucu görevi, ADR-034)', () => {
+  const serverAlert = {
+    deliveryId: 'teslim1',
+    sentAt: '2026-11-27T08:31:00.000Z',
+    patientId: 'fatma',
+    doseId: 'met_2026-11-27_09:00',
+    medicationName: 'Metformin',
+    kind: 'missed',
+    scheduledAt: '2026-11-27T08:00:00.000Z',
+    takenAt: null,
+  };
+
+  it('uyarı telefonun saatiyle yazılır; aynı doz için ikinci kırmızı kart çıkmaz', async () => {
+    mockAlerts.alerts = [serverAlert];
+    await render(<FamilyHomeScreen />);
+    expect(screen.getByText('Son uyarılar')).toBeTruthy();
+    expect(screen.getByText('Doz işaretlenmedi')).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Fatma Bulut'un 09:00 Metformin dozu 09:30'a kadar uygulamada işaretlenmedi.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText('Annem 09:00 dozunu almadı')).toBeNull();
+  });
+
+  it('"Gördüm" uyarıyı kapatır', async () => {
+    mockAlerts.alerts = [serverAlert];
+    await render(<FamilyHomeScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Gördüm' }));
+    expect(mockAlerts.markSeen).toHaveBeenCalledWith('teslim1');
+  });
+
+  it('uyarı yokken bölüm görünmez; panelin kendi hesabı sürer', async () => {
+    await render(<FamilyHomeScreen />);
+    expect(screen.queryByText('Son uyarılar')).toBeNull();
+    expect(screen.getByText('Annem 09:00 dozunu almadı')).toBeTruthy();
   });
 });

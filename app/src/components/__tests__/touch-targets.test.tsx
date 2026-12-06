@@ -9,9 +9,13 @@ import { makeMedication } from '@/test-utils/fakes';
 
 import { Chip } from '../chip-group';
 import { DoseCard } from '../dose-card';
+import { SkipDoseButton, UndoDoseButton } from '../dose-decision-buttons';
 import { ConsentCheckbox } from '../form/consent-checkbox';
 import { IconButton } from '../icon-button';
+import { ListenButton } from '../listen-button';
 import { NumberStepper } from '../number-stepper';
+import { RecentAlerts } from '../family/recent-alerts';
+import { DateStepper } from '../report/date-stepper';
 import { OptionCard } from '../option-card';
 import { PrimaryButton } from '../primary-button';
 import { RoleOption } from '../role-option';
@@ -19,6 +23,7 @@ import { SecondaryButton } from '../secondary-button';
 import { SettingsRow } from '../settings-row';
 import { TextLink } from '../text-link';
 import { TimeStepper } from '../time-stepper';
+import { VeryEarlyPrompt } from '../very-early-prompt';
 import { WeekDays } from '../week-days';
 
 // Yaşlı kullanıcı kuralı (CLAUDE.md): dokunma alanı en az 48pt, her dokunulabilir öğenin
@@ -64,6 +69,37 @@ const CASES: [string, () => ReactElement][] = [
     () => <TimeStepper hour={8} minute={0} onHourChange={noop} onMinuteChange={noop} />,
   ],
   ['Hafta günleri', () => <WeekDays days={week.days} selectedDate="2026-11-18" onSelect={noop} />],
+  ['Çok erken sorusu', () => <VeryEarlyPrompt time="20:00" onYes={noop} onNo={noop} />],
+  [
+    'Tarih adımlayıcısı',
+    () => (
+      <DateStepper title="Başlangıç" accusative="Başlangıcı" date="2026-11-06" onShift={noop} />
+    ),
+  ],
+  [
+    'Son uyarılar',
+    () => (
+      <RecentAlerts
+        alerts={[
+          {
+            deliveryId: 't1',
+            sentAt: '2026-12-05T05:31:00Z',
+            patientId: 'p',
+            doseId: 'd',
+            medicationName: 'Aspirin',
+            kind: 'missed',
+            scheduledAt: '2026-12-05T05:00:00Z',
+            takenAt: null,
+          },
+        ]}
+        links={[]}
+        onSeen={noop}
+      />
+    ),
+  ],
+  ['Dinle', () => <ListenButton medicationName="Aspirin" time="08:00" onListen={noop} />],
+  ['Bu dozu atla', () => <SkipDoseButton onSkip={async () => undefined} />],
+  ['Geri al', () => <UndoDoseButton onUndo={async () => undefined} />],
 ];
 
 type HostElement = {

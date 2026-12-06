@@ -21,7 +21,10 @@
     "expo-linking": "~58.0.17",
     "expo-network": "~58.0.6",
     "expo-notifications": "~58.1.10",
+    "expo-print": "~58.0.9",
     "expo-router": "~58.0.33",
+    "expo-sharing": "~58.0.24",
+    "expo-speech": "~58.0.4",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
     "expo-symbols": "~58.0.5",
@@ -70,12 +73,14 @@
     "typecheck": "tsc --noEmit",
     "katman": "depcruise src --config .dependency-cruiser.cjs",
     "kullanilmayan": "knip --no-progress",
-    "kontrol": "npm run typecheck && npm run lint && npm run katman && npm run kullanilmayan && npm test",
+    "kontrol": "npm run typecheck && npm run lint && npm run katman && npm run kullanilmayan && npm run paylas -- --kontrol && npm run sunucu && npm test",
+    "sunucu": "cd ../supabase/functions && deno check aile-bildirimi/index.ts hesabi-sil/index.ts && deno test --allow-env --quiet aile-bildirimi hesabi-sil",
+    "paylas": "node scripts/share-rules.mjs",
     "test": "jest --coverage",
     "supabase": "supabase --workdir ..",
     "tipler": "(echo '// Bu dosya `npm run tipler` ile Supabase şemasından üretilir; elle değiştirmeyin.' && supabase --workdir .. gen types typescript --remote --schema public) > src/types/database.ts && prettier --write src/types/database.ts",
     "prepare": "cd .. && husky app/.husky",
-    "test:rls": "jest --config jest.rls.config.js --runInBand"
+    "test:rls": "node scripts/run-rls-tests.mjs"
   },
   "private": true,
   "jest": {

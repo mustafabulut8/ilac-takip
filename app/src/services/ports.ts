@@ -1,4 +1,4 @@
-import type { Medication } from '@/models';
+import type { DoseLog, Medication, ReminderSettings } from '@/models';
 
 /**
  * Servislerin dış dünyadan beklediği küçük arayüzler (bağımlılığın tersine çevrilmesi).
@@ -13,14 +13,32 @@ export type Clock = () => Date;
 export const systemClock: Clock = () => new Date();
 
 /** İlaç değişince hatırlatmaları eşitleyen taraf (gerçeği: NotificationService). */
+/** `rescheduleAll`: kurulu hatırlatmalar da silinip yeniden kurulur (ses değişince, ADR-039). */
+export type SyncOptions = { rescheduleAll?: boolean };
+
 export interface ReminderScheduler {
-  sync(medications: Medication[]): Promise<void>;
+  sync(medications: Medication[], options?: SyncOptions): Promise<void>;
   cancelMedication(medication: Medication): Promise<void>;
 }
 
-/** Doz onaylanınca ertelenmiş bildirimi kaldıran taraf (gerçeği: NotificationService). */
-export interface SnoozeCanceller {
+/**
+ * Hatırlatma planının ilaç listesi dışında bilmesi gerekenler: kayıtlı dozlar (onaylanan ve
+ * atlanan dozun ikinci hatırlatması kurulmaz, erken alınanınki "tekrar almayın" olur) ve
+ * kullanıcının ayarı. Gerçeği telefondaki depolar; testte sahtesi verilir.
+ */
+export interface ReminderContext {
+  doseLogs(): Promise<DoseLog[]>;
+  settings(): Promise<ReminderSettings>;
+}
+
+/**
+ * Doz kararından sonra bildirimleri düzelten taraf (gerçeği: NotificationService):
+ * ertelenmiş bildirimi kaldırır ve planı yeniden kurar (ikinci hatırlatma kalkar, erken alınan
+ * doz için "tekrar almayın" kurulur).
+ */
+export interface DoseReminders {
   cancelSnooze(medicationId: string, date: string, time: string): Promise<void>;
+  sync(medications: Medication[]): Promise<void>;
 }
 
 /** İlaç fotoğraflarını kalıcı klasörde tutan taraf (gerçeği: PhotoService). */

@@ -1,20 +1,32 @@
 import * as Notifications from 'expo-notifications';
 
 import { NotificationError } from '@/errors';
-import type { Dose, Medication } from '@/models';
+import { soundFileOf, type Dose, type Medication, type NotificationSound } from '@/models';
 import { formatDate, parseDate } from '@/utils/date';
+import { logger } from '@/utils/logger';
 import { isValidTime } from '@/utils/time';
 
-import type { Clock, ReminderScheduler, SnoozeCanceller } from './ports';
+import { reminderSoundOf, SOUND_CHANNELS } from './notification-sound';
+import type {
+  Clock,
+  ReminderContext,
+  ReminderScheduler,
+  DoseReminders,
+  SyncOptions,
+} from './ports';
 import {
   ReminderPlanner,
   type Reminder,
+  type PlanOptions,
   type ReminderContent,
   type ReminderTrigger,
 } from './ReminderPlanner';
 
 /** Bildirime dokununca açılacak ALDIM sayfasının parametreleri. */
 export type DoseTarget = { medicationId: string; time: string; date: string };
+
+/** Uygulama açıkken gelen doz bildirimi (sesli okuma için, ADR-039). */
+export type DoseArrival = { medicationId: string; time: string };
 
 /** expo-notifications'ın kullandığımız kısmı; testte sahte nesne verilebilir. */
 export type NotificationsApi = Pick<
@@ -29,6 +41,7 @@ export type NotificationsApi = Pick<
   | 'getLastNotificationResponse'
   | 'addNotificationResponseReceivedListener'
   | 'clearLastNotificationResponseAsync'
+  | 'addNotificationReceivedListener'
 >;
 
 export type NotificationPermissionStatus = 'granted' | 'undetermined' | 'denied';
@@ -38,12 +51,11 @@ export type NotificationPermissionStatus = 'granted' | 'undetermined' | 'denied'
  * kurulması ve eşitlenmesi, erteleme ve dokunuşlar. Hangi bildirimin ne zaman kurulacağını
  * ReminderPlanner hesaplar. Ağ gerektirmez.
  */
-export class NotificationService implements ReminderScheduler, SnoozeCanceller {
+export class NotificationService implements ReminderScheduler, DoseReminders {
   private static readonly TEST_DELAY_SECONDS = 60;
   private static readonly TEST_ID_PREFIX = 'test-';
   private static readonly SNOOZE_ID_PREFIX = 'ertele-';
   static readonly SNOOZE_MINUTES = 10;
-  private static readonly CHANNEL_ID = ReminderPlanner.CHANNEL_ID;
 
   private readonly api: NotificationsApi;
   private readonly platform: string;
@@ -55,10 +67,17 @@ export class NotificationService implements ReminderScheduler, SnoozeCanceller {
 
   private coverageListener?: (remindersUntil: Date | null) => void;
 
-  constructor(api: NotificationsApi, platform: string, now: Clock) {
+  private readonly context?: ReminderContext;
+
+  /**
+   * `context` verilmezse (aile telefonu, eski testler) plan doz kayıtlarını bilmez; ikinci
+   * hatırlatma ve "tekrar almayın" kurulmaz.
+   */
+  constructor(api: NotificationsApi, platform: string, now: Clock, context?: ReminderContext) {
     this.api = api;
     this.platform = platform;
     this.now = now;
+    this.context = context;
   }
 
   /** Belirleyici kimlik: aynı doz yeniden ertelenirse bildirim çoğalmaz. */
@@ -74,15 +93,24 @@ export class NotificationService implements ReminderScheduler, SnoozeCanceller {
     return new Date(timestamp < 1e12 ? timestamp * 1000 : timestamp);
   }
 
-  /** Uygulama açıkken de bildirimin görünmesini sağlar; açılışta bir kez çağrılır. */
+  /**
+   * Uygulama açıkken de bildirimin görünmesini sağlar; açılışta bir kez çağrılır. Doz
+   * bildirimi o anda sesli okunacaksa (Türkçe veya İngilizce ses) bildirim sesi çalmaz;
+   * ikisi üst üste binmesin (ADR-039).
+   */
   configure() {
     this.api.setNotificationHandler({
-      handleNotification: async () => ({
-        shouldShowBanner: true,
-        shouldShowList: true,
-        shouldPlaySound: true,
-        shouldSetBadge: false,
-      }),
+      handleNotification: async (notification) => {
+        const spoken =
+          NotificationService.arrivalOf(notification) !== null &&
+          (await this.currentSound()) !== 'default';
+        return {
+          shouldShowBanner: true,
+          shouldShowList: true,
+          shouldPlaySound: !spoken,
+          shouldSetBadge: false,
+        };
+      },
     });
   }
 
@@ -142,26 +170,34 @@ export class NotificationService implements ReminderScheduler, SnoozeCanceller {
     this.coverageListener = listener;
   }
 
-  async sync(medications: Medication[]) {
+  /**
+   * Planı cihaza eşitler: fazlaları siler, eksikleri kurar. `rescheduleAll` ile kurulu
+   * hatırlatmalar da silinip yeniden kurulur; kimlik aynı kaldığı için ses değişikliği
+   * başka türlü fark edilmez (ADR-039).
+   */
+  async sync(medications: Medication[], { rescheduleAll = false }: SyncOptions = {}) {
     try {
       await this.ensureChannel();
       const scheduled = await this.api.getAllScheduledNotificationsAsync();
       const scheduledIds = new Set(scheduled.map((request) => request.identifier));
+      const { options, sound } = await this.planInputs();
       const { reminders: expected, remindersUntil } = this.planner.planWithCoverage(
         medications,
         this.now(),
+        options,
       );
       const expectedIds = new Set(expected.map((reminder) => reminder.identifier));
+      const keep = (id: string) => expectedIds.has(id) && !rescheduleAll;
 
       await Promise.all(
         [...scheduledIds]
-          .filter((id) => !expectedIds.has(id) && !this.isOneOff(id))
+          .filter((id) => !keep(id) && !this.isOneOff(id))
           .map((id) => this.api.cancelScheduledNotificationAsync(id)),
       );
       await Promise.all(
         expected
-          .filter(({ identifier }) => !scheduledIds.has(identifier))
-          .map((reminder) => this.api.scheduleNotificationAsync(this.requestOf(reminder))),
+          .filter(({ identifier }) => !scheduledIds.has(identifier) || !keep(identifier))
+          .map((reminder) => this.api.scheduleNotificationAsync(this.requestOf(reminder, sound))),
       );
       this.coverageListener?.(remindersUntil);
     } catch (error) {
@@ -181,16 +217,11 @@ export class NotificationService implements ReminderScheduler, SnoozeCanceller {
       throw new NotificationError('Bildirim izni yok', failed);
     }
     try {
-      await this.ensureChannel();
-      await this.api.scheduleNotificationAsync({
-        identifier: NotificationService.snoozeId(medication.id, date, time),
-        content: this.contentOf(this.planner.doseContent(medication, time, date)),
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-          seconds: NotificationService.SNOOZE_MINUTES * 60,
-          channelId: NotificationService.CHANNEL_ID,
-        },
-      });
+      await this.scheduleAfter(
+        NotificationService.snoozeId(medication.id, date, time),
+        this.planner.doseContent(medication, time, date),
+        NotificationService.SNOOZE_MINUTES * 60,
+      );
     } catch (error) {
       throw new NotificationError('Bildirim ertelenemedi', failed, { cause: error });
     }
@@ -204,16 +235,31 @@ export class NotificationService implements ReminderScheduler, SnoozeCanceller {
   }
 
   async scheduleTest({ medication, time }: Dose) {
-    await this.ensureChannel();
-    await this.api.scheduleNotificationAsync({
-      identifier: `${NotificationService.TEST_ID_PREFIX}${this.now().getTime()}`,
-      content: this.contentOf(this.planner.doseContent(medication, time)),
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-        seconds: NotificationService.TEST_DELAY_SECONDS,
-        channelId: NotificationService.CHANNEL_ID,
-      },
+    await this.scheduleAfter(
+      `${NotificationService.TEST_ID_PREFIX}${this.now().getTime()}`,
+      this.planner.doseContent(medication, time),
+      NotificationService.TEST_DELAY_SECONDS,
+    );
+  }
+
+  /**
+   * Uygulama açıkken gelen doz bildirimlerini dinler (sesli okuma için). "Tekrar almayın"
+   * bildiriminin verisi boştur, bildirilmez. Dönen fonksiyon dinlemeyi bırakır.
+   */
+  subscribeToDoseArrivals(onArrive: (arrival: DoseArrival) => void): () => void {
+    const subscription = this.api.addNotificationReceivedListener((notification) => {
+      const arrival = NotificationService.arrivalOf(notification);
+      if (arrival) onArrive(arrival);
     });
+    return () => subscription.remove();
+  }
+
+  /** Bildirimin doz verisi; eksik veya bozuksa (bilgi bildirimi dahil) `null`. */
+  private static arrivalOf(notification: Notifications.Notification): DoseArrival | null {
+    const data: Record<string, unknown> = notification.request.content.data ?? {};
+    const { medicationId, time } = data;
+    if (typeof medicationId !== 'string' || !medicationId || !isValidTime(time)) return null;
+    return { medicationId, time };
   }
 
   /**
@@ -257,20 +303,38 @@ export class NotificationService implements ReminderScheduler, SnoozeCanceller {
 
   /** Android 13 izin penceresi kanal olmadan çıkmaz; kanal ayarları sonradan değiştirilemez. */
   /** Planlayıcının hatırlatmasını bildirim kütüphanesinin isteğine çevirir (Adapter). */
-  private requestOf({
-    identifier,
-    content,
-    trigger,
-  }: Reminder): Notifications.NotificationRequestInput {
-    return { identifier, content: this.contentOf(content), trigger: this.triggerOf(trigger) };
+  private requestOf(
+    { identifier, content: { kind, ...content }, trigger }: Reminder,
+    sound: NotificationSound,
+  ): Notifications.NotificationRequestInput {
+    const audio = reminderSoundOf({ kind }, sound);
+    return {
+      identifier,
+      content: { ...content, sound: audio.sound },
+      trigger: this.triggerOf(trigger, audio.channelId),
+    };
   }
 
-  private contentOf(content: ReminderContent): Notifications.NotificationContentInput {
-    return { ...content, sound: true };
+  /** Erteleme ve test: seçilen sesle, `seconds` sonra bir kez gelen bildirim. */
+  private async scheduleAfter(identifier: string, content: ReminderContent, seconds: number) {
+    await this.ensureChannel();
+    const { kind, ...rest } = content;
+    const audio = reminderSoundOf({ kind }, await this.currentSound());
+    await this.api.scheduleNotificationAsync({
+      identifier,
+      content: { ...rest, sound: audio.sound },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds,
+        channelId: audio.channelId,
+      },
+    });
   }
 
-  private triggerOf(trigger: ReminderTrigger): Notifications.SchedulableNotificationTriggerInput {
-    const channelId = NotificationService.CHANNEL_ID;
+  private triggerOf(
+    trigger: ReminderTrigger,
+    channelId: string,
+  ): Notifications.SchedulableNotificationTriggerInput {
     const types = Notifications.SchedulableTriggerInputTypes;
     switch (trigger.kind) {
       case 'daily':
@@ -290,15 +354,49 @@ export class NotificationService implements ReminderScheduler, SnoozeCanceller {
 
   private async ensureChannel() {
     if (this.platform !== 'android') return;
-    await this.api.setNotificationChannelAsync(NotificationService.CHANNEL_ID, {
-      name: 'İlaç hatırlatmaları',
-      importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 500, 250, 500],
-      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
-    });
+    for (const sound of ['default', 'tr', 'en'] as const) {
+      const { id, name } = SOUND_CHANNELS[sound];
+      const file = soundFileOf(sound);
+      await this.api.setNotificationChannelAsync(id, {
+        name,
+        importance: Notifications.AndroidImportance.MAX,
+        vibrationPattern: [0, 500, 250, 500],
+        lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+        ...(file && { sound: file }),
+      });
+    }
   }
 
   /** Tek seferlik bildirimler eşitlemede silinmez. */
+  /** Kayıtlar ve ayar; okunamazsa plan onlarsız kurulur (ilk hatırlatmalar yine kurulur). */
+  private async planInputs(): Promise<{
+    options: PlanOptions | undefined;
+    sound: NotificationSound;
+  }> {
+    if (!this.context) return { options: undefined, sound: 'default' };
+    try {
+      const [doseLogs, { secondReminder, sound }] = await Promise.all([
+        this.context.doseLogs(),
+        this.context.settings(),
+      ]);
+      return { options: { doseLogs, secondReminder }, sound };
+    } catch (error) {
+      logger.warn('Doz kayıtları veya ayarlar okunamadı; ikinci hatırlatma kurulmadı:', error);
+      return { options: undefined, sound: 'default' };
+    }
+  }
+
+  /** Seçilen ses; ayar bilinmiyorsa (aile telefonu, okuma hatası) standart ses. */
+  private async currentSound(): Promise<NotificationSound> {
+    if (!this.context) return 'default';
+    try {
+      return (await this.context.settings()).sound;
+    } catch (error) {
+      logger.warn('Bildirim sesi okunamadı; standart ses kullanıldı:', error);
+      return 'default';
+    }
+  }
+
   private isOneOff(id: string) {
     return (
       id.startsWith(NotificationService.TEST_ID_PREFIX) ||

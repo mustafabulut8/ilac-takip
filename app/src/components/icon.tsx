@@ -29,6 +29,7 @@ const ICONS = {
   forward: { ios: 'chevron.right', android: 'chevron_right' },
   arrowRight: { ios: 'arrow.right', android: 'arrow_forward' },
   bell: { ios: 'bell.fill', android: 'notifications' },
+  speaker: { ios: 'speaker.wave.2.fill', android: 'volume_up' },
   snooze: { ios: 'zzz', android: 'snooze' },
   meal: { ios: 'fork.knife', android: 'restaurant' },
   camera: { ios: 'camera.fill', android: 'photo_camera' },

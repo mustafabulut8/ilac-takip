@@ -158,7 +158,19 @@ export abstract class MedicationForm {
     const used = Number.isFinite(amount) && amount > 0 ? amount : 1;
     return Math.max(stock - used, 0);
   }
+
+  /**
+   * Onay geri alınınca stok (ADR-030): düşen miktar geri eklenir, en fazla 999 (sunucudaki
+   * sınır). Bozuk stok sıfır sayılır.
+   */
+  stockAfterUndo(stock: number, amount = 1): number {
+    const current = Number.isFinite(stock) ? stock : 0;
+    const used = Number.isFinite(amount) && amount > 0 ? amount : 1;
+    return Math.min(current + used, MAX_STOCK);
+  }
 }
+
+const MAX_STOCK = 999;
 
 /**
  * Sayılamayan formlar (şurup, damla, krem, iğne): bir doz stoktan adet düşürmez.
@@ -179,5 +191,9 @@ export abstract class UncountableForm extends MedicationForm {
 
   override stockAfterDose(stock: number): number {
     return Number.isFinite(stock) ? Math.max(stock, 0) : 0;
+  }
+
+  override stockAfterUndo(stock: number): number {
+    return this.stockAfterDose(stock);
   }
 }

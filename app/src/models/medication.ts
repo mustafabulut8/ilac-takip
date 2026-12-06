@@ -36,6 +36,12 @@ export type Medication = DosePlan & {
   updatedAt: string;
   /** Fotoğrafın sunucudaki yolu (`<sahip>/<dosya>.jpg`); yüklenmemişse boş. */
   photoPath: string;
+
+  /**
+   * Yalnızca arşivdeki (silinmiş) ilaçta: silinme anı (ISO). `medications` anahtarındaki
+   * kayıtlarda hiç yoktur; Geçmiş'te ve raporda ilacın yanında "(silindi)" yazdırır.
+   */
+  deletedAt?: string;
 };
 
 /** İlaç ekleme ekranından gelen, henüz kaydedilmemiş veri. */

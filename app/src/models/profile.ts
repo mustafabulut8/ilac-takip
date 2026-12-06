@@ -14,6 +14,11 @@ export type Profile = {
   role: UserRole;
   /** ISO zaman */
   createdAt: string;
+  /**
+   * Telefonun IANA saat dilimi ("Europe/Istanbul"); telefon girişte ve her açılışta yazar.
+   * Sunucu görevi kaçırılan dozu bu saate göre hesaplar. Henüz yazılmadıysa yoktur.
+   */
+  timeZone?: string | null;
 };
 
 /** Kayıt ekranındaki "En az 8 karakter" ile aynı kural (sunucuda en az 6). */

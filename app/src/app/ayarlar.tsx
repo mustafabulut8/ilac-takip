@@ -18,6 +18,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useConsent } from '@/hooks/useConsent';
 import { useFormSubmit } from '@/hooks/useFormSubmit';
 import { useNotificationPermission } from '@/hooks/useNotificationPermission';
+import { useSignOut } from '@/hooks/useSignOut';
 import { formatDayMonth } from '@/utils/date';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
@@ -107,17 +108,55 @@ function HealthDataGroup() {
   );
 }
 
+/** Bildirimler (izin, ikinci hatırlatma veya e-posta tercihi) ve yazı boyutu. */
+function AppGroup() {
+  const permission = useNotificationPermission();
+  return (
+    <Group title="UYGULAMA">
+      <SettingsRow
+        icon="bell"
+        label="Bildirimler"
+        value={permission.missing ? 'Kapalı' : 'Açık'}
+        onPress={() => router.push('/bildirim-ayarlari')}
+      />
+      <SettingsRow icon="textSize" label="Yazı boyutu" value="Telefon ayarına uyar" />
+    </Group>
+  );
+}
+
+/**
+ * Çıkış onayı (Stitch 20). Önce gönderilmeyi bekleyenler gönderilir; kalan varsa pencere
+ * sayısını yazar ve düğme "Yine de çıkış yap" olur.
+ */
+function LogoutDialog({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const logout = useSignOut();
+  const cancel = () => {
+    logout.reset();
+    onClose();
+  };
+  return (
+    <ConfirmDialog
+      visible={visible}
+      icon="logout"
+      title="Çıkış yapmak istiyor musunuz?"
+      message="İlaçlarınız ve hatırlatmalarınız bu telefonda kalır. Yeniden giriş yaptığınızda kaldığınız yerden devam edersiniz."
+      notice={logout.notice}
+      confirmLabel={logout.notice ? 'Yine de çıkış yap' : 'Evet, çıkış yap'}
+      // Çıkıştan sonra kök düzen kendiliğinden rol seçimine yönlendirir.
+      onConfirm={logout.confirm}
+      onCancel={cancel}
+      busy={logout.busy}
+      error={logout.error}
+    />
+  );
+}
+
 /** Ayarlar - Hesap (Stitch 19) ve Çıkış onayı (Stitch 20). */
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
-  const { profile, session, homeRoute, signOut } = useAuth();
-  const permission = useNotificationPermission();
-  const logout = useFormSubmit();
+  const { profile, session, homeRoute } = useAuth();
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   const ownsMedications = profile?.role === 'sade' || profile?.role === 'standart';
-
-  // Çıkıştan sonra kök düzen kendiliğinden rol seçimine yönlendirir.
-  const onLogout = () => logout.submit(signOut);
 
   return (
     <View style={styles.container}>
@@ -127,19 +166,24 @@ export default function SettingsScreen() {
       />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.five }]}>
-        <ProfileCard name={profile?.name} email={session?.user.email} />
+        <ProfileCard
+          name={profile?.name}
+          email={session?.user.email}
+          onEdit={profile ? () => router.push('/profil') : undefined}
+        />
 
         <AccountGroup />
         {ownsMedications && <HealthDataGroup />}
-        <Group title="UYGULAMA">
-          <SettingsRow
-            icon="bell"
-            label="Bildirimler"
-            value={permission.missing ? 'Kapalı' : 'Açık'}
-            onPress={permission.request}
-          />
-          <SettingsRow icon="textSize" label="Yazı boyutu" value="Telefon ayarına uyar" />
-        </Group>
+        {ownsMedications && (
+          <Group title="RAPOR">
+            <SettingsRow
+              icon="document"
+              label="Doktor için rapor"
+              onPress={() => router.push('/rapor')}
+            />
+          </Group>
+        )}
+        <AppGroup />
         <Group title="GİZLİLİK">
           <SettingsRow
             icon="document"
@@ -152,23 +196,18 @@ export default function SettingsScreen() {
         </Group>
         <Card style={styles.card}>
           <SettingsRow icon="logout" label="Çıkış yap" onPress={() => setConfirmingLogout(true)} />
-          <SettingsRow icon="trash" label="Hesabımı sil" soon danger />
+          <SettingsRow
+            icon="trash"
+            label="Hesabımı sil"
+            danger
+            onPress={() => router.push('/hesabi-sil')}
+          />
         </Card>
 
         {__DEV__ && <TestNotificationButton />}
       </ScrollView>
 
-      <ConfirmDialog
-        visible={confirmingLogout}
-        icon="logout"
-        title="Çıkış yapmak istiyor musunuz?"
-        message="İlaçlarınız ve hatırlatmalarınız bu telefonda kalır. Yeniden giriş yaptığınızda kaldığınız yerden devam edersiniz."
-        confirmLabel="Evet, çıkış yap"
-        onConfirm={onLogout}
-        onCancel={() => setConfirmingLogout(false)}
-        busy={logout.busy}
-        error={logout.error}
-      />
+      <LogoutDialog visible={confirmingLogout} onClose={() => setConfirmingLogout(false)} />
     </View>
   );
 }

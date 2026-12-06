@@ -126,6 +126,43 @@ describe('eşleşmeden sonra', () => {
   });
 });
 
+describe('profil: ad ve saat dilimi (3. parça)', () => {
+  const zoneOf = async (id: string) =>
+    (await a.db.from('profiles').select('time_zone').eq('id', id).single()).data?.time_zone;
+
+  it('A kendi saat dilimini yazar ve değiştirir; tanınmayan ad reddedilir', async () => {
+    expect(
+      (await a.db.from('profiles').update({ time_zone: 'Asia/Famagusta' }).eq('id', a.id)).error,
+    ).toBeNull();
+    expect(await zoneOf(a.id)).toBe('Asia/Famagusta');
+    expect(
+      (await a.db.from('profiles').update({ time_zone: 'Europe/Istanbul' }).eq('id', a.id)).error,
+    ).toBeNull();
+    expect(await zoneOf(a.id)).toBe('Europe/Istanbul');
+
+    const { error } = await a.db
+      .from('profiles')
+      .update({ time_zone: 'Mars/Olympus' })
+      .eq('id', a.id);
+    expect(error?.message).toContain('invalid_time_zone');
+    expect(await zoneOf(a.id)).toBe('Europe/Istanbul');
+  });
+
+  it('başkasının adını veya saat dilimini kimse değiştiremez', async () => {
+    await b.db.from('profiles').update({ ad: 'Değişti', time_zone: 'UTC' }).eq('id', a.id);
+    await c.db.from('profiles').update({ ad: 'Değişti', time_zone: 'UTC' }).eq('id', a.id);
+    const { data } = await a.db.from('profiles').select('ad, time_zone').eq('id', a.id).single();
+    expect(data).toEqual({ ad: 'Test Sade', time_zone: 'Europe/Istanbul' });
+  });
+
+  it('A adını değiştirir; boş ad reddedilir', async () => {
+    expect((await a.db.from('profiles').update({ ad: '   ' }).eq('id', a.id)).error).not.toBeNull();
+    expect(
+      (await a.db.from('profiles').update({ ad: 'Test Sade' }).eq('id', a.id)).error,
+    ).toBeNull();
+  });
+});
+
 describe('ilaçlar', () => {
   it('A kendi ilacını ekler; ekleyen sunucuda yazılır, "telefona ulaştı" dolar', async () => {
     const { data, error } = await a.db
@@ -258,6 +295,67 @@ describe('doz kayıtları', () => {
     ).not.toBeNull();
     expect((await c.db.from('dose_logs').select('id').eq('owner_id', a.id)).data).toEqual([]);
   });
+
+  const at = (time: string) => ({
+    p_id: `${medId('a')}_2026-11-28_${time}`,
+    p_medication_id: medId('a'),
+    p_scheduled_date: '2026-11-28',
+    p_scheduled_time: time,
+  });
+  const stockOfA = async () =>
+    (await a.db.from('medications').select('stock').eq('id', medId('a')).single()).data?.stock;
+
+  it('A dozu atlar: durum "skipped", stok değişmez; aynı doz yeniden atlanamaz', async () => {
+    const before = await stockOfA();
+    expect((await a.db.rpc('skip_dose', at('08:00'))).data).toBe(true);
+    expect((await a.db.rpc('skip_dose', at('08:00'))).data).toBe(false);
+    const { data } = await b.db
+      .from('dose_logs')
+      .select('status, taken_at')
+      .eq('id', at('08:00').p_id)
+      .single();
+    expect(data).toEqual({ status: 'skipped', taken_at: null });
+    expect(await stockOfA()).toBe(before);
+  });
+
+  it('B ve C atlayamaz ve geri alamaz', async () => {
+    expect((await b.db.rpc('skip_dose', at('20:00'))).error).not.toBeNull();
+    await b.db.rpc('undo_dose', { p_id: dose().p_id, p_amount: 1 });
+    await c.db.rpc('undo_dose', { p_id: dose().p_id, p_amount: 1 });
+    expect((await a.db.from('dose_logs').select('id').eq('id', dose().p_id)).data).toHaveLength(1);
+  });
+
+  it('A alınan dozu geri alır: kayıt gerçekten silinir, stok bir kez geri gelir', async () => {
+    const versionOfA = async () =>
+      (
+        await a.db
+          .from('medications')
+          .select('updated_at, delivered_at')
+          .eq('id', medId('a'))
+          .single()
+      ).data;
+    const before = await stockOfA();
+    const versionBefore = await versionOfA();
+
+    expect((await a.db.rpc('undo_dose', { p_id: dose().p_id, p_amount: 1 })).data).toBe(true);
+    expect((await a.db.rpc('undo_dose', { p_id: dose().p_id, p_amount: 1 })).data).toBe(false);
+
+    expect(await stockOfA()).toBe(Number(before) + 1);
+    // Satır sahibinin kendi okumasında da yok (RLS delete kuralı çalıştı).
+    expect((await a.db.from('dose_logs').select('id').eq('id', dose().p_id)).data).toEqual([]);
+    expect((await b.db.from('dose_logs').select('id').eq('id', dose().p_id)).data).toEqual([]);
+    // Stok güncellemesi tetikleyicide atlanmadı ve "telefona ulaştı" boşalmadı.
+    const versionAfter = await versionOfA();
+    expect(versionAfter?.updated_at).toBe(versionBefore?.updated_at);
+    expect(versionAfter?.delivered_at).not.toBeNull();
+  });
+
+  it('atlanan dozun geri alınması stoğu değiştirmez; eksi miktar reddedilir', async () => {
+    const before = await stockOfA();
+    expect((await a.db.rpc('undo_dose', { p_id: at('08:00').p_id, p_amount: 1 })).data).toBe(true);
+    expect(await stockOfA()).toBe(before);
+    expect((await a.db.rpc('undo_dose', { p_id: 'x', p_amount: -1 })).error).not.toBeNull();
+  });
 });
 
 describe('telefon durumu', () => {
@@ -320,5 +418,92 @@ describe('rızanın geri alınması', () => {
     expect(
       (await a.db.from('medications').insert(testMedication(id('sonra'), a.id))).error,
     ).not.toBeNull();
+  });
+});
+
+describe('aile uyarıları (family_alerts, 3. parça D)', () => {
+  const alert = {
+    patient_id: '',
+    dose_id: 'x_2026-12-05_08:00',
+    medication_id: 'x',
+    medication_name: 'Sahte',
+    kind: 'missed',
+    scheduled_at: '2026-12-05T05:00:00Z',
+  };
+
+  it('uyarıyı yalnızca sunucu görevi yazar: hasta, aile ve yabancı ekleyemez', async () => {
+    for (const client of [a, b, c]) {
+      const { error } = await client.db
+        .from('family_alerts')
+        .insert({ ...alert, patient_id: a.id });
+      expect(error).not.toBeNull();
+    }
+  });
+
+  it('aile ve yabancı okumada hata almaz; yabancı hiçbir uyarı görmez', async () => {
+    expect((await b.db.from('family_alerts').select('id').eq('patient_id', a.id)).error).toBeNull();
+    expect((await c.db.from('family_alerts').select('id')).data).toEqual([]);
+  });
+
+  it('görevin hasta listesi oturumlu kullanıcıya kapalı', async () => {
+    expect((await a.db.rpc('family_alert_patients')).error?.code).toBe('42501');
+  });
+});
+
+describe('uyarı teslimatları ve bildirim tercihi (3. parça E)', () => {
+  it('teslimatı yalnızca sunucu görevi yazar; kimse başkasınınkini görmez', async () => {
+    for (const client of [a, b, c]) {
+      const { error } = await client.db.from('alert_deliveries').insert({
+        alert_id: '00000000-0000-0000-0000-000000000000',
+        caregiver_id: client.id,
+        channel: 'panel',
+      });
+      expect(error).not.toBeNull();
+    }
+    expect((await c.db.from('alert_deliveries').select('id')).data).toEqual([]);
+  });
+
+  it('herkes yalnızca kendi e-posta tercihini yazar ve okur', async () => {
+    expect(
+      (await b.db.from('notification_preferences').upsert({ user_id: b.id, email_alerts: false }))
+        .error,
+    ).toBeNull();
+    expect(
+      (await b.db.from('notification_preferences').select('email_alerts').eq('user_id', b.id)).data,
+    ).toEqual([{ email_alerts: false }]);
+    expect(
+      (await c.db.from('notification_preferences').select('email_alerts').eq('user_id', b.id)).data,
+    ).toEqual([]);
+    expect(
+      (await c.db.from('notification_preferences').upsert({ user_id: b.id, email_alerts: true }))
+        .error,
+    ).not.toBeNull();
+    // Sonraki çalıştırmalar için varsayılana döner.
+    await b.db.from('notification_preferences').update({ email_alerts: true }).eq('user_id', b.id);
+  });
+
+  it('tercihin sahibi başka kişiye aktarılamaz', async () => {
+    await b.db.from('notification_preferences').upsert({ user_id: b.id, email_alerts: true });
+    expect(
+      (await b.db.from('notification_preferences').update({ user_id: c.id }).eq('user_id', b.id))
+        .error,
+    ).not.toBeNull();
+  });
+
+  it('aile üyesi deneme sayısını değiştiremez (yalnızca "Gördüm")', async () => {
+    expect(
+      (
+        await b.db
+          .from('alert_deliveries')
+          .update({ attempts: 1 } as never)
+          .eq('caregiver_id', b.id)
+      ).error,
+    ).not.toBeNull();
+  });
+
+  it('görevin alıcı listesi oturumlu kullanıcıya kapalı (e-posta adresleri)', async () => {
+    expect((await b.db.rpc('family_alert_recipients', { p_patient: a.id })).error?.code).toBe(
+      '42501',
+    );
   });
 });

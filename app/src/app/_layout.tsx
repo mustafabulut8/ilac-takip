@@ -17,6 +17,7 @@ import { useActiveAccount } from '@/hooks/useActiveAccount';
 import { useAuth } from '@/hooks/useAuth';
 import { useCloudSync } from '@/hooks/useCloudSync';
 import { useConsent } from '@/hooks/useConsent';
+import { useDoseAnnouncements } from '@/hooks/useDoseAnnouncements';
 import { useDoseNotificationTaps } from '@/hooks/useDoseNotificationTaps';
 import { useMedications } from '@/hooks/useMedications';
 import { useReminderSync } from '@/hooks/useReminderSync';
@@ -54,6 +55,7 @@ function AppStack() {
   }, [ready]);
 
   useDoseNotificationTaps(ready);
+  useDoseAnnouncements(ready);
   useReminderSync();
   useCloudSync();
 
@@ -76,6 +78,11 @@ function AppStack() {
           <Stack.Screen name="ilac-ekle" options={{ gestureEnabled: false }} />
           <Stack.Screen name="ilac-duzenle/[id]" options={{ gestureEnabled: false }} />
         </Stack.Protected>
+        <Stack.Protected
+          guard={isHome(HOME_ROUTES.standart) || isHome(HOME_ROUTES.sade)}
+          redirectTo={homeRoute}>
+          <Stack.Screen name="rapor" />
+        </Stack.Protected>
         <Stack.Protected guard={isHome(HOME_ROUTES.sade)} redirectTo={homeRoute}>
           <Stack.Screen name="sade" />
         </Stack.Protected>
@@ -88,6 +95,9 @@ function AppStack() {
           redirectTo={homeRoute}>
           <Stack.Screen name="aldim/[id]" />
           <Stack.Screen name="ayarlar" />
+          <Stack.Screen name="bildirim-ayarlari" />
+          <Stack.Screen name="profil" />
+          <Stack.Screen name="hesabi-sil" />
           <Stack.Screen name="kullanim-bicimi" />
           {/* İlk kez sorulurken geri kaydırma kapalı; Ayarlar'dan açılınca da aynı ekran. */}
           <Stack.Screen name="saglik-verisi-rizasi" options={{ gestureEnabled: false }} />

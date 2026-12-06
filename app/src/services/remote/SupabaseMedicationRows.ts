@@ -34,6 +34,17 @@ export class SupabaseMedicationRows implements MedicationRowsApi, SyncApi {
     return data;
   }
 
+  async listDeleted(ownerId: string): Promise<unknown[]> {
+    const { data, error } = await this.db
+      .from('medications')
+      .select('*')
+      .eq('owner_id', ownerId)
+      .not('deleted_at', 'is', null)
+      .order('created_at');
+    if (error) throw this.failure('Silinmiş ilaçlar sunucudan okunamadı', error);
+    return data;
+  }
+
   async write(row: MedicationRow): Promise<boolean> {
     const { data, error } = await this.db
       .from('medications')
@@ -76,7 +87,18 @@ export class SupabaseMedicationRows implements MedicationRowsApi, SyncApi {
     if (error) throw this.failure('"Telefona ulaştı" yazılamadı', error);
   }
 
+  /** Alınan doz `record_dose`, atlanan doz `skip_dose` ile gider (ADR-032). */
   async recordDose(log: DoseLog, amount: number) {
+    if (log.status === 'skipped') {
+      const { error } = await this.db.rpc('skip_dose', {
+        p_id: log.id,
+        p_medication_id: log.medicationId,
+        p_scheduled_date: log.date,
+        p_scheduled_time: log.time,
+      });
+      if (error) throw this.failure('Atlanan doz sunucuya yazılamadı', error);
+      return;
+    }
     const { error } = await this.db.rpc('record_dose', {
       p_id: log.id,
       p_medication_id: log.medicationId,
@@ -86,6 +108,11 @@ export class SupabaseMedicationRows implements MedicationRowsApi, SyncApi {
       p_amount: amount,
     });
     if (error) throw this.failure('Doz onayı sunucuya yazılamadı', error);
+  }
+
+  async undoDose(log: DoseLog, amount: number) {
+    const { error } = await this.db.rpc('undo_dose', { p_id: log.id, p_amount: amount });
+    if (error) throw this.failure('Geri alma sunucuya yazılamadı', error);
   }
 
   private failure(message: string, cause: { message: string }) {

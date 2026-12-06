@@ -7,6 +7,7 @@ import { formatPersonName } from '@/utils/name';
 import {
   normalizeEmail,
   validateEmail,
+  validateProfileName,
   validateSignIn,
   validateSignUp,
 } from '@/validation/auth-input';
@@ -39,18 +40,24 @@ export class AuthService {
   private readonly profiles: ProfileRepository;
   private readonly cache: ProfileCache;
   private readonly configured: boolean;
+  private readonly deviceTimeZone: () => string | null;
 
-  /** `configured` false ise (`.env` eksik) her işlem anlaşılır bir hatayla durur. */
+  /**
+   * `configured` false ise (`.env` eksik) her işlem anlaşılır bir hatayla durur.
+   * `deviceTimeZone` telefonun saat dilimini verir (gerçeği Intl; bilinmiyorsa null).
+   */
   constructor(
     auth: AuthApi,
     profiles: ProfileRepository,
     cache: ProfileCache,
     configured: boolean,
+    deviceTimeZone: () => string | null,
   ) {
     this.auth = auth;
     this.profiles = profiles;
     this.cache = cache;
     this.configured = configured;
+    this.deviceTimeZone = deviceTimeZone;
   }
 
   /** Yeni hesap açar. Profil satırını veritabanındaki tetikleyici ad ve rolden oluşturur. */
@@ -136,16 +143,17 @@ export class AuthService {
     if (!isUserRole(role)) {
       throw new AuthError('unknown', `Geçersiz rol: ${String(role)}`, 'Kullanım biçimini seçin.');
     }
-    const session = await this.getSession();
-    if (!session) {
-      throw new AuthError(
-        'unknown',
-        'Oturum yok',
-        'Oturumunuz kapanmış. Lütfen yeniden giriş yapın.',
-      );
-    }
-    await this.profiles.updateRole(session.user.id, role);
-    return this.loadProfile(session.user.id);
+    const userId = await this.requireUserId();
+    await this.profiles.updateRole(userId, role);
+    return this.loadProfile(userId);
+  }
+
+  /** Ayarlar > Profil: adı Türkçe kurallarla biçimlendirip kaydeder. */
+  async updateName(name: string): Promise<Profile> {
+    validateProfileName(name);
+    const userId = await this.requireUserId();
+    await this.profiles.updateName(userId, formatPersonName(name));
+    return this.loadProfile(userId);
   }
 
   /** Oturum açılınca, kapanınca veya yenilenince çağrılır. Dönen fonksiyon dinlemeyi bırakır. */
@@ -172,10 +180,38 @@ export class AuthService {
     }
   }
 
-  /** Profili tablodan okur ve cihazdaki kopyayı günceller. */
+  private async requireUserId() {
+    const session = await this.getSession();
+    if (!session) {
+      throw new AuthError(
+        'unknown',
+        'Oturum yok',
+        'Oturumunuz kapanmış. Lütfen yeniden giriş yapın.',
+      );
+    }
+    return session.user.id;
+  }
+
+  /**
+   * Profili tablodan okur, telefonun saat dilimi değiştiyse yazar ve cihazdaki kopyayı
+   * günceller. Giriş ve her açılış buradan geçer.
+   */
   private async loadProfile(userId: string): Promise<Profile> {
-    const profile = await this.profiles.fetch(userId);
+    const profile = await this.withDeviceTimeZone(await this.profiles.fetch(userId));
     await this.cache.save(profile);
     return profile;
+  }
+
+  /** Saat dilimi yazılamazsa giriş bozulmaz; sonraki açılışta yeniden denenir. */
+  private async withDeviceTimeZone(profile: Profile): Promise<Profile> {
+    const timeZone = this.deviceTimeZone();
+    if (!timeZone || profile.timeZone === timeZone) return profile;
+    try {
+      await this.profiles.updateTimeZone(profile.id, timeZone);
+      return { ...profile, timeZone };
+    } catch (error) {
+      logger.warn('Saat dilimi profile yazılamadı:', error);
+      return profile;
+    }
   }
 }

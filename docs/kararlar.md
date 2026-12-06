@@ -9,37 +9,47 @@ Projede alınan teknik kararlar, ADR (Architecture Decision Record, mimari karar
 
 Numaralar eski numaralarla aynıdır: "N. karar", ADR-0NN demektir. Yeni karar en sona, sıradaki numarayla eklenir; eski kayıt silinmez, durumu güncellenir.
 
-| No      | Başlık                                                              | Durum                                                   |
-| ------- | ------------------------------------------------------------------- | ------------------------------------------------------- |
-| ADR-001 | iOS Push Notifications yetkisi kaldırıldı                           | Kabul edildi                                            |
-| ADR-002 | Modüler ve OOP yapıya geçiş                                         | Kabul edildi; ADR-019 ve ADR-020 ile genişletildi       |
-| ADR-003 | Yaşlı kullanıcı da ilaç ekleyebilir                                 | ADR-015 ile daraltıldı                                  |
-| ADR-004 | 9 adımlı sihirbaz                                                   | Kabul edildi                                            |
-| ADR-005 | On ilaç formu ve yarım tablet                                       | Kabul edildi                                            |
-| ADR-006 | Kullanım sıklığı ve süresi                                          | Kabul edildi                                            |
-| ADR-007 | Üç sekmeli alt menü                                                 | Kabul edildi                                            |
-| ADR-008 | Uygulama tavsiye vermez                                             | Kabul edildi                                            |
-| ADR-009 | Özgün logo                                                          | Kabul edildi                                            |
-| ADR-010 | Arayüz ölçüleri ve renkleri                                         | Kabul edildi                                            |
-| ADR-011 | Başarı ve kaçırıldı renkleri                                        | Kabul edildi                                            |
-| ADR-012 | Veri modeli v2                                                      | Kabul edildi                                            |
-| ADR-013 | Hatırlatma planlaması ve erteleme                                   | Kabul edildi                                            |
-| ADR-014 | 1. tur ekran kararları                                              | Kabul edildi; iki satırı ADR-015 ve ADR-018 ile değişti |
-| ADR-015 | Üç rol                                                              | Kabul edildi                                            |
-| ADR-016 | Supabase anahtarları ve veri bölgesi                                | Kabul edildi                                            |
-| ADR-017 | Prototipte e-posta doğrulaması kapalı                               | Kabul edildi (yalnızca prototip)                        |
-| ADR-018 | Hesap, oturum ve rol yönlendirmesi                                  | Kabul edildi                                            |
-| ADR-019 | SOLID, TDD ve otomatik kalite kuralları                             | Kabul edildi                                            |
-| ADR-020 | Repository, saf alan katmanı, sınır doğrulaması ve commit standardı | Kabul edildi                                            |
-| ADR-021 | Sağlık verisi için açık rıza (KVKK)                                 | Kabul edildi                                            |
-| ADR-022 | Bulut eşitleme ve outbox                                            | Kabul edildi                                            |
-| ADR-023 | Davet kodu ve aile bağlantısı                                       | Kabul edildi                                            |
-| ADR-024 | İlaç fotoğrafı deposu                                               | Kabul edildi                                            |
-| ADR-025 | Aile paneli ve telefonun durumu (`reminders_until`)                 | Kabul edildi                                            |
-| ADR-026 | Bildirim bütçesi (64 sınırı)                                        | Kabul edildi                                            |
-| ADR-027 | Hesaba özel yerel veri                                              | Kabul edildi                                            |
-| ADR-028 | Güvenilirlik ilkesi: tıbbi yorum yok                                | Kabul edildi                                            |
-| ADR-029 | WhatsApp bildirimi kapsam dışı                                      | Kabul edildi (gelecek çalışma)                          |
+| No      | Başlık                                                              | Durum                                                        |
+| ------- | ------------------------------------------------------------------- | ------------------------------------------------------------ |
+| ADR-001 | iOS Push Notifications yetkisi kaldırıldı                           | Kabul edildi                                                 |
+| ADR-002 | Modüler ve OOP yapıya geçiş                                         | Kabul edildi; ADR-019 ve ADR-020 ile genişletildi            |
+| ADR-003 | Yaşlı kullanıcı da ilaç ekleyebilir                                 | ADR-015 ile daraltıldı                                       |
+| ADR-004 | 9 adımlı sihirbaz                                                   | Kabul edildi                                                 |
+| ADR-005 | On ilaç formu ve yarım tablet                                       | Kabul edildi                                                 |
+| ADR-006 | Kullanım sıklığı ve süresi                                          | Kabul edildi                                                 |
+| ADR-007 | Üç sekmeli alt menü                                                 | Kabul edildi                                                 |
+| ADR-008 | Uygulama tavsiye vermez                                             | Kabul edildi                                                 |
+| ADR-009 | Özgün logo                                                          | Kabul edildi                                                 |
+| ADR-010 | Arayüz ölçüleri ve renkleri                                         | Kabul edildi                                                 |
+| ADR-011 | Başarı ve kaçırıldı renkleri                                        | Kabul edildi                                                 |
+| ADR-012 | Veri modeli v2                                                      | Kabul edildi                                                 |
+| ADR-013 | Hatırlatma planlaması ve erteleme                                   | Kabul edildi                                                 |
+| ADR-014 | 1. tur ekran kararları                                              | Kabul edildi; iki satırı ADR-015 ve ADR-018 ile değişti      |
+| ADR-015 | Üç rol                                                              | Kabul edildi                                                 |
+| ADR-016 | Supabase anahtarları ve veri bölgesi                                | Kabul edildi                                                 |
+| ADR-017 | Prototipte e-posta doğrulaması kapalı                               | Kabul edildi (yalnızca prototip)                             |
+| ADR-018 | Hesap, oturum ve rol yönlendirmesi                                  | Kabul edildi                                                 |
+| ADR-019 | SOLID, TDD ve otomatik kalite kuralları                             | Kabul edildi                                                 |
+| ADR-020 | Repository, saf alan katmanı, sınır doğrulaması ve commit standardı | Kabul edildi                                                 |
+| ADR-021 | Sağlık verisi için açık rıza (KVKK)                                 | Kabul edildi                                                 |
+| ADR-022 | Bulut eşitleme ve outbox                                            | Kabul edildi                                                 |
+| ADR-023 | Davet kodu ve aile bağlantısı                                       | Kabul edildi                                                 |
+| ADR-024 | İlaç fotoğrafı deposu                                               | Kabul edildi                                                 |
+| ADR-025 | Aile paneli ve telefonun durumu (`reminders_until`)                 | Kabul edildi                                                 |
+| ADR-026 | Bildirim bütçesi (64 sınırı)                                        | Kabul edildi                                                 |
+| ADR-027 | Hesaba özel yerel veri                                              | Kabul edildi                                                 |
+| ADR-028 | Güvenilirlik ilkesi: tıbbi yorum yok                                | Kabul edildi                                                 |
+| ADR-029 | WhatsApp bildirimi kapsam dışı                                      | Kabul edildi (gelecek çalışma)                               |
+| ADR-030 | Doz zamanlaması, çok erken sorusu ve "Geri al"                      | Kabul edildi                                                 |
+| ADR-031 | İkinci hatırlatma ve 60 bildirimlik bütçedeki yeri                  | Kabul edildi                                                 |
+| ADR-032 | Doz atlama                                                          | Kabul edildi                                                 |
+| ADR-033 | Sunucu görevi, kural paylaşımı ve saat dilimi                       | Kabul edildi                                                 |
+| ADR-034 | Bildirim kanalları ve e-posta servisi                               | Kabul edildi                                                 |
+| ADR-035 | Doktor için PDF uyum raporu                                         | Kabul edildi                                                 |
+| ADR-036 | Silinen ilaçların arşivi                                            | Kabul edildi; ADR-012'nin "Silinen ilaç" satırını değiştirir |
+| ADR-037 | Hesap silme                                                         | Kabul edildi                                                 |
+| ADR-038 | Profil düzenleme ve telefonun saat dilimi                           | Kabul edildi                                                 |
+| ADR-039 | Sesli bildirim                                                      | Kabul edildi                                                 |
 
 ## ADR-001: iOS Push Notifications yetkisi kaldırıldı
 
@@ -300,19 +310,19 @@ Sıklık, süre, yarım doz ve formlar (ADR-005, ADR-006) yeni alanlar gerektiri
 
 İlaca `amount`, `unit`, `location`, `mealTiming`, `schedule`, `duration`, `startDate`, `lowStockThreshold`, `markedLow` ve `pastPlans` alanları eklendi (`schemaVersion` 2). Eski anahtar ve alan adları değişmedi.
 
-| Konu                   | Karar                                                            | Gerekçe                                                                                                                |
-| ---------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Eski kayıtlar          | 1 adet, her gün, sürekli, "aç veya tok", sınır 5                 | Davranışları değişmez; göç kayıtta olan hiçbir alanın üzerine yazmaz.                                                  |
-| `dose` metni           | Korundu; yeni alanlardan üretilip yazılır                        | Eski kayıtların serbest metni ("500 mg") kaybolmaz. Düzenlemede kullanıcı yeni doz seçene kadar aynı kalır.            |
-| `pastPlans`            | Saat, sıklık veya süre değişince eski plan bitiş anıyla saklanır | Saklanmasaydı bugünkü değişiklik geçmiş günleri de değiştirir, alınmış günler "kaçırıldı" görünürdü.                   |
-| Süre başlangıcı        | İlk dozun günü                                                   | Akşam eklenen 7 günlük ilaç ilk gününü kaybetmez. Süren kür uzatılırsa başlangıç aynı kalır, biten kür yeniden başlar. |
-| Bozuk sıklık veya süre | "Her gün, sürekli" sayılır                                       | Hatırlatma sessizce kaybolmasın.                                                                                       |
-| Düşük stok sınırı      | Varsayılan 5; kapalıysa `null`                                   | #12. Sprey için sınır da puf sayısıdır.                                                                                |
-| "Aç veya tok"          | Kartlarda yazılmaz                                               | Eski kayıtlarda bu bilgi hiç sorulmadı; verilmemiş bilgi gösterilmez.                                                  |
-| Fotoğraf               | İsteğe bağlı oldu                                                | Stitch'te "Fotoğrafsız devam et" var. Fotoğraf yoksa form ikonu görünür.                                               |
-| Fotoğraf değişikliği   | Yeni dosya adıyla yazılır, eskisi ancak kayıttan sonra silinir   | Aynı ad ekranda eski görseli bırakırdı; kayıt başarısızsa fotoğraf kaybolmaz.                                          |
-| Düzenleme              | Yalnızca değişen alanlar kaydedilir                              | Düzenleme açıkken doz onaylanırsa düşen stok ezilmez.                                                                  |
-| Silinen ilaç           | Doz onayları silinmez ama Geçmiş'te görünmez                     | Onay kaydında ilaç adı yok. Geçmişte gösterilmesi istenirse ayrıca ele alınır.                                         |
+| Konu                   | Karar                                                            | Gerekçe                                                                                                                    |
+| ---------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Eski kayıtlar          | 1 adet, her gün, sürekli, "aç veya tok", sınır 5                 | Davranışları değişmez; göç kayıtta olan hiçbir alanın üzerine yazmaz.                                                      |
+| `dose` metni           | Korundu; yeni alanlardan üretilip yazılır                        | Eski kayıtların serbest metni ("500 mg") kaybolmaz. Düzenlemede kullanıcı yeni doz seçene kadar aynı kalır.                |
+| `pastPlans`            | Saat, sıklık veya süre değişince eski plan bitiş anıyla saklanır | Saklanmasaydı bugünkü değişiklik geçmiş günleri de değiştirir, alınmış günler "kaçırıldı" görünürdü.                       |
+| Süre başlangıcı        | İlk dozun günü                                                   | Akşam eklenen 7 günlük ilaç ilk gününü kaybetmez. Süren kür uzatılırsa başlangıç aynı kalır, biten kür yeniden başlar.     |
+| Bozuk sıklık veya süre | "Her gün, sürekli" sayılır                                       | Hatırlatma sessizce kaybolmasın.                                                                                           |
+| Düşük stok sınırı      | Varsayılan 5; kapalıysa `null`                                   | #12. Sprey için sınır da puf sayısıdır.                                                                                    |
+| "Aç veya tok"          | Kartlarda yazılmaz                                               | Eski kayıtlarda bu bilgi hiç sorulmadı; verilmemiş bilgi gösterilmez.                                                      |
+| Fotoğraf               | İsteğe bağlı oldu                                                | Stitch'te "Fotoğrafsız devam et" var. Fotoğraf yoksa form ikonu görünür.                                                   |
+| Fotoğraf değişikliği   | Yeni dosya adıyla yazılır, eskisi ancak kayıttan sonra silinir   | Aynı ad ekranda eski görseli bırakırdı; kayıt başarısızsa fotoğraf kaybolmaz.                                              |
+| Düzenleme              | Yalnızca değişen alanlar kaydedilir                              | Düzenleme açıkken doz onaylanırsa düşen stok ezilmez.                                                                      |
+| Silinen ilaç           | Doz onayları silinmez ama Geçmiş'te görünmez                     | Onay kaydında ilaç adı yok. Geçmişte gösterilmesi istenirse ayrıca ele alınır. **ADR-036 ile değişti:** Geçmiş'te görünür. |
 
 ### Sonuçlar
 
@@ -618,7 +628,7 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 ### Karar
 
 - **Telefon önce:** Yazma önce telefona yapılır, değişiklik `outbox` kuyruğuna girer (`OfflineFirstMedicationRepository`, `OfflineFirstDoseLogRepository`). Kuyruk aynı ilacın birden çok değişikliğini tek kayda indirir.
-- **Eşitleme (`SyncService`):** önce kuyruk gönderilir, sonra imleçten (`server_updated_at`, metin olarak saklanır) sonraki değişiklikler alınır ve "telefona ulaştı" diye işaretlenir (`mark_delivered`). Açılışta, uygulama öne gelince, internet geri gelince, Realtime bildirimiyle ve 15 dakikada bir arka plan göreviyle çalışır.
+- **Eşitleme (`SyncService`):** önce kuyruk gönderilir, sonra imleçten (`server_updated_at`, metin olarak saklanır) sonraki değişiklikler alınır ve "telefona ulaştı" diye işaretlenir (`mark_delivered`). Açılışta, uygulama öne gelince, internet geri gelince, Realtime bildirimiyle ve 15 dakikada bir arka plan göreviyle çalışır. **6 Aralık eki:** Kuyruğa her giriş yazıldığında da 500 ms bekleyip tek eşitleme çalışır (`SyncService.requestRun`); art arda değişiklikler birleşir, süren eşitleme varsa o bitince bir kez daha çalışılır. Çıkışta kuyruk en fazla 5 saniye gönderilmeye çalışılır (`flush`); kalan varsa çıkış onayı "Gönderilmemiş N kayıt var; internete bağlanınca gönderilir" der, kayıt silinmez. `stop` da yanıt vermeyen sunucuyu en fazla 5 saniye bekler. Neden: simülatör denemesinde onaylanan doz kuyrukta kaldı, hesap değişince hiç gitmedi; aile uyarısı ve panel etiketi bu yüzden çıkmadı.
 - **Çakışma:** Son yazan kazanır (`updated_at`). Sunucu tetikleyicisi eski sürümü hata vermeden atlar; `RemoteMedicationRepository` bunu fark eder ve güncel hâliyle `StaleWriteError` fırlatır. Telefon sunucudaki hâle geçer, ekranda "Bu ilaç bu arada değiştirilmiş; güncel hâli gösteriliyor." yazar.
 - **Doz onayı** `record_dose` ile gider; aynı doz iki kez gönderilse de stok bir kez düşer.
 - **Hatırlatmalar:** Eşitleme bir ilacı değiştirirse önce o ilacın bildirimleri kaldırılır, sonra liste yeniden kurulur. Ailenin düzenlemesi böyle telefona ulaşır.
@@ -775,3 +785,263 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 
 - WhatsApp ileride tek bir kanal sınıfı eklenerek, diğer kodlar değişmeden desteklenebilir (gelecek çalışma).
 - Bitirme projesinde ücretli bir hizmete ve dış onay sürecine bağımlılık olmaz.
+
+## ADR-030: Doz zamanlaması, çok erken sorusu ve "Geri al"
+
+**Tarih:** 2 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Aile ve doktor, dozun yalnızca alınıp alınmadığını değil, ne zaman alındığını da görmek istiyor. Yaşlı kullanıcı "Aldım"a yanlışlıkla ya da çok erken basabiliyor; yanlış kayıt stoğu düşürüyor ve ailede yanlış bilgi oluşturuyordu. Kaydı düzeltmenin yolu yoktu.
+
+### Karar
+
+- **Zamanlama saklanmaz, hesaplanır** (ADR-012 gibi): `doseTimingOf(doz saati, onay anı)`. Doz saatinden 30 dakika önce ve sonrası zamanında; 30 dakika–2 saat önce erken; 2 saatten önce çok erken; 30 dakikadan sonra geç. Sınırlar dahil zamanında/erken tarafındadır (tam 30 dk zamanında, tam 2 saat önce erken). 30 dakika, kaçırılma süresiyle aynı sabittir (`ON_TIME_WINDOW_MS`). "2 saatten fazla geç" ayrı sınıf değildir (`isLateOverTwoHours`, e-posta için).
+- Gösterim: "Erken alındı · 1 saat 10 dakika önce", "Geç alındı · 45 dakika sonra". Bugün, Geçmiş ve Aile Paneli'nde; zamanında alınan dozda ek yazı yok. Bu bir yorum değil, iki saatin farkıdır (ADR-028).
+- **Çok erken soru:** İlaç zamanı ve Sade ekranında tam ekran "Bu dozun saati 20:00. Şimdi almak istediğinize emin misiniz?", iki aynı boy büyük düğme: "Evet, aldım" / "Hayır, yanlışlıkla bastım". "Hayır" hiçbir şey yazmaz.
+- **Geri al:** Onaydan sonra 10 saniye soru sormadan; sonra dozun kendi günü bitene kadar onay penceresiyle (İlaç zamanı ekranı; Sade'de sıradaki dozun saati gelene kadar). Kayıt silinir, stok formun kuralıyla geri eklenir (`MedicationForm.stockAfterUndo`, sayılamayan formda değişmez, en fazla 999). Doz yeniden Bekliyor olur; süresi geçmişse Kaçırıldı.
+- **Depo:** `DoseLogRepository.removeDose(log, medication)` kayıt ve stoğu birlikte yazar (`recordDose`'un tersi). Kuyrukta `doseUndone` girer; **gönderilmemiş onay geri alınırsa ikisi birbirini siler** (sunucuya hiç gitmemiş dozun geri alınması hiç düşmemiş stoğu artırırdı). Geri almadan sonra yeniden onay gelirse ikisi sırayla kalır.
+- **Sunucu:** `undo_dose(p_id, p_amount)` (security invoker): sahibin kendi satırını siler ("Sahip doz kaydını siler" kuralı), satır "alındı" ise stoğu `least(stock + amount, 999)` yapar. İkinci istek stoğu değiştirmez. Stok `record_dose` ile aynı yoldan güncellenir: tetikleyici eski sürüm sanıp atlamaz, `delivered_at` boşalmaz (RLS testinde).
+
+### Sonuçlar
+
+- Yanlış onay yaşlı tarafından düzeltilebilir; aile yanlış bilgiyi kısa süre görebilir.
+- Önceki günün kaydı geri alınamaz; Geçmiş değişmez.
+- **"Tekrar almayın" (A4):** Bugünkü dozu saatinden önce kaydedilen (erken alınan) saat için o günün tekrarlanan hatırlatması kaldırılır; doz saatinde tek seferlik bilgi bildirimi çalar: "Aspirin dozunu 06:30'da aldınız. Tekrar almayın." (kimlik `<ilaç>-<saat>-<tarih>-bilgi`; dokununca onay sayfası açılmaz, `data` boş). Tekrarlanan bildirimin tek günü iptal edilemediği için o saatin sonraki 7 günü tek tek kurulur; saat geçince plan tekrarlanana döner. Önceden atlanan dozun saatinde hiçbir şey çalmaz. Saatin eki (`'da/'de/'te/'ta`) okunuşa göre seçilir (`clockWithLocative`).
+
+## ADR-031: İkinci hatırlatma ve bütçedeki yeri
+
+**Tarih:** 2 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Yaşlı kullanıcı ilk bildirimi kaçırabiliyor (telefon başka odada, ses kısık). Doz 30 dakika sonra "kaçırıldı" sayılıyor ve aile bunu görüyor; arada bir hatırlatma daha bu sayıyı azaltır.
+- iOS en fazla 64 bekleyen bildirim tutar; ADR-026 toplamı 60'ta tutuyor. Tekrarlanan bildirimin tek günü iptal edilemez.
+
+### Karar
+
+- Doz saatinden 30 dakika sonra (kaçırılma anıyla aynı) tek seferlik ikinci hatırlatma: başlık "Hatırlatma: Aspirin", metin "08:00 dozunuz henüz alınmadı. Onaylamak için dokunun." Kimlik `<ilaç>-<saat>-<tarih>-t2`; dokununca o günün onay sayfası açılır.
+- Yalnızca **önümüzdeki 24 saatteki bekleyen dozlar** için kurulur. Plan doz kayıtlarını bilir (`ReminderContext`: telefondaki kayıtlar ve ayar); alınan ve atlanan doza ikinci hatırlatma kurulmaz. Her onay, atlama ve geri almadan sonra `DoseService` planı yeniden kurar; pencere her açılışta ve her kararda ileri kayar.
+- Ayarlar > Bildirimler > "İkinci hatırlatma": Açık / Kapalı kartları (varsayılan açık). Ayar telefonda kullanıcıya özel `u:<id>:reminderSettings` anahtarında (ADR-027); bozuksa varsayılan. Değişince plan yeniden kurulur. Aile telefonunda plan kayıtları bilmediği için ikinci hatırlatma kurulmaz.
+- **Bütçe sırası:** 1) tekrarlanan hatırlatmalar ve "tekrar almayın" bilgileri, 2) 24 saat içindeki süreli ilk hatırlatmalar, 3) ikinci hatırlatmalar, 4) kalan süreli ilk hatırlatmalar en yakından. Sığmayan ilk hatırlatma varsa kurulu son ilk hatırlatma "Uygulamayı açın" der; `remindersUntil` yalnızca ilk hatırlatmalara göre hesaplanır.
+
+### Sonuçlar
+
+- Uygulama 24 saatten uzun hiç açılmaz ve hiç onay yapılmazsa ikinci hatırlatmalar durur; ilk hatırlatmalar sürer.
+- Doz kayıtları okunamazsa plan onlarsız kurulur: ilk hatırlatmalar yine çalar, ikinci hatırlatma kurulmaz (yanlışlıkla alınmış doza çalmasın).
+
+## ADR-032: Doz atlama
+
+**Tarih:** 2 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Doktor bir dozu kesmesini söyleyebilir ya da kullanıcı bilerek almayabilir. Bu doz "kaçırıldı" görünürse hem yanlış bilgi olur hem de aile gereksiz yere uyarılır.
+
+### Karar
+
+- `DoseLog`'a isteğe bağlı `status: 'skipped'` eklendi; yoksa doz alınmıştır. Mevcut alan adları ve `schemaVersion` değişmedi. Bilinmeyen durum değeri "alındı" sayılır. `takenAt` atlamada karar anıdır; sunucuya `taken_at = null` gider.
+- `DoseStatus`'a `atlandi` eklendi. Atlanan doz kaçırılmış sayılmaz, alınmış da sayılmaz: "Bugün 1 / 3" toplamında kalır, alınana eklenmez. Sade ekranın odağı sıradaki doza geçer. Stok değişmez.
+- "Bu dozu atla" İlaç zamanı ve Sade ekranında, onay penceresiyle; gerekçe sorulmaz (ADR-028). Atlama da "Geri al" ile kaldırılır ("Atlamayı geri al").
+- **Uyum:** alınan / (alınan + kaçırılan + atlanan). Geçmiş'te gri "Atlandı" ve uyum kartında "Atlanan doz: N".
+- **Sunucu:** `skip_dose` (security invoker; `record_dose` ile aynı sahiplik ve rıza kuralları). Aile tarafı atlanan dozu okur ve "Atlandı" gösterir.
+
+### Sonuçlar
+
+- Atlanan doz için kaçırılan doz uyarısı çıkmaz (sunucu görevi de aynı kuralı kullanacak).
+
+## ADR-033: Sunucu görevi, kural paylaşımı ve saat dilimi
+
+**Tarih:** 5 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Aile, kaçırılan dozu yalnızca Aile Paneli'ni açınca görüyordu. Uygulama kapalıyken haber verebilmek için tespit sunucuda yapılmalı.
+- Doz kuralları (`DoseCalculator`, 30 dakika, zamanlama) uygulamada ve testli. Sunucuda ikinci bir kural seti (SQL veya ayrı kod) yazılırsa ikisi zamanla ayrışır.
+- Hastanın "08:00"ı saat dilimine bağlı bir andır; sunucu UTC'de çalışır.
+
+### Karar
+
+- **Akış:** `pg_cron` her 5 dakikada `private.call_family_alert_job()` ile Edge Function `aile-bildirimi`'ni çağırır (`pg_net`). Fonksiyon `family_alert_patients()` ile rızası geçerli, saat dilimi dolu ve bağlı aile üyesi olan hastaları alır; ilaçlarını (silinmemiş) ve son günlerin doz kayıtlarını okur; `DoseAlertDetector` ile olayları bulur; `family_alerts`'e `on conflict do nothing` ile yazar. Aynı doz ve olay için tek satır (`unique (patient_id, dose_id, kind)`).
+- **Olaylar:** kaçırıldı (saat + 30 dk, kayıt yok; atlanan hariç), çok erken alındı (2 saatten önce), 2 saatten fazla geç alındı.
+- **Taşma koruması:** yalnızca `max(ilk bağlantı anı, şimdi − 6 saat)` sonrasındaki dozlar; görev ilk açıldığında veya kesintiden sonra eski dozlar için uyarı yağmaz.
+- **Kural paylaşımı:** tek kaynak `app/src`. Giriş dosyası `src/domain/server-rules.ts`; `npm run paylas` import ağacını `supabase/functions/_shared/kurallar/`'a kopyalar (yollar Deno'ya çevrilir, `zod` → `npm:zod@<sürüm>`, her dosyada "elle değiştirmeyin" başlığı). İzin verilen klasörler `domain`, `models`, `services`, `utils`, `validation`, `types`, `errors`; başka klasör veya paket görülürse betik durur. `npm run kontrol` ve CI `paylas -- --kontrol` ile kopyanın güncelliğini, `npm run sunucu` ile Deno tip kontrolünü ve fonksiyon testlerini çalıştırır.
+- **Saat dilimi:** `WallClock` anları hastanın duvar saatine çevirir; hesap telefondakiyle birebir aynıdır. Saat dilimi boş olan hasta atlanır (ADR-038).
+- **Güvenlik:** fonksiyon `verify_jwt = false`, çağrıyı `x-cron-secret` başlığıyla sabit süreli karşılaştırmayla doğrular. Sır fonksiyonun secrets'ında (`CRON_SECRET`) ve Vault'ta (`aile_bildirimi_secret`, `aile_bildirimi_url`) durur; kodda ve migration'da yok. Veritabanına service_role ile bağlanır; bu anahtar yalnızca Edge Function ortamındadır. `family_alerts`'i yalnızca bağlı aile okur; uygulama yazamaz. `family_alert_patients()` yalnızca `service_role`'e açıktır (`has_health_consent` `private` şemasında olduğu için gerekti).
+- **Dil:** e-posta metni "kaçırdı" değil "uygulamada işaretlenmedi" der ve telefonun son bağlantı anını ekler (E bölümü; ADR-028).
+
+### Sonuçlar
+
+- Telefon internetsizken alınan doz sunucuya ulaşmamışsa yanlış "işaretlenmedi" uyarısı olabilir; metin bunu açıkça söyler.
+- Görev 5 dakikada bir çalıştığından uyarı en geç ~5 dakika gecikir.
+- Kanallara dağıtım (panel, e-posta) ve tercihler ADR-034'tedir.
+- Sırrı yenilemek: yeni değer hem `supabase secrets set CRON_SECRET=…` hem `vault.update_secret` ile yazılır.
+
+## ADR-034: Bildirim kanalları ve e-posta servisi
+
+**Tarih:** 5 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Sunucu görevi olayları buluyor (ADR-033); aile üyesine ulaştırılmaları gerekiyor. Bugün panel ve e-posta, ileride WhatsApp (ADR-029) olabilir.
+- Ücretsiz e-posta planlarında günlük sınır var; alan adı olmadan gönderim kısıtlı.
+
+### Karar
+
+- **Strategy:** `AlertChannel` arayüzü (`isEnabledFor`, `send`), `PanelChannel` (her zaman; teslimat satırı paneldeki uyarıdır), `EmailChannel` (`EmailSender` portu ile). `AlertDispatcher` kanalları sırayla dener; birinin hatası diğerini durdurmaz, hata `alert_deliveries.error`'a yazılır. Yeni kanal tek sınıftır.
+- **Olaylar:** yalnızca kaçırılan, çok erken ve 2 saatten fazla geç alınan doz. Metin ortak (`utils/family-alert-text.ts`): "Ayşe Yılmaz'ın 08:00 Metformin dozu 08:30'a kadar uygulamada işaretlenmedi. Telefon en son 07:12'de bağlandı." E-postada saatler hastanın saat dilimiyle, panelde telefonun saatiyle. Tavsiye yok (ADR-028). Ad hitapsız yazılır: uygulama kişinin cinsiyetini bilmez, addan çıkarılmaz.
+- **E-posta tercihi:** `notification_preferences.email_alerts`, satır yoksa açık (onaylanan karar 1). Aile üyesi başına günde en fazla 20 başarılı e-posta; sonrası yalnızca panel.
+- **Alıcılar:** `family_alert_recipients()` (yalnızca service_role) e-posta adresini `auth.users`'tan okur; bağlantıdan önceki doz o kişiye gitmez.
+- **Panel:** "Son uyarılar" son 24 saatin görülmemiş panel teslimatlarıdır; Realtime ile güncellenir, "Gördüm" `seen_at`'i doldurur. Panelin kendi hesapladığı kaçırılan doz kartı, sunucu aynı doz için uyarı ürettiyse gösterilmez.
+- **Dağıtım kaldığı yerden sürer:** Her çalışmada son 6 saatte yazılmış uyarılar da ele alınır. Bir aile üyesi × kanal için teslimatı olmayan (görev uyarıyı yazıp dağıtmadan çöktüyse) kanallar gönderilir; başarısız e-posta sonraki çalışmada yeniden denenir (`attempts`, en fazla 3). Panel bir kez yazılır; `unique (alert_id, caregiver_id, channel)` tekrarı engeller.
+- **E-posta servisi:** Resend (HTTP API, tek `fetch`). Anahtar yalnızca Supabase secrets'ta (`RESEND_API_KEY`); yoksa e-posta kanalı kurulmaz, panel çalışır. Gönderen `ALERT_FROM` (varsayılan `onboarding@resend.dev`). Hata metnindeki e-posta adresleri kayda `<adres>` olarak yazılır.
+
+### Sonuçlar
+
+- Alan adı olmadan Resend yalnızca hesabı açan adrese gönderir; başka adrese giden e-posta hata olarak kaydedilir, panel yine çalışır.
+- Servis değiştirmek tek adaptördür (`supabase/functions/aile-bildirimi/resend.ts`).
+- Teslim "en az bir kez"dir: görev e-postayı gönderip teslimatı yazamadan çökerse sonraki çalışmada aynı e-posta yeniden gidebilir. Gönderimden önce yazmak e-postanın hiç gitmemesi riskini getirirdi; yaşlı takibinde fazladan bir e-posta, gitmeyen bir e-postadan iyidir.
+- Bir aile üyesi e-postayı kapalıyken gelen uyarıdan sonraki 6 saat içinde tercihi açarsa o uyarının e-postası da gider.
+
+## ADR-035: Doktor için PDF uyum raporu
+
+**Tarih:** 5 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Doktor kontrolünde "ilaçlarınızı düzenli kullanıyor musunuz?" sorusuna hafızadan değil kayıttan cevap verilebilmeli.
+- Rapor hem kişinin kendisi hem aile üyesi tarafından oluşturulabilmeli; silinmiş ilaçların silinmeden önceki dozları da sayılmalı (ADR-036).
+- Uygulama tıbbi yorum yapmaz (ADR-028).
+
+### Karar
+
+- **Hesap:** `AdherenceReportService` (saf) dönemin günlerini `DoseCalculator.getDosesOn` ile dolaşır; yeni kural yazmaz. Uyum = alınan / (alınan + kaçırılan + atlanan); yanında alınan, kaçırılan ve atlanan sayıları ayrı ayrı, erken ve geç sayıları da yazılır (onaylanan karar 2). Bekleyen doz sayılmaz.
+- **İçerik:** ad, dönem, oluşturulma anı; ilaç listesi (doz, saatler, aç/tok; silinmiş ilaçta "(silindi: 12 Kasım)"); ilaç bazında ve toplam uyum; kaçırılan, atlanan, erken ve geç doz listeleri. Alt not: "Bu rapor hastanın uygulamada işaretlediği kayıtlara dayanır." Renkli değerlendirme veya "iyi/kötü" yok.
+- **HTML:** `utils/report-html.ts` (saf); bütün metinler kaçışlanır. Kâğıt için en küçük yazı 12pt; ekrandaki 18pt kuralı PDF'e uygulanmaz.
+- **PDF:** `PdfExporter` (adaptör) `expo-print` ile A4 PDF üretir, `expo-sharing` ile paylaşma penceresini açar. Tek uygulaması olduğu için arayüz eklenmedi; kanca testlerinde `@/services` sahtelenir.
+- **Dönem:** Son 7 gün, Son 30 gün (varsayılan), Son 3 ay, Özel. Özel dönemde küçük takvim yerine büyük "± 1 gün / ± 1 ay" düğmeleri (`DateStepper`); bitiş bugünü geçemez, aralık en fazla 1 yıl (`utils/report-period.ts`).
+- **Veri:** kişinin kendisi için telefondaki kayıtlar. Aile için yakının sunucudaki ilaçları, silinmiş ilaçları (`deleted_at` dolu satırlar; RLS zaten izin veriyor) ve dönemin başından bu yana doz kayıtları (`createFamilyServices.reportData`).
+- **Ekranlar:** Ayarlar > "Doktor için rapor" (sade ve standart) ve yakının ilaç sayfasında "Rapor oluştur"; ikisi aynı `AdherenceReportView`'u çizer.
+
+### Sonuçlar
+
+- Rapor, işaretlenmiş kayıtları sayar; ilacın gerçekten içildiğini bilmez. Bu sınır alt notta yazılıdır.
+- `@expo/ui` tarih seçicisi denenmedi; adımlayıcı yaşlı kullanıcı için daha büyük dokunma alanı verir. Uzak tarihe gitmek birkaç dokunuş ister.
+- `expo-print` ve `expo-sharing` yerel modüldür; yeni geliştirme derlemesi gerekir.
+
+## ADR-036: Silinen ilaçların arşivi
+
+**Tarih:** 2 Aralık 2026 · **Durum:** Kabul edildi; ADR-012'deki "Silinen ilaç" satırını değiştirir
+
+### Bağlam
+
+- Silinen ilacın doz onayları telefonda duruyordu ama Geçmiş'te görünmüyordu: ilaç listeden tamamen çıkıyordu, doz kaydında ilaç adı ve planı yok. Doz durumları hesaplandığı için (ADR-012) ilaç olmadan doz da üretilemiyordu.
+- Doktor için PDF raporu (3. parça) da silinmiş ilaçların geçmiş dozlarını içermeli.
+
+### Karar
+
+- **Arşiv:** Silinen ilaç `medications`'tan çıkarılıp silinme anıyla (`deletedAt`) kullanıcıya özel yeni `medicationArchive` anahtarına yazılır. İki anahtar tek `multiSet` ile yazılır (`LocalDeviceStore.archiveMedication`). Mevcut anahtar ve alan adları değişmez.
+- Silme hangi yoldan gelirse gelsin (kullanıcı sildi ya da eşitleme ailenin silmesini getirdi) aynı yerden geçer: `LocalMedicationRepository.remove`.
+- **Hesap değişmez:** Arşivdeki ilacın son planı, silinme anında biten eski plan (`pastPlans`) olur, geçerli planın saati kalmaz (`historicalMedications`). `DoseCalculator` hiç değişmeden silinme anına kadarki alınan, kaçırılan dozları üretir, sonrasını üretmez.
+- **Eski veri:** Arşivden önce silinmiş ilaçların sahipsiz kayıtları "Silinmiş ilaç" adıyla yalnızca "Alındı" olarak gösterilir; planı bilinmediği için kaçırılan doz hesaplanamaz.
+- Arşivi yalnızca Geçmiş (ve rapor) kullanır; Bugün ekranı, hatırlatmalar ve ilaç listesi kullanmaz. Ekranda adın yanında "(silindi)" yazar, fotoğraf (silindiği için) gösterilmez.
+- `MedicationRepository` arayüzüne `loadArchived()` eklendi: silme zaten bu deponun işi; ayrı bir arayüz, aynı veriyi iki yerden yönetmek olurdu. Aile tarafı (`RemoteMedicationRepository`) şimdilik boş liste döner; sunucuda silinen ilaç `deleted_at` ile durduğu için rapor parçasında oradan okunacak.
+
+### Sonuçlar
+
+- Önce hatayı gösteren başarısız test yazıldı (`deleted-medication-history.integration.test.ts`), sonra düzeltildi.
+- Bozuk arşiv verisi diğer anahtarlar gibi yedeklenir, okunamayan kayıt atlanır; uygulama açılır.
+- Arşiv silinmez, zamanla büyür (ilaç başına bir kayıt).
+
+## ADR-037: Hesap silme
+
+**Tarih:** 5 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- KVKK'da veri sahibi verisinin silinmesini isteyebilir; uygulama mağazaları da hesabın uygulama içinden silinebilmesini ister.
+- Kullanıcıyı silmek service_role anahtarı ister; bu anahtar uygulamaya giremez.
+- Yaşlı kullanıcı için yanlışlıkla silme ciddi bir kayıptır.
+
+### Karar
+
+- **Sunucu:** Edge Function `hesabi-sil`. Ağ geçidinin JWT denetimi kapalı; fonksiyon anahtarı Auth sunucusuna doğrulatır (`auth.getUser`) ve `iat` 5 dakikadan eskiyse `stale_session` ile reddeder. Önce `medication-photos/<kimlik>/` altındaki bütün dosyalar sayfa sayfa silinir (Storage, kullanıcı silinince dosyaları silmez); biri başarısız olursa kullanıcı silinmez (yarım silme yok). Sonra `auth.admin.deleteUser`. Profil silinince ilaçlar, doz kayıtları, telefon durumu, bağlantılar (iki yönde), davet kodları, rıza olayları, uyarılar, teslimatlar ve tercihler `on delete cascade` ile gider. Çekirdek saf fonksiyondur (`delete-account.ts`), Deno ile test edilir.
+- **Aile üyesinin eklediği ilaç:** yakının ilacı olarak kalır; `created_by` boşalır. Bu güncelleme `medications_before_write` tetikleyicisinde düzenleme sayılmaz (sürüm ve "telefona ulaştı" değişmez).
+- **Uygulama (`AccountDeletionService`):** internet yoksa ve şifre boşsa hiçbir şey yapılmaz. Şifre `signInWithPassword` ile doğrulanır (aynı zamanda taze oturum); yanlışsa "Şifre yanlış.". Sunucu silemezse telefondaki veri ve oturum yerinde kalır. Silindikten sonra telefonda eşitleme durur, hatırlatmalar, ilaç fotoğrafları ve kullanıcıya özel bütün anahtarlar (`u:<kimlik>:`) silinir, oturum kapanır; bu adımlardaki bir hata kaydedilir ama çıkışı durdurmaz. Hoş geldiniz ekranı "Hesabınız silindi" der.
+- **Arayüz:** Ayarlar > "Hesabımı sil" tam ekran onay: silinecekler sade dille, "Bu işlem geri alınamaz.", şifre alanı, kırmızı "Hesabımı kalıcı olarak sil" ve aynı boyda "Vazgeç".
+- **Rıza kayıtları** da silinir (onaylanan karar 6).
+
+### Sonuçlar
+
+- Gerçek kullanımda rıza kanıtının yasal saklama süresi boyunca tutulması gerekebilir; bu prototipte silme talebi öncelikli tutuldu.
+- Silme geri alınamaz; yedek veya bekleme süresi yoktur.
+- Fotoğraflar silinip kullanıcı silinemezse fotoğraflar gider, hesap kalır; kullanıcı yeniden denediğinde silme tamamlanır.
+
+## ADR-038: Profil düzenleme ve telefonun saat dilimi
+
+**Tarih:** 5 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Ad yalnızca kayıtta yazılıyordu; yanlış yazılan ad düzeltilemiyordu.
+- Kaçırılan doz uyarısını sunucu görevi hesaplayacak (tur3-plan D). "08:00 dozu" hastanın saatine göre bir andır; sunucu hastanın saat dilimini bilmeli. Türkiye dışında (ör. Kıbrıs, kışın UTC+2) yaşayan kullanıcı da var.
+
+### Karar
+
+- **Ad:** Ayarlar > hesap kartındaki kalem → Profil ekranı. Kayıttaki ad kuralı tek fonksiyonda (`nameError`), ad `formatPersonName` ile biçimlenip `ProfileRepository.updateName` ile yazılır, cihaz kopyası güncellenir. Sade modda da aynı ekran.
+- **Saat dilimi:** `profiles.time_zone` (boş olabilir, **sabit varsayılan yok**). Telefon `Intl` ile okuduğu IANA adını `AuthService.loadProfile`'da (giriş, kayıt ve her açılış) profildekiyle karşılaştırır, farklıysa yazar. Yazılamazsa giriş bozulmaz, sonraki açılışta yeniden denenir. Saat dilimi `AuthService`'e fonksiyon olarak verilir (testte sabit değer).
+- Sunucuda tanınmayan ad tetikleyiciyle reddedilir; sütun düzeyindeki güncelleme izni yalnızca `time_zone` için genişletildi, kural aynı (yalnızca kendi satırı).
+- Saat dilimi boş olan hasta sunucu görevinde atlanır: yanlış saate göre uyarı vermektense hiç vermemek. Sunucu tarafının kullanımı ADR-033'tedir.
+- Plandaki ADR-030…037 numaraları korunmak için bu karar 038 numarasını aldı.
+
+### Sonuçlar
+
+- Bağlı aile, profili okuyabildiği için hastanın saat dilimini de görür; düşük hassasiyetli bilgi sayıldı.
+- Yolculukta telefon açıldığında saat dilimi kendiliğinden güncellenir.
+
+## ADR-039: Sesli bildirim
+
+**Tarih:** 5 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Yaşlı kullanıcı telefonun standart bildirim sesini her zaman ilaçla ilişkilendirmiyor; "İlaç vakti" diyen bir ses daha anlaşılır.
+- iOS ve Android bildirim sesini uygulamaya gömülü sabit bir dosyadan çalar; ilaca özel kayıt kurulamaz. iOS'ta ses 30 saniyeden kısa olmalı.
+- Erken alınan dozun saatindeki "Tekrar almayın" bildirimi de bir hatırlatmadır. O anda "İlaç vakti" demek kullanıcıyı ikinci kez ilaç almaya yöneltebilir.
+
+### Karar
+
+- **Ayar:** Ayarlar > Bildirimler > "Bildirim sesi": Türkçe / English / Standart ses, varsayılan Türkçe (`ReminderSettings.sound`). Sade ve Standart aynı ayarı kullanır. Ayar alanı olmayan eski kayıt Türkçe sayılır.
+- **Hangi bildirim:** İlk ve ikinci hatırlatma, erteleme ve test bildirimi seçilen sesi çalar. "Tekrar almayın" (`ReminderContent.kind = 'info'`) **her zaman standart ses** çalar.
+- **Dosyalar:** `assets/sounds/ilac_vakti_tr.wav` ve `medicine_time_en.wav`; expo-notifications eklentisiyle gömülür. Biçim iOS ve Android'in ikisinde de çalan WAV: mono, 44,1 kHz, 16 bit PCM, 30 saniyeden kısa. Android kaynak adında tire olamadığı için ad alt çizgilidir. Biçim ve süre testle denetlenir. Geçici dosyalar macOS `say` ile üretildi (Yelda, Samantha); kullanıcının kendi kaydı aynı adla değiştirilir.
+- **Android:** Android 8+ sesi kanaldan alır ve kanalın sesi sonradan değişmez; bu yüzden her ses için ayrı kanal vardır (`ilac-hatirlatma`, `-tr`, `-en`). Standart kanal eski kimliğini korur.
+- **Ses değişince:** Bildirim kimlikleri sesten bağımsız olduğu için eşitleme farkı görmez. `ReminderSettingsService` sesin değiştiğini görünce `sync(..., { rescheduleAll: true })` çağırır; kurulu hatırlatmalar silinip yeni sesle kurulur. Erteleme ve test bildirimlerine dokunulmaz.
+- **Uygulama açıkken:** Doz bildirimi gelince `DoseAnnouncer` ilacın adını, dozunu, aç/tok bilgisini ve saatini seçilen dilde okur (expo-speech, `SpeechService`): "İlaç vakti. Parol, 1 tablet. Tok karnına alın. Saat 08:00." Okuma ile bildirim sesi üst üste binmesin diye o anda bildirim sesi çalmaz; okuma "İlaç vakti" ile başlar. Standart ses seçiliyse okuma yoktur. Yalnızca kullanıcının girdiği bilgiler okunur (ADR-028).
+- **Sessiz mod:** iOS sessiz moddayken bildirim sesi de sesli okuma da çalmaz; bu, telefonun kuralıdır ve uygulama aşmaz.
+- **"Dinle" düğmesi (6 Aralık eki):** Sade ana ekrandaki ilaç kartında, İlaç zamanı ekranında ve Bugün'deki her doz satırında 56pt "Dinle" düğmesi var. Düğme ilacın adını, dozunu, aç/tok bilgisini ve saatini okur: "Parol, 1 tablet. Tok karnına alın. Saat 08:00." Metnin tek kaynağı `doseSpeech`'tir; bildirim okuması bunun başına "İlaç vakti." ekler (`doseAnnouncement`). "Dinle"de bu giriş yoktur, çünkü doz saati henüz gelmemiş olabilir. Okuma sürerken yeniden basılırsa önceki okuma durur ve baştan başlar. "Standart ses" seçiliyse düğme Türkçe okur; kullanıcı okumayı kendisi istemiştir.
+
+### Sonuçlar
+
+- Doz metni ("1 tablet") Türkçe girildiği için İngilizce okumada doz Türkçe okunur.
+- Yeni yerel paket (`expo-speech`) ve gömülü dosyalar yüzünden telefonda yeni derleme gerekir. Ses dosyası değişince de yeniden derlenmelidir.
+- Ses değişikliği kaydedildikten sonra yeniden kurma başarısız olursa eski sesli hatırlatmalar bir sonraki ses değişikliğine kadar kalır; ayar yine kaydedilmiş sayılır.
+
+## ADR-040: Atlanan doz aileye bilgi olarak
+
+**Tarih:** 6 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Hasta "Bu dozu atla" ile bilerek dozu atlayabiliyor (ADR-032). Aile bunu yalnızca panelde dozun durumunda ("Atlandı") görüyordu; "Son uyarılar"da iz kalmıyordu.
+- Atlama bir hata veya tehlike değildir; hastanın kararıdır. Kırmızı kart veya e-posta aileyi gereksiz yere telaşlandırır (ADR-028).
+
+### Karar
+
+- **Olay türü:** `family_alerts.kind` için yeni değer `skipped`. Sunucu görevi (`DoseAlertDetector`) atlanan doz için bu olayı üretir; saatinden önce atlanan doz da kayıt sunucuya ulaşınca hemen bildirilir. Onay anı taşınmaz (`taken_at` boş). Migration: `20261206120000_skipped_alerts.sql`.
+- **Kanal:** Yalnızca panel. Kural `EmailChannel.isEnabledFor` içinde: atlanan doz için e-posta kanalı kapalıdır. Bunun için kanal arayüzü uyarıyı da alır (`isEnabledFor(recipient, alert)`). Günlük e-posta sayacı artmaz.
+- **Görünüm:** "Son uyarılar"da gri bilgi kartı (`Banner` için yeni `neutral` tonu, bilgi simgesi): başlık "Doz atlandı", cümle "Murat 19:00 Şeker ilacı dozunu atladı." "Gördüm" diğer uyarılardaki gibi kartı kapatır.
+
+### Sonuçlar
+
+- Hasta atladıktan sonra "Geri al"a basarsa, görev o arada çalıştıysa kart panelde kalır; aile "Gördüm" ile kapatır. Çok erken uyarısında da durum aynıdır.
+- Yeni türü okuyamayan eski uygulama sürümü bu satırı atlar ve kayda yazar (`parseFamilyAlertRow`); çökme olmaz.

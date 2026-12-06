@@ -9,6 +9,7 @@ import { MedicationCard } from '@/components/medication-card';
 import { OFFLINE_MESSAGE } from '@/components/needs-internet';
 import { PrimaryButton } from '@/components/primary-button';
 import { ScreenHeader } from '@/components/screen-header';
+import { SecondaryButton } from '@/components/secondary-button';
 import { Colors, Spacing } from '@/constants/theme';
 import { useCareSubject } from '@/hooks/useCareSubject';
 import { useMedicationList } from '@/hooks/useMedicationList';
@@ -38,6 +39,16 @@ export default function FamilyMedicationsScreen() {
           onPress={() =>
             router.push({
               pathname: '/yakin/[kisiId]/ilac-ekle',
+              params: { kisiId: subject?.patientId ?? '' },
+            })
+          }
+        />
+        <SecondaryButton
+          label="Rapor oluştur"
+          icon="document"
+          onPress={() =>
+            router.push({
+              pathname: '/yakin/[kisiId]/rapor',
               params: { kisiId: subject?.patientId ?? '' },
             })
           }

@@ -39,7 +39,7 @@ function setup() {
 }
 
 describe('RemoteDoseLogRepository', () => {
-  it('alınan dozları okur; atlanan ve bozuk satırlar sayılmaz', async () => {
+  it('alınan ve atlanan dozları okur; bozuk satır sayılmaz', async () => {
     const { doseRows } = setup();
     doseRows.rows = [
       doseRow('a', '08:00'),
@@ -56,13 +56,22 @@ describe('RemoteDoseLogRepository', () => {
         time: '08:00',
         takenAt: `${today}T06:00:00Z`,
       },
+      {
+        id: `a_${today}_20:00`,
+        medicationId: 'a',
+        date: today,
+        time: '20:00',
+        takenAt: `${today}T06:00:00Z`,
+        status: 'skipped',
+      },
     ]);
     expect(loaded.warnings).toEqual(['Sunucudaki 1 doz kaydı okunamadı.']);
   });
 
-  it('aile yakını adına doz onaylayamaz', async () => {
+  it('aile yakını adına doz onaylayamaz ve geri alamaz', async () => {
     const repository = new RemoteDoseLogRepository(setup().doseRows, PATIENT, () => NOW);
     await expect(repository.recordDose()).rejects.toThrow();
+    await expect(repository.removeDose()).rejects.toThrow();
   });
 });
 
@@ -123,6 +132,22 @@ describe('createFamilyServices: aile yakını için ilaç ekler', () => {
     notify();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(listener).toHaveBeenCalledWith([expect.objectContaining({ id: 'yeni' })]);
+  });
+
+  it('rapor verisi: ilaçlar, silinmiş ilaçlar ve dönemin başından bu yana doz kayıtları', async () => {
+    const { rows, doseRows, photos } = setup();
+    rows.put(toMedicationRow(makeMedication({ id: 'a' }), PATIENT));
+    rows.put({
+      ...toMedicationRow(makeMedication({ id: 'b' }), PATIENT),
+      deleted_at: NOW.toISOString(),
+    });
+    doseRows.rows = [doseRow('a', '08:00')];
+    const family = createFamilyServices({ rows, doseRows, photos, now: () => NOW }, PATIENT);
+    const data = await family.reportData('2026-09-01');
+    expect(doseRows.since).toEqual(['2026-09-01']);
+    expect(data.medications.map((item) => item.id)).toEqual(['a']);
+    expect(data.archived.map((item) => item.id)).toEqual(['b']);
+    expect(data.doseLogs.map((log) => log.id)).toEqual([`a_${today}_08:00`]);
   });
 
   it('doz onayı aile tarafında yoktur', async () => {

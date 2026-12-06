@@ -22,7 +22,15 @@ const mockConsent = {
   withdraw: jest.fn(),
 };
 
+const mockLogout = {
+  confirm: jest.fn(),
+  reset: jest.fn(),
+  notice: null as string | null,
+  busy: false,
+  error: null as string | null,
+};
 jest.mock('@/hooks/useAuth', () => ({ useAuth: () => mockAuth }));
+jest.mock('@/hooks/useSignOut', () => ({ useSignOut: () => mockLogout }));
 jest.mock('@/hooks/useConsent', () => ({ useConsent: () => mockConsent }));
 jest.mock('@/hooks/useNotificationPermission', () => ({
   useNotificationPermission: () => mockPermission,
@@ -40,6 +48,9 @@ jest.mock('react-native-safe-area-context', () => ({
 describe('Ayarlar ekranı', () => {
   beforeEach(() => {
     mockSignOut.mockReset().mockResolvedValue(undefined);
+    mockLogout.confirm.mockReset().mockResolvedValue(undefined);
+    mockLogout.reset.mockReset();
+    mockLogout.notice = null;
     mockPermission.missing = false;
   });
 
@@ -65,12 +76,25 @@ describe('Ayarlar ekranı', () => {
     Object.assign(mockAuth, saved);
   });
 
-  it('çıkış onaylanınca oturum kapanır', async () => {
+  it('çıkış onaylanınca kuyruk boşaltılıp oturum kapanır', async () => {
     await render(<SettingsScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'Çıkış yap' }));
     expect(screen.getByText('Çıkış yapmak istiyor musunuz?')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Evet, çıkış yap' }));
-    await waitFor(() => expect(mockSignOut).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(mockLogout.confirm).toHaveBeenCalledTimes(1));
+  });
+
+  it('gönderilmemiş kayıt kaldıysa onayda yazar; vazgeçince uyarı sıfırlanır', async () => {
+    mockLogout.notice = 'Gönderilmemiş 2 kayıt var; internete bağlanınca gönderilir.';
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Çıkış yap' }));
+    expect(
+      screen.getByText('Gönderilmemiş 2 kayıt var; internete bağlanınca gönderilir.'),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Yine de çıkış yap' }));
+    expect(mockLogout.confirm).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Vazgeç' }));
+    expect(mockLogout.reset).toHaveBeenCalled();
   });
 });
 
@@ -109,6 +133,7 @@ describe('Ayarlar: sağlık verisi ve aile', () => {
 
   it('rıza varsa "Ailemi bağla" davet kodu ekranını açar', async () => {
     const { router } = jest.requireMock('expo-router');
+    mockAuth.profile = { id: 'u1', name: 'ayşe', role: 'standart', createdAt: '' };
     await render(<SettingsScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'Ailemi bağla' }));
     expect(router.push).toHaveBeenCalledWith('/ailemi-bagla');
@@ -121,5 +146,52 @@ describe('Ayarlar: sağlık verisi ve aile', () => {
     expect(screen.queryByText('Sağlık verisi rızası')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Yakınımı bağla' }));
     expect(router.push).toHaveBeenCalledWith('/kodla-baglan');
+  });
+});
+
+describe('Ayarlar > Bildirimler', () => {
+  it('ilaç sahibi için bildirim ayarları ekranını açar', async () => {
+    const { router } = jest.requireMock('expo-router');
+    mockAuth.profile = { id: 'u1', name: 'ayşe', role: 'standart', createdAt: '' };
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Bildirimler, Açık' }));
+    expect(router.push).toHaveBeenCalledWith('/bildirim-ayarlari');
+  });
+
+  it('hesap kartındaki kalem profil ekranını açar', async () => {
+    const { router } = jest.requireMock('expo-router');
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Profili düzenle' }));
+    expect(router.push).toHaveBeenCalledWith('/profil');
+  });
+
+  it('aile üyesi de bildirim ayarları ekranını açar (e-posta tercihi)', async () => {
+    const { router } = jest.requireMock('expo-router');
+    mockAuth.profile = { id: 'u1', name: 'ayşe', role: 'aile', createdAt: '' };
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Bildirimler, Açık' }));
+    expect(router.push).toHaveBeenCalledWith('/bildirim-ayarlari');
+  });
+
+  it('ilaç sahibi "Doktor için rapor" ekranını açar', async () => {
+    const { router } = jest.requireMock('expo-router');
+    mockAuth.profile = { id: 'u1', name: 'ayşe', role: 'standart', createdAt: '' };
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Doktor için rapor' }));
+    expect(router.push).toHaveBeenCalledWith('/rapor');
+  });
+
+  it('aile üyesinde "Doktor için rapor" satırı yok', async () => {
+    mockAuth.profile = { id: 'u1', name: 'ayşe', role: 'aile', createdAt: '' };
+    await render(<SettingsScreen />);
+    expect(screen.queryByRole('button', { name: 'Doktor için rapor' })).toBeNull();
+  });
+
+  it('"Hesabımı sil" silme ekranını açar', async () => {
+    const { router } = jest.requireMock('expo-router');
+    mockAuth.profile = { id: 'u1', name: 'ayşe', role: 'standart', createdAt: '' };
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Hesabımı sil' }));
+    expect(router.push).toHaveBeenCalledWith('/hesabi-sil');
   });
 });

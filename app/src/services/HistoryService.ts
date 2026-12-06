@@ -1,4 +1,10 @@
-import type { Dose, DoseLog, Medication } from '@/models';
+import {
+  historicalMedications,
+  type ArchivedMedication,
+  type Dose,
+  type DoseLog,
+  type Medication,
+} from '@/models';
 import { addDays, formatDate } from '@/utils/date';
 
 import type { DoseCalculator } from './DoseCalculator';
@@ -12,7 +18,9 @@ export type HistoryWeek = {
   days: HistoryDay[];
   taken: number;
   missed: number;
-  /** Yüzde; sonuçlanmış doz yoksa null. */
+  /** "Bu dozu atla" ile atlanan dozlar (ADR-032). */
+  skipped: number;
+  /** Yüzde: alınan / (alınan + kaçırılan + atlanan); sonuçlanmış doz yoksa null. */
   adherence: number | null;
 };
 
@@ -24,13 +32,33 @@ export class HistoryService {
     this.doses = doses;
   }
 
-  /** Bu günden önce eklenmiş ilaç var mı? (Geçmiş'te daha geri gidilebilir mi) */
-  hasHistoryBefore(day: Date, medications: Medication[]): boolean {
-    return medications.some((medication) => new Date(medication.createdAt) < day);
+  /**
+   * Bu günden önce eklenmiş ilaç var mı? (Geçmiş'te daha geri gidilebilir mi) Silinmiş
+   * ilaçlar da sayılır.
+   */
+  hasHistoryBefore(
+    day: Date,
+    medications: Medication[],
+    archived: ArchivedMedication[] = [],
+    doseLogs: DoseLog[] = [],
+  ): boolean {
+    return [...medications, ...historicalMedications(medications, archived, doseLogs)].some(
+      (medication) => new Date(medication.createdAt) < day,
+    );
   }
 
-  /** Pazartesiden başlayan haftanın günleri ve uyum oranı. */
-  getWeek(monday: Date, medications: Medication[], doseLogs: DoseLog[], now: Date): HistoryWeek {
+  /**
+   * Pazartesiden başlayan haftanın günleri ve uyum oranı. Silinmiş ilaçların silinmeden
+   * önceki dozları da hesaba girer (ADR-036).
+   */
+  getWeek(
+    monday: Date,
+    active: Medication[],
+    doseLogs: DoseLog[],
+    now: Date,
+    archived: ArchivedMedication[] = [],
+  ): HistoryWeek {
+    const medications = [...active, ...historicalMedications(active, archived, doseLogs)];
     const days = Array.from({ length: 7 }, (_, offset): HistoryDay => {
       const day = addDays(monday, offset);
       const doses = this.doses
@@ -41,18 +69,22 @@ export class HistoryService {
     const all = days.flatMap(({ doses }) => doses);
     const taken = all.filter((dose) => dose.status === 'alindi').length;
     const missed = all.filter((dose) => dose.status === 'kacirildi').length;
-    const settled = taken + missed;
+    const skipped = all.filter((dose) => dose.status === 'atlandi').length;
+    // Atlanan doz alınmış sayılmaz; uyum payında yoktur, paydadadır.
+    const settled = taken + missed + skipped;
     return {
       days,
       taken,
       missed,
+      skipped,
       adherence: settled === 0 ? null : Math.round((taken / settled) * 100),
     };
   }
 
   private summaryOf(doses: Dose[]): DaySummary {
     const taken = doses.some((dose) => dose.status === 'alindi');
-    const missed = doses.some((dose) => dose.status === 'kacirildi');
+    // Atlanan doz gün özetinde alınmamış doz gibidir (gün "hepsi alındı" olmaz).
+    const missed = doses.some((dose) => dose.status === 'kacirildi' || dose.status === 'atlandi');
     const pending = doses.some((dose) => dose.status === 'bekliyor');
     if (missed) return taken || pending ? 'some' : 'none';
     return taken && !pending ? 'all' : 'open';

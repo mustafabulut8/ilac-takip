@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import {
   DEFAULT_LOW_STOCK_THRESHOLD,
+  type ArchivedMedication,
   getMedicationForm,
   type DoseLog,
   type DosePlan,
@@ -143,6 +144,8 @@ const doseLogRecordSchema = z.looseObject({
   date: nonEmptyTextSchema,
   time: nonEmptyTextSchema,
   takenAt: z.string().catch(''),
+  // Bilinmeyen durum değeri "alındı" sayılır: kayıt kaybolmaz, stok yeniden düşmez.
+  status: z.literal('skipped').optional().catch(undefined),
 });
 
 /** Kullanılamayan kayıt kayda yazılır; kullanıcı uyarısını depo verir. */
@@ -175,4 +178,15 @@ export function parseMedicationRecord(value: unknown): Medication | null {
 /** Telefondan okunan tek bir doz kaydını denetler; eksik alanlı kayıt kullanılamaz. */
 export function parseDoseLogRecord(value: unknown): DoseLog | null {
   return parseOrNull(doseLogRecordSchema, value, 'doz');
+}
+
+/**
+ * Arşivdeki (silinmiş) ilaç kaydı: ilaç kaydı ve geçerli bir silinme anı. Silinme anı
+ * okunamazsa kayıt kullanılamaz; yoksa ilacın dozları hiç bitmeyecekmiş gibi hesaplanırdı.
+ */
+export function parseArchivedMedicationRecord(value: unknown): ArchivedMedication | null {
+  const medication = parseMedicationRecord(value);
+  const deletedAt = (value as { deletedAt?: unknown } | null)?.deletedAt;
+  if (!medication || !matches(instantSchema, deletedAt)) return null;
+  return { ...medication, deletedAt: deletedAt as string };
 }

@@ -11,7 +11,10 @@ const at = (hour: number, minute = 0, day = TODAY) =>
 
 function setup(now = at(9)) {
   const storage = new FakeStorage();
-  const snoozes = { cancelSnooze: jest.fn().mockResolvedValue(undefined) };
+  const snoozes = {
+    cancelSnooze: jest.fn().mockResolvedValue(undefined),
+    sync: jest.fn().mockResolvedValue(undefined),
+  };
   const calculator = new DoseCalculator();
   const service = new DoseService(storage.doseLogRepository, snoozes, calculator, () => now);
   return { storage, service, snoozes, calculator, history: new HistoryService(calculator) };

@@ -100,6 +100,23 @@ describe('SyncService: gönderme (push)', () => {
     expect(rows.doses).toEqual([{ log, amount: 1 }]);
   });
 
+  it('atlanan dozu durumuyla, geri almayı geri eklenen miktarla gönderir', async () => {
+    const { rows, outbox, sync } = await setup([makeMedication()]);
+    const log = {
+      id: 'd',
+      medicationId: 'ilac1',
+      date: '2026-11-27',
+      time: '08:00',
+      takenAt: at(1),
+    };
+    await outbox.enqueue({ kind: 'doseUndone', log, amount: 1 });
+    await outbox.enqueue({ kind: 'dose', log: { ...log, status: 'skipped' }, amount: 0 });
+    await sync.run();
+    expect(rows.undone).toEqual([{ log, amount: 1 }]);
+    expect(rows.doses).toEqual([{ log: { ...log, status: 'skipped' }, amount: 0 }]);
+    expect(await outbox.entries()).toEqual([]);
+  });
+
   it('internet yoksa kuyruk korunur, hata fırlatılmaz', async () => {
     const { rows, outbox, sync } = await setup([makeMedication()]);
     rows.offline = true;

@@ -1,5 +1,8 @@
 import {
+  isSkipped,
   doseLogIdOf,
+  doseTimingOf,
+  ON_TIME_WINDOW_MS,
   type Dose,
   type DoseLog,
   type DosePlan,
@@ -24,12 +27,29 @@ type DayContext = { day: Date; date: string; logs: Map<string, DoseLog>; now: Da
  * olarak yazılır (DoseService). Zaman her çağrıda `now` ile verilir.
  */
 export class DoseCalculator {
-  /** Bu süre geçip onay yoksa doz kaçırılmış sayılır (#7 ile aynı kural). */
-  private static readonly MISSED_AFTER_MS = 30 * 60 * 1000;
+  /**
+   * Bu süre geçip onay yoksa doz kaçırılmış sayılır (#7 ile aynı kural). Zamanında
+   * sayılma aralığıyla aynı sabittir; 30 dakika iki yerde yazılmaz.
+   */
+  private static readonly MISSED_AFTER_MS = ON_TIME_WINDOW_MS;
 
   /** Ekranların kancaları için: kayıtlı onayın kimliği. */
   logIdOf(medicationId: string, date: string, time: string) {
     return doseLogIdOf(medicationId, date, time);
+  }
+
+  /**
+   * Doz şimdi onaylansa zamanlaması ne olur? Çok erken onayda soru sormak için (ADR-030).
+   * Gün okunamazsa `null`.
+   */
+  timingIfConfirmedAt(date: string, time: string, now: Date) {
+    const day = parseDate(date);
+    return day ? doseTimingOf(atTime(day, time), now) : null;
+  }
+
+  /** Kayıt gün içinde geri alınabilir: yalnızca dozun kendi günü bitene kadar. */
+  canUndo(date: string, now: Date) {
+    return date === formatDate(now);
   }
 
   isTaken(doseLogs: DoseLog[], medicationId: string, date: string, time: string) {
@@ -121,13 +141,29 @@ export class DoseCalculator {
     // Erken alınıp sonra planı değişen doz geçmişten kaybolmasın.
     for (const log of doseLogs) {
       if (log.medicationId === medication.id && log.date === context.date) {
-        times.set(log.time, 'alindi');
+        times.set(log.time, isSkipped(log) ? 'atlandi' : 'alindi');
       }
     }
     return [...times].map(([time, status]) => {
-      const takenAt = context.logs.get(doseLogIdOf(medication.id, context.date, time))?.takenAt;
-      return { medication, date: context.date, time, status, ...(takenAt && { takenAt }) };
+      const log = context.logs.get(doseLogIdOf(medication.id, context.date, time));
+      const takenAt = log && !isSkipped(log) ? log.takenAt : undefined;
+      const timing = takenAt ? this.timingOf(context.day, time, takenAt) : undefined;
+      return {
+        medication,
+        date: context.date,
+        time,
+        status,
+        ...(takenAt && { takenAt }),
+        ...(timing && { timing }),
+      };
     });
+  }
+
+  /** Onay anı dozun kendi günündeki saatiyle karşılaştırılır; okunamazsa zamanlama yok. */
+  private timingOf(day: Date, time: string, takenAt: string) {
+    const taken = new Date(takenAt);
+    if (Number.isNaN(taken.getTime())) return undefined;
+    return doseTimingOf(atTime(day, time), taken);
   }
 
   /** O gün geçerli olan planların saatleri ve durumları. */
@@ -177,7 +213,8 @@ export class DoseCalculator {
     scheduledAt: Date,
     { date, logs, now }: DayContext,
   ): DoseStatus {
-    if (logs.has(doseLogIdOf(medicationId, date, time))) return 'alindi';
+    const log = logs.get(doseLogIdOf(medicationId, date, time));
+    if (log) return isSkipped(log) ? 'atlandi' : 'alindi';
     if (now.getTime() > scheduledAt.getTime() + DoseCalculator.MISSED_AFTER_MS) return 'kacirildi';
     return 'bekliyor';
   }

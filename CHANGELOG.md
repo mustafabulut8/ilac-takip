@@ -4,6 +4,29 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ## [Yayımlanmadı]
 
+### 3. parça (`feature/tur3`)
+
+- **Eklendi:** Hasta bir dozu atlayınca Aile Paneli'ndeki "Son uyarılar"da gri bilgi kartı çıkıyor ("Murat 19:00 Şeker ilacı dozunu atladı."); "Gördüm" ile kapanır, e-posta gitmez.
+- **Eklendi:** "Dinle" düğmesi (Sade ana ekran, İlaç zamanı, Bugün): ilacın adı, dozu, aç/tok bilgisi ve saati seçilen bildirim dilinde okunur; "Standart ses" seçiliyse Türkçe. Bildirim geldiğinde yapılan okuma da artık saati söylüyor.
+- **Düzeltildi:** Doz onayı, atlama, geri alma ve ilaç değişiklikleri artık hemen (yarım saniye içinde) sunucuya gönderiliyor; önce uygulama öne gelene kadar bekliyordu.
+- **Düzeltildi:** Çıkışta gönderilmeyi bekleyen kayıtlar birkaç saniye içinde gönderiliyor; gönderilemeyen varsa çıkış onayında sayısı yazıyor, kayıt silinmiyor.
+- **Değişti:** Aile Paneli'nde "Çok erken alındı" kırmızı ve "Çok erken" rozetiyle, "Erken alındı" ve "Geç alındı" kahverengiyle yazılıyor.
+- **Eklendi:** Ayarlar > Bildirimler > "Bildirim sesi": hatırlatmalar "İlaç vakti" (Türkçe) veya "Medicine time" (English) der; Standart ses de seçilebilir. Uygulama açıkken ilacın adı, dozu ve aç/tok bilgisi sesli okunur. "Tekrar almayın" bildirimi her zaman standart sesi çalar.
+- **Eklendi:** Ayarlar > "Hesabımı sil": şifreyle onaylanan kalıcı hesap silme; sunucudaki bütün veri, fotoğraflar ve telefondaki kullanıcı verisi silinir.
+- **Eklendi:** Doktor için PDF uyum raporu (Ayarlar > "Doktor için rapor"; aile için yakının sayfasında "Rapor oluştur"): son 7 gün, 30 gün, 3 ay veya özel dönem; alınan, kaçırılan ve atlanan sayıları ayrı ayrı.
+- **Eklendi:** Aile Paneli'nde "Son uyarılar": kaçırılan, çok erken ve 2 saatten fazla geç alınan dozlar; "Gördüm" ile kapanır.
+- **Eklendi:** Aile için Ayarlar > Bildirimler > "E-posta ile haber ver" (varsayılan açık).
+- **Eklendi:** Sunucu görevi: kaçırılan, çok erken ve 2 saatten fazla geç alınan dozlar uygulama kapalıyken de her 5 dakikada bulunur ve aile için kaydedilir (bildirim kanalları sonraki adımda).
+- **Eklendi:** Profil düzenleme: Ayarlar'daki hesap kartında kaleme dokunup ad değiştirilebilir.
+- **Eklendi:** Telefonun saat dilimi girişte ve her açılışta profile yazılır (kaçırılan doz uyarısı için).
+- **Eklendi:** İkinci hatırlatma: doz 30 dakika içinde onaylanmazsa bir kez daha bildirim gelir. Ayarlar > Bildirimler'den kapatılabilir (varsayılan açık).
+- **Eklendi:** Doz saatinden önce alınan ilaç için o saatte "Tekrar almayın" bildirimi; o günün normal hatırlatması çalmaz.
+- **Eklendi:** "Bu dozu atla" (İlaç zamanı ve Sade ekranı, onay penceresiyle). Atlanan doz Geçmiş'te ve Aile Paneli'nde "Atlandı" görünür, stok değişmez; uyum yüzdesi alınan / (alınan + kaçırılan + atlanan).
+- **Eklendi:** "Geri al": onaydan sonra 10 saniye büyük düğme, sonra gün içinde onay penceresiyle. Doz yeniden bekleyen olur, stok (sunucuda da) geri eklenir.
+- **Eklendi:** Doz saatinden 2 saatten önce "Aldım"a basılınca "Bu dozun saati 20:00. Şimdi almak istediğinize emin misiniz?" sorusu.
+- **Eklendi:** Alınan dozun zamanlaması Geçmiş'te, Bugün'de ve Aile Paneli'nde yazıyor: "Erken alındı · 1 saat 10 dakika önce", "Çok erken alındı · 3 saat önce", "Geç alındı · 45 dakika sonra". Doz saatinden 30 dakika önce ve sonrası zamanında sayılır; zamanında alınan dozda ek yazı yok.
+- **Düzeltildi:** Silinen ilacın dozları Geçmiş'te görünmüyordu. Silinen ilaç artık telefonda arşive taşınıyor; Geçmiş'te silinmeden önceki alınan ve kaçırılan dozları "(silindi)" notuyla gösteriliyor. Arşivden önce silinmiş ilaçların alınan dozları "Silinmiş ilaç" adıyla görünüyor.
+
 ### Ad biçimi (`feature/rapor-uml`)
 
 - **Düzeltildi:** Kullanıcı adı küçük harfle yazılınca selamlamada, Ayarlar'da, Aile Paneli'nde ve "<ad> için" başlıklarında küçük görünüyordu. Ad artık kayıtta Türkçe kurallarla baş harfi büyük saklanıyor ("ilker" → "İlker"); eski kayıtlar da okunurken aynı biçimde gösteriliyor.

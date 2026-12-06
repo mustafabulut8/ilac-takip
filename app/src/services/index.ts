@@ -1,3 +1,5 @@
+import { AccountDeletionService } from './AccountDeletionService';
+import { AdherenceReportService } from './AdherenceReportService';
 import { File } from 'expo-file-system';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
@@ -18,6 +20,7 @@ import { DoseService } from './DoseService';
 import { createFamilyServices, FamilyDashboardService } from './family';
 import { HistoryService } from './HistoryService';
 import { MedicationService } from './MedicationService';
+import { PdfExporter } from './PdfExporter';
 import { NotificationService } from './NotificationService';
 import { OfflineFirstDoseLogRepository, OfflineFirstMedicationRepository, Outbox } from './Outbox';
 import { PhotoService } from './PhotoService';
@@ -26,16 +29,23 @@ import { systemClock } from './ports';
 import { LocalDeviceStore } from './local/LocalDeviceStore';
 import { UserScopedStore } from './local/UserScopedStore';
 import { LocalDoseLogRepository } from './local/LocalDoseLogRepository';
+import { ReminderSettingsStore } from './local/ReminderSettingsStore';
+import { ReminderSettingsService } from './ReminderSettingsService';
+import { DoseAnnouncer } from './DoseAnnouncer';
+import { SpeechService } from './SpeechService';
 import { LocalMedicationRepository } from './local/LocalMedicationRepository';
 import { RemoteMedicationRepository } from './RemoteMedicationRepository';
 import { backgroundSync } from './remote/BackgroundSync';
 import { ExpoNetworkStatus } from './remote/ExpoNetworkStatus';
 import { RealtimeMedicationChanges } from './remote/RealtimeMedicationChanges';
+import { SupabaseFamilyAlerts } from './remote/SupabaseFamilyAlerts';
+import { FamilyAlertsService } from './FamilyAlertsService';
 import { SupabaseCareApi } from './remote/SupabaseCareApi';
 import { SupabaseConsentApi } from './remote/SupabaseConsentApi';
 import { SupabaseDeviceStatus } from './remote/SupabaseDeviceStatus';
 import { SupabaseDoseLogRows } from './remote/SupabaseDoseLogRows';
 import { SupabasePhotoStorage } from './remote/SupabasePhotoStorage';
+import { SupabaseAccountDeletion } from './remote/SupabaseAccountDeletion';
 import { SupabaseMedicationRows } from './remote/SupabaseMedicationRows';
 import type { DoseLogRepository, MedicationRepository } from './repositories';
 import { SyncService } from './SyncService';
@@ -44,7 +54,7 @@ import { SyncService } from './SyncService';
 // hazır örnekler kullanılır.
 export type { AuthService } from './AuthService';
 export type { ConsentService, ConsentState } from './ConsentService';
-export type { DoseService } from './DoseService';
+export type { DoseService, DoseState } from './DoseService';
 export type { FamilySummary } from './family';
 export type { DaySummary, HistoryDay } from './HistoryService';
 export type { MedicationChanges, MedicationService } from './MedicationService';
@@ -74,7 +84,25 @@ const photoStorage = new SupabasePhotoStorage(supabase, (uri) => new File(uri).a
 const photoSync = new PhotoSync(photoStorage, photoService, systemClock);
 /** Sunucudaki fotoğrafların imzalı adresleri (önbellekli). */
 export const photoUrls = new PhotoUrls(photoStorage, systemClock);
-export const notificationService = new NotificationService(Notifications, Platform.OS, systemClock);
+const reminderSettingsStore = new ReminderSettingsStore(userStore);
+// Plan doz kayıtlarını telefondan okur: onaylanan dozun ikinci hatırlatması kurulmaz (ADR-031).
+export const notificationService = new NotificationService(
+  Notifications,
+  Platform.OS,
+  systemClock,
+  {
+    doseLogs: async () => (await local.doseLogs.load()).items,
+    settings: () => reminderSettingsStore.load(),
+  },
+);
+export const reminderSettings = new ReminderSettingsService(
+  reminderSettingsStore,
+  notificationService,
+);
+/** Uygulama açıkken gelen doz bildirimini seçilen dilde okur (ADR-039). */
+export const doseAnnouncer = new DoseAnnouncer(new SpeechService(), () =>
+  reminderSettingsStore.load(),
+);
 export const syncService = new SyncService({
   local: local.medications,
   localDoseLogs: local.doseLogs,
@@ -102,6 +130,12 @@ const repositories: { medications: MedicationRepository; doseLogs: DoseLogReposi
 };
 export const networkStatus = new ExpoNetworkStatus();
 export const realtimeMedicationChanges = new RealtimeMedicationChanges(supabase);
+const familyAlertsApi = new SupabaseFamilyAlerts(supabase);
+/** Aile Paneli "Son uyarılar" ve "E-posta ile haber ver" (ADR-034). */
+export const familyAlerts = new FamilyAlertsService(familyAlertsApi, systemClock);
+/** Aile üyesine yeni uyarı düşünce haber verir (Realtime). */
+export const subscribeToFamilyAlerts = (caregiverId: string, onChange: () => void) =>
+  familyAlertsApi.subscribe(caregiverId, onChange);
 export const doseCalculator = new DoseCalculator();
 const doseLogRows = new SupabaseDoseLogRows(supabase);
 const deviceStatus = new SupabaseDeviceStatus(supabase);
@@ -137,6 +171,11 @@ export const consentService = new ConsentService(
   systemClock,
 );
 export const historyService = new HistoryService(doseCalculator);
+export const adherenceReports = new AdherenceReportService(doseCalculator);
+export const reportExporter = new PdfExporter();
+/** Aile: yakının rapor verisi (silinmiş ilaçlar dahil) sunucudan. */
+export const familyReportData = (patientId: string, fromDate: string) =>
+  familyServicesFor(patientId).reportData(fromDate);
 export const doseService = new DoseService(
   repositories.doseLogs,
   notificationService,
@@ -151,11 +190,20 @@ export const medicationService = new MedicationService(
   notificationService,
   systemClock,
 );
+/** Telefonun IANA saat dilimi; Intl veremezse null (profile yazılmaz). */
+function deviceTimeZone(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+  } catch {
+    return null;
+  }
+}
 export const authService = new AuthService(
   supabase.auth,
   new ProfileRepository(supabase),
   new ProfileCache(AsyncStorage),
   isSupabaseConfigured(),
+  deviceTimeZone,
 );
 
 /**
@@ -163,6 +211,25 @@ export const authService = new AuthService(
  * eşitleme açılmaz (ADR-021).
  */
 /** Telefondaki etkin hesap: oturum değişince yerel depo, hatırlatmalar ve eşitleme ona geçer. */
+/** Hesap silme (ADR-037): sunucuda fonksiyon, telefonda kullanıcıya özel bütün veri. */
+export const accountDeletion = new AccountDeletionService({
+  api: new SupabaseAccountDeletion(supabase),
+  network: networkStatus,
+  sync: syncService,
+  reminders: notificationService,
+  localData: {
+    photoFiles: async () => {
+      const [active, archived] = await Promise.all([
+        local.medications.load(),
+        local.medications.loadArchived(),
+      ]);
+      return [...active.items, ...archived].map((item) => item.photoFile).filter(Boolean);
+    },
+    removeUserData: (userId) => userStore.removeUserData(userId),
+  },
+  photos: { deletePhoto: async (fileName) => photoService.deletePhoto(fileName) },
+  signOut: () => authService.signOut(),
+});
 export const accountSession = new AccountSession({
   store: userStore,
   device,

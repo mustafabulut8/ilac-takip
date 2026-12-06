@@ -11,6 +11,11 @@ const TONES = {
   warning: { background: Colors.warningSoft, circle: Colors.warningIcon, icon: Colors.text },
   danger: { background: Colors.dangerSoft, circle: Colors.danger, icon: Colors.textOnColor },
   info: { background: Colors.primarySoft, circle: Colors.primary, icon: Colors.textOnColor },
+  neutral: {
+    background: Colors.neutralSoft,
+    circle: Colors.textSecondary,
+    icon: Colors.textOnColor,
+  },
 } as const;
 
 type BannerProps = {

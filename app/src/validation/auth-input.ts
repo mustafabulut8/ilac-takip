@@ -23,13 +23,25 @@ function emailError(email: string): string | undefined {
   return undefined;
 }
 
+/** Kayıtta ve profil düzenlemede aynı ad kuralı (veritabanında da 1–100 karakter). */
+function nameError(value: string) {
+  const name = value.trim();
+  if (!name) return 'Adınızı yazın.';
+  if (name.length > MAX_NAME_LENGTH) return `Ad en fazla ${MAX_NAME_LENGTH} karakter olabilir.`;
+  return undefined;
+}
+
+/** Profil düzenleme: ad geçersizse `name` alanında Türkçe mesajla ValidationError atar. */
+export function validateProfileName(name: string): void {
+  const error = nameError(name);
+  if (error) throw new ValidationError({ name: error });
+}
+
 /** Kayıt bilgilerini denetler; hatalıysa alan alan Türkçe mesajlarla ValidationError atar. */
 export function validateSignUp(input: SignUpInput): void {
   const errors: Partial<Record<SignUpField, string>> = {};
-  const name = input.name.trim();
-  if (!name) errors.name = 'Adınızı yazın.';
-  else if (name.length > MAX_NAME_LENGTH)
-    errors.name = `Ad en fazla ${MAX_NAME_LENGTH} karakter olabilir.`;
+  const name = nameError(input.name);
+  if (name) errors.name = name;
 
   const email = emailError(input.email);
   if (email) errors.email = email;

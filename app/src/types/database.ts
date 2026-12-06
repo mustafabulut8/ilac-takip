@@ -9,6 +9,55 @@ export type Database = {
   };
   public: {
     Tables: {
+      alert_deliveries: {
+        Row: {
+          alert_id: string;
+          attempts: number;
+          caregiver_id: string;
+          channel: string;
+          error: string | null;
+          id: string;
+          seen_at: string | null;
+          sent_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          alert_id: string;
+          attempts?: number;
+          caregiver_id: string;
+          channel: string;
+          error?: string | null;
+          id?: string;
+          seen_at?: string | null;
+          sent_at?: string;
+        };
+        Update: {
+          alert_id?: string;
+          attempts?: number;
+          caregiver_id?: string;
+          channel?: string;
+          error?: string | null;
+          id?: string;
+          seen_at?: string | null;
+          sent_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'alert_deliveries_alert_id_fkey';
+            columns: ['alert_id'];
+            isOneToOne: false;
+            referencedRelation: 'family_alerts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'alert_deliveries_caregiver_id_fkey';
+            columns: ['caregiver_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       care_links: {
         Row: {
           caregiver_id: string;
@@ -17,6 +66,7 @@ export type Database = {
           patient_id: string;
           relation_label: string;
         };
+        ComputedFields: never;
         Insert: {
           caregiver_id: string;
           created_at?: string;
@@ -55,6 +105,7 @@ export type Database = {
           reminders_until: string | null;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           last_synced_at?: string;
           owner_id: string;
@@ -89,6 +140,7 @@ export type Database = {
           status: string;
           taken_at: string | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id: string;
@@ -128,6 +180,51 @@ export type Database = {
           },
         ];
       };
+      family_alerts: {
+        Row: {
+          created_at: string;
+          dose_id: string;
+          id: string;
+          kind: string;
+          medication_id: string;
+          medication_name: string;
+          patient_id: string;
+          scheduled_at: string;
+          taken_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          dose_id: string;
+          id?: string;
+          kind: string;
+          medication_id: string;
+          medication_name: string;
+          patient_id: string;
+          scheduled_at: string;
+          taken_at?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          dose_id?: string;
+          id?: string;
+          kind?: string;
+          medication_id?: string;
+          medication_name?: string;
+          patient_id?: string;
+          scheduled_at?: string;
+          taken_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'family_alerts_patient_id_fkey';
+            columns: ['patient_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       health_consent_events: {
         Row: {
           action: string;
@@ -136,6 +233,7 @@ export type Database = {
           text_version: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           action: string;
           created_at?: string;
@@ -166,6 +264,7 @@ export type Database = {
           id: number;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           attempted_at?: string;
           id?: never;
@@ -197,6 +296,7 @@ export type Database = {
           used_at: string | null;
           used_by: string | null;
         };
+        ComputedFields: never;
         Insert: {
           code: string;
           created_at?: string;
@@ -242,7 +342,7 @@ export type Database = {
           deleted_at: string | null;
           delivered_at: string | null;
           dose: string;
-          duration: Json;
+          duration: NonNullable<Json>;
           form: string;
           id: string;
           location: string;
@@ -251,9 +351,9 @@ export type Database = {
           meal_timing: string;
           name: string;
           owner_id: string;
-          past_plans: Json;
+          past_plans: NonNullable<Json>;
           photo_path: string | null;
-          schedule: Json;
+          schedule: NonNullable<Json>;
           server_updated_at: string;
           start_date: string;
           stock: number;
@@ -261,6 +361,7 @@ export type Database = {
           unit: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           amount: number;
           created_at: string;
@@ -268,7 +369,7 @@ export type Database = {
           deleted_at?: string | null;
           delivered_at?: string | null;
           dose: string;
-          duration: Json;
+          duration: NonNullable<Json>;
           form: string;
           id: string;
           location?: string;
@@ -277,9 +378,9 @@ export type Database = {
           meal_timing: string;
           name: string;
           owner_id: string;
-          past_plans?: Json;
+          past_plans?: NonNullable<Json>;
           photo_path?: string | null;
-          schedule: Json;
+          schedule: NonNullable<Json>;
           server_updated_at?: string;
           start_date: string;
           stock: number;
@@ -294,7 +395,7 @@ export type Database = {
           deleted_at?: string | null;
           delivered_at?: string | null;
           dose?: string;
-          duration?: Json;
+          duration?: NonNullable<Json>;
           form?: string;
           id?: string;
           location?: string;
@@ -303,9 +404,9 @@ export type Database = {
           meal_timing?: string;
           name?: string;
           owner_id?: string;
-          past_plans?: Json;
+          past_plans?: NonNullable<Json>;
           photo_path?: string | null;
-          schedule?: Json;
+          schedule?: NonNullable<Json>;
           server_updated_at?: string;
           start_date?: string;
           stock?: number;
@@ -330,24 +431,52 @@ export type Database = {
           },
         ];
       };
+      notification_preferences: {
+        Row: {
+          email_alerts: boolean;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          email_alerts?: boolean;
+          user_id: string;
+        };
+        Update: {
+          email_alerts?: boolean;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notification_preferences_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profiles: {
         Row: {
           ad: string;
           id: string;
           olusturma_zamani: string;
           rol: string;
+          time_zone: string | null;
         };
+        ComputedFields: never;
         Insert: {
           ad: string;
           id: string;
           olusturma_zamani?: string;
           rol: string;
+          time_zone?: string | null;
         };
         Update: {
           ad?: string;
           id?: string;
           olusturma_zamani?: string;
           rol?: string;
+          time_zone?: string | null;
         };
         Relationships: [];
       };
@@ -357,10 +486,30 @@ export type Database = {
     };
     Functions: {
       create_invite_code: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           code: string;
           expires_at: string;
+        }[];
+      };
+      family_alert_patients: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          last_synced_at: string;
+          name: string;
+          patient_id: string;
+          since: string;
+          time_zone: string;
+        }[];
+      };
+      family_alert_recipients: {
+        Args: { p_patient: string };
+        Returns: {
+          caregiver_id: string;
+          email: string;
+          email_alerts: boolean;
+          emails_today: number;
+          linked_at: string;
         }[];
       };
       grant_health_consent: {
@@ -387,7 +536,20 @@ export type Database = {
           status: string;
         }[];
       };
-      withdraw_health_consent: { Args: never; Returns: undefined };
+      skip_dose: {
+        Args: {
+          p_id: string;
+          p_medication_id: string;
+          p_scheduled_date: string;
+          p_scheduled_time: string;
+        };
+        Returns: boolean;
+      };
+      undo_dose: { Args: { p_amount: number; p_id: string }; Returns: boolean };
+      withdraw_health_consent: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;

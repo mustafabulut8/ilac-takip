@@ -55,14 +55,25 @@ const stateSchema = z.object({ ownerId: z.string(), cursor: z.string().nullable(
  * Değişen liste dinleyicilere (ekran durumu) bildirilir.
  */
 export class SyncService {
+  /**
+   * Kuyruğa giriş olunca bu kadar beklenir; art arda değişiklikler (onay + stok, sihirbazın
+   * kaydı) tek eşitlemede gider.
+   */
+  static readonly COALESCE_MS = 500;
+  /** Çıkışta ve durdurmada eşitleme en fazla bu kadar beklenir; sunucu yanıt vermese de çıkış takılmaz. */
+  static readonly FLUSH_TIMEOUT_MS = 5000;
+
   private readonly deps: SyncDependencies;
   private ownerId: string | null = null;
   private enabled = false;
   private running: Promise<void> | null = null;
+  private pending: ReturnType<typeof setTimeout> | null = null;
   private readonly listeners = new Set<Listener>();
 
   constructor(deps: SyncDependencies) {
     this.deps = deps;
+    // Doz onayı, atlama, geri alma ve ilaç değişikliği beklemeden sunucuya gitsin.
+    deps.outbox.onEnqueue(() => this.requestRun());
   }
 
   setOwner(ownerId: string | null) {
@@ -82,9 +93,38 @@ export class SyncService {
     this.enabled = true;
   }
 
+  /**
+   * Eşitlemeyi kapatır. Süren eşitleme sıradaki girişe geçmez; o anki gönderim en fazla
+   * `FLUSH_TIMEOUT_MS` beklenir. Gönderilemeyen giriş kuyrukta kalır.
+   */
   async stop() {
     this.enabled = false;
-    await this.running;
+    this.cancelPending();
+    await this.withinTimeout(this.running);
+  }
+
+  /**
+   * Çıkıştan önce kuyruğu göndermeyi dener (en fazla `FLUSH_TIMEOUT_MS`) ve kuyrukta kalan
+   * giriş sayısını döner. Kalanlar silinmez; aynı kişi yeniden girince gönderilir.
+   */
+  async flush(): Promise<number> {
+    this.cancelPending();
+    if (this.isEnabled()) await this.withinTimeout(this.run());
+    return (await this.deps.outbox.entries()).length;
+  }
+
+  /**
+   * Kısa birleştirme süresinden sonra eşitler. Süre içinde gelen her değişiklik süreyi
+   * yeniden başlatır. Eşitleme sürüyorsa yeni giriş onun listesinde olmayabilir; bu yüzden
+   * o bitince bir kez daha çalışılır.
+   */
+  requestRun() {
+    if (!this.isEnabled()) return;
+    this.cancelPending();
+    this.pending = setTimeout(() => {
+      this.pending = null;
+      void this.runAfterCurrent();
+    }, SyncService.COALESCE_MS);
   }
 
   subscribe(listener: Listener) {
@@ -97,6 +137,8 @@ export class SyncService {
   /** Çalışan eşitleme varsa ona katılır. Hata fırlatmaz; kuyruk bir sonrakinde yeniden denenir. */
   run(): Promise<void> {
     if (!this.isEnabled()) return Promise.resolve();
+    // Yeni başlayan eşitleme o ana kadar kuyruğa girenleri de gönderir.
+    if (!this.running) this.cancelPending();
     this.running ??= this.runOnce().finally(() => {
       this.running = null;
     });
@@ -119,6 +161,26 @@ export class SyncService {
       await this.deps.outbox.enqueue({ kind: 'dose', log, amount: 0 });
     }
     await this.run();
+  }
+
+  private async runAfterCurrent() {
+    await this.running;
+    await this.run();
+  }
+
+  private async withinTimeout(work: Promise<void> | null) {
+    if (!work) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, SyncService.FLUSH_TIMEOUT_MS);
+    });
+    await Promise.race([work, timeout]);
+    clearTimeout(timer);
+  }
+
+  private cancelPending() {
+    if (this.pending) clearTimeout(this.pending);
+    this.pending = null;
   }
 
   private async runOnce() {
@@ -144,7 +206,8 @@ export class SyncService {
         await this.send(remote, entry);
       } catch (error) {
         if (!(error instanceof StaleWriteError)) throw error;
-        const old = await this.applyLocally(entry.kind === 'dose' ? '' : entry.id, error.current);
+        const id = entry.kind === 'dose' || entry.kind === 'doseUndone' ? '' : entry.id;
+        const old = await this.applyLocally(id, error.current);
         if (old) changed.push(old);
       }
       await this.deps.outbox.remove(entry);
@@ -154,6 +217,7 @@ export class SyncService {
 
   private async send(remote: RemoteMedications, entry: OutboxEntry) {
     if (entry.kind === 'dose') return this.deps.api.recordDose(entry.log, entry.amount);
+    if (entry.kind === 'doseUndone') return this.deps.api.undoDose(entry.log, entry.amount);
     if (entry.kind === 'medicationDeleted') return remote.remove(entry.id, entry.at);
     const medication = (await this.deps.local.load()).items.find((item) => item.id === entry.id);
     // Bu arada telefonda silindiyse silme kaydı ayrıca gönderilir.

@@ -66,3 +66,19 @@ export function formatMinutes(minutes: number) {
   const rest = total % 60;
   return rest === 0 ? `${hours} saat` : `${hours} saat ${rest} dakika`;
 }
+
+/** Sayının okunuşunun son sesine göre bulunma eki: bir → de, üç → te, altı → da, kırk → ta. */
+const UNIT_SUFFIX = ['da', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'];
+const TEN_SUFFIX = ['da', 'da', 'de', 'da', 'ta', 'de'];
+
+/**
+ * Saatin Türkçe bulunma ekiyle yazımı: "06:30'da", "07:00'de", "08:15'te". Ek, saatin
+ * okunuşundaki son sözcüğe uyar: dakika sıfırsa saate ("yedi"), değilse dakikaya ("otuz").
+ */
+export function clockWithLocative(time: string) {
+  const { hour, minute } = parseTime(time);
+  const spoken = minute === 0 ? hour : minute;
+  const suffix =
+    spoken % 10 === 0 ? (TEN_SUFFIX[spoken / 10] ?? 'da') : (UNIT_SUFFIX[spoken % 10] ?? 'da');
+  return `${time}'${suffix}`;
+}

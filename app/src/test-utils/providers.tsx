@@ -19,13 +19,17 @@ export function makeMedicationsHarness(
   const storage = new FakeStorage();
   storage.medications = medications;
   storage.doseLogs = doseLogs;
-  const snoozes = { cancelSnooze: jest.fn().mockResolvedValue(undefined) };
+  const snoozes = {
+    cancelSnooze: jest.fn().mockResolvedValue(undefined),
+    sync: jest.fn().mockResolvedValue(undefined),
+  };
   const services = {
     medications: {
       load: () => storage.load(),
       add: jest.fn().mockResolvedValue({ medications, notice: 'İlaç kaydedildi' }),
       update: jest.fn().mockResolvedValue({ medications, notice: 'Değişiklik kaydedildi' }),
       remove: jest.fn().mockResolvedValue({ medications: [], notice: 'İlaç silindi' }),
+      loadArchived: jest.fn().mockResolvedValue([]),
     },
     doses: new DoseService(storage.doseLogRepository, snoozes, new DoseCalculator(), now),
   };

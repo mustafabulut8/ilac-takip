@@ -6,10 +6,23 @@ import { AppText } from './app-text';
 import { Card } from './card';
 import { Pill } from './pill';
 
-type AdherenceCardProps = { adherence: number | null; missed: number; isCurrentWeek: boolean };
+type AdherenceCardProps = {
+  adherence: number | null;
+  missed: number;
+  /** Atlanan doz sayısı; sıfırsa gösterilmez. */
+  skipped?: number;
+  isCurrentWeek: boolean;
+};
 
-/** Haftalık uyum: alınan / (alınan + kaçırılan). Bekleyen dozlar hesaba katılmaz. */
-export function AdherenceCard({ adherence, missed, isCurrentWeek }: AdherenceCardProps) {
+/**
+ * Haftalık uyum: alınan / (alınan + kaçırılan + atlanan). Bekleyen dozlar hesaba katılmaz.
+ */
+export function AdherenceCard({
+  adherence,
+  missed,
+  skipped = 0,
+  isCurrentWeek,
+}: AdherenceCardProps) {
   const week = isCurrentWeek ? 'Bu hafta' : 'O hafta';
   if (adherence === null) {
     return (
@@ -29,6 +42,13 @@ export function AdherenceCard({ adherence, missed, isCurrentWeek }: AdherenceCar
           color={missed > 0 ? Colors.danger : Colors.success}
           background={missed > 0 ? Colors.dangerSoft : Colors.successSoft}
         />
+        {skipped > 0 && (
+          <Pill
+            label={`Atlanan doz: ${skipped}`}
+            color={Colors.textSecondary}
+            background={Colors.neutralSoft}
+          />
+        )}
       </View>
       <View
         style={styles.track}

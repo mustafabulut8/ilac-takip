@@ -1,4 +1,4 @@
-import type { DoseLog, Medication } from '@/models';
+import type { ArchivedMedication, DoseLog, Medication } from '@/models';
 
 /** Okunan kayıtlar ve kullanıcıya gösterilecek Türkçe uyarılar (bozuk veri gibi). */
 export type Loaded<T> = {
@@ -15,7 +15,10 @@ export interface MedicationRepository {
   load(): Promise<Loaded<Medication>>;
   add(medication: Medication): Promise<void>;
   update(medication: Medication): Promise<void>;
+  /** İlacı listeden kaldırır; doz geçmişi için silinmiş ilaçlar arasında saklanır. */
   remove(id: string): Promise<void>;
+  /** Silinmiş ilaçlar (son hâlleri ve silinme anları); Geçmiş ve rapor için. */
+  loadArchived(): Promise<ArchivedMedication[]>;
 }
 
 /** Doz onaylarının deposu. Yalnızca alınan dozlar kaydedilir (kararlar.md, ADR-012). */
@@ -26,4 +29,6 @@ export interface DoseLogRepository {
    * ya hiçbiri. Biri yazılıp diğeri kaybolursa stok ile geçmiş birbirini tutmaz.
    */
   recordDose(log: DoseLog, medication: Medication): Promise<void>;
+  /** Kaydı siler ve ilacın (geri eklenmiş) stoğunu aynı işlemde yazar ("Geri al"). */
+  removeDose(log: DoseLog, medication: Medication): Promise<void>;
 }

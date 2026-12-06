@@ -4,14 +4,22 @@ import { Colors, Radius } from '@/constants/theme';
 
 import { AppText } from './app-text';
 import { Card } from './card';
+import { IconButton } from './icon-button';
 
 /** Adın ilk harfi (Türkçe büyük harfle); ad yoksa boş. */
 function initialOf(name?: string) {
   return name?.trim().charAt(0).toLocaleUpperCase('tr-TR') ?? '';
 }
 
-/** Ayarlar'ın üstündeki hesap kartı: baş harf, ad ve e-posta (Stitch 19). */
-export function ProfileCard({ name, email }: { name?: string; email?: string }) {
+type ProfileCardProps = {
+  name?: string;
+  email?: string;
+  /** Verilirse kalem düğmesi gösterilir (Profil düzenleme). */
+  onEdit?: () => void;
+};
+
+/** Ayarlar'ın üstündeki hesap kartı: baş harf, ad, e-posta ve düzenleme (Stitch 19). */
+export function ProfileCard({ name, email, onEdit }: ProfileCardProps) {
   return (
     <Card style={styles.profile}>
       <View style={styles.avatar}>
@@ -26,6 +34,15 @@ export function ProfileCard({ name, email }: { name?: string; email?: string }) 
         {/* E-posta kısaltılmaz; uzunsa alt satıra geçer (2. tur farkları). */}
         <AppText color={Colors.textSecondary}>{email ?? ''}</AppText>
       </View>
+      {onEdit && (
+        <IconButton
+          icon="edit"
+          accessibilityLabel="Profili düzenle"
+          color={Colors.primary}
+          background={Colors.primarySoft}
+          onPress={onEdit}
+        />
+      )}
     </Card>
   );
 }

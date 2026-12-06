@@ -27,13 +27,18 @@ function fakeService(session: unknown = SESSION) {
     signOut: jest.fn().mockResolvedValue(undefined),
     resetPassword: jest.fn().mockResolvedValue(undefined),
     updateRole: jest.fn().mockResolvedValue({ ...SADE, role: 'aile' }),
+    updateName: jest.fn().mockResolvedValue({ ...SADE, name: 'Ayşe Yılmaz' }),
   };
   return { service, emit: (next: unknown) => emit(next) };
 }
 
+const mockDeletion = { deleteAccount: jest.fn() };
+
 async function setup(fake = fakeService()) {
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <AuthProvider service={fake.service}>{children}</AuthProvider>
+    <AuthProvider service={fake.service} deletion={mockDeletion}>
+      {children}
+    </AuthProvider>
   );
   const hook = await renderHook(() => useAuth(), { wrapper });
   await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
@@ -108,6 +113,10 @@ describe('AuthProvider', () => {
     await act(() => result.current.updateRole('aile'));
     expect(result.current.homeRoute).toBe('/aile');
 
+    await act(() => result.current.updateName('ayşe yılmaz'));
+    expect(service.updateName).toHaveBeenCalledWith('ayşe yılmaz');
+    expect(result.current.profile?.name).toBe('Ayşe Yılmaz');
+
     await act(() => result.current.resetPassword('a@b.co'));
     expect(service.resetPassword).toHaveBeenCalledWith('a@b.co');
 
@@ -133,5 +142,33 @@ describe('AuthProvider', () => {
     await expect(renderHook(() => useAuth())).rejects.toThrow(
       'useAuth, AuthProvider içinde kullanılmalıdır.',
     );
+  });
+
+  it('hesap silinince oturum ve profil boşalır, "Hesabınız silindi" bilgisi verilir (ADR-037)', async () => {
+    mockDeletion.deleteAccount.mockReset().mockResolvedValue(undefined);
+    const { result } = await setup(fakeService({ user: { id: 'u1', email: 'ayse@ornek.com' } }));
+    await waitFor(() => expect(result.current.profile).not.toBeNull());
+    await act(() => result.current.deleteAccount('Gizli-123'));
+    expect(mockDeletion.deleteAccount).toHaveBeenCalledWith({
+      userId: 'u1',
+      email: 'ayse@ornek.com',
+      password: 'Gizli-123',
+    });
+    expect(result.current.session).toBeNull();
+    expect(result.current.profile).toBeNull();
+    expect(result.current.homeRoute).toBe('/hos-geldiniz');
+    expect(result.current.accountDeleted).toBe(true);
+
+    await act(() => result.current.signIn('yeni@ornek.com', 'x'));
+    expect(result.current.accountDeleted).toBe(false);
+  });
+
+  it('silme başarısızsa oturum yerinde kalır', async () => {
+    mockDeletion.deleteAccount.mockReset().mockRejectedValue(new Error('500'));
+    const { result } = await setup(fakeService({ user: { id: 'u1', email: 'ayse@ornek.com' } }));
+    await waitFor(() => expect(result.current.profile).not.toBeNull());
+    await expect(act(() => result.current.deleteAccount('x'))).rejects.toThrow('500');
+    expect(result.current.session).not.toBeNull();
+    expect(result.current.accountDeleted).toBe(false);
   });
 });

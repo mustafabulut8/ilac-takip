@@ -1,8 +1,55 @@
 # İlerleme
 
-**Son güncelleme:** 2 Aralık 2026
+**Son güncelleme:** 6 Aralık 2026
 
-## Bugün Tamamlananlar (2 Aralık)
+## Bugün Tamamlananlar (5 Aralık)
+
+### 3. parça (dal `feature/tur3`, plan `docs/tur3-plan.md`, ADR-030…039)
+
+- **Doz zamanlaması, "Geri al", çok erken sorusu (A, ADR-030):** zamanlama saklanmıyor, onay anından hesaplanıyor; 2 saatten erken onayda soru; 10 saniye soru sormadan, sonra gün içinde onayla "Geri al"; erken alınan dozun saatinde "Tekrar almayın" bildirimi.
+- **İkinci hatırlatma ve bildirim ayarları (B, ADR-031):** 30 dakika sonra, varsayılan açık; Ayarlar > Bildirimler.
+- **"Bu dozu atla" (C, ADR-032):** Sade ve Standart; stok değişmez, uyumda paydada.
+- **Sunucu görevi (D, ADR-033):** pg_cron + Edge Function `aile-bildirimi`; kurallar uygulamadan kopyalanıyor (`npm run paylas`); hastanın saat dilimi (`WallClock`).
+- **Kanallar ve e-posta (E–F, ADR-034):** panel ("Son uyarılar", "Gördüm") ve e-posta (Resend); yarım kalan dağıtım sonraki çalışmada tamamlanıyor, başarısız e-posta 3 kez deneniyor. Resend anahtarı 6 Aralık'ta girildi.
+- **Doktor için PDF raporu (G, ADR-035):** 7 gün, 30 gün, 3 ay veya özel dönem; alınan, kaçırılan, atlanan sayıları ayrı; aile de oluşturabiliyor.
+- **Silinen ilacın dozları Geçmiş'te (H, ADR-036):** 2 Aralık'ta düzeltilmişti.
+- **Hesap silme (I, ADR-037):** Edge Function `hesabi-sil`; şifreyle yeniden doğrulama; önce fotoğraflar, sonra kullanıcı. Bulunan hata: yakınına ilaç eklemiş aile üyesinin hesabı silinemiyordu (`created_by` boşalırken tetikleyici "sahip değiştirme" sanıyordu); düzeltildi, RLS testiyle doğrulandı.
+- **Profil düzenleme ve saat dilimi (J, ADR-038).**
+- **Dokümanlar:** UML 01a, 01b, 02a, 02c, 02e, 02f, 04b, 04c, 05, 06 ve 07 kodla eşitlendi; 3. parçanın «planlanan» etiketleri kaldırıldı (kalanlar 4–5. parça ve WhatsApp).
+- **Testler:** Jest 955, Deno 15, RLS 58 (gerçek projeye karşı).
+- **Sesli bildirim (M, ADR-039):** Ayarlar > Bildirimler > "Bildirim sesi" (Türkçe / English / Standart ses, varsayılan Türkçe). İlk ve ikinci hatırlatma "İlaç vakti" sesini çalıyor, "Tekrar almayın" standart sesi. Uygulama açıkken ilacın adı, dozu ve aç/tok bilgisi seçilen dilde okunuyor (expo-speech). Android için her sese ayrı kanal.
+- **Yeni yerel paketler:** `expo-print`, `expo-sharing`, `expo-speech`; telefonda denemek için yeni geliştirme derlemesi gerekir.
+
+### 6 Aralık: simülatör denemesinden çıkan düzeltmeler
+
+- **Bulgu:** Simülatörde onaylanan çok erken doz sunucuya hiç gitmedi; doz kuyrukta kalmış, ardından hesap değiştirilince eşitleme durmuştu. Bu yüzden aile uyarısı, e-posta ve paneldeki etiket çıkmadı (veritabanı ve simülatördeki yerel depo okunarak kanıtlandı).
+- **Düzeltme (TDD):** değişiklik kuyruğa girince 500 ms içinde tek eşitleme; çıkışta kuyruk en fazla 5 saniye gönderilmeye çalışılıyor, kalan varsa çıkış onayında sayısı yazıyor (ADR-022 eki).
+- **Panel:** "Çok erken alındı" kırmızı ve rozetli, "Erken" ve "Geç" kahverengi; çok erken için kart yalnızca "Son uyarılar"da.
+- **E-posta:** Resend hesabı musbulut04@gmail.com ile açıldı; alan adı doğrulanmadan yalnızca bu adrese e-posta gider.
+
+### 6 Aralık: elle deneme ve iki ekleme
+
+- **Elle deneme:** 3. parçanın tamamı simülatör (aile) ve gerçek telefon (sade, Release) ile denendi, hepsi başarılı: kaçırılan doz (ses, ikinci hatırlatma, kırmızı kart, "Son uyarılar", e-posta), çok erken (soru, "Geri al", kırmızı etiket, e-posta), atla, uygulama açıkken sesli okuma, PDF, profil.
+- **"Dinle" düğmesi (ADR-039 eki):** Sade ana ekrandaki ilaç kartında, İlaç zamanı ekranında ve Bugün'deki her doz satırında; ad, doz, aç/tok ve saat seçilen bildirim dilinde okunuyor ("Standart ses"te Türkçe). Metnin tek kaynağı `doseSpeech`.
+- **Atlanan doz aileye bilgi olarak (ADR-040):** "Son uyarılar"da gri kart, e-posta yok. Migration `20261206120000_skipped_alerts.sql`.
+- **Testler:** Jest 993, Deno 16, RLS 58.
+
+### Kendi ses kaydını koyma
+
+Geçici sesler macOS `say` ile üretildi. Kendi kaydını aynı adla değiştir; biçim mono, 44,1 kHz, 16 bit PCM WAV ve 30 saniyeden kısa olmalı (`src/__tests__/notification-sounds.test.ts` denetler):
+
+```bash
+cd app
+afconvert -f WAVE -d LEI16@44100 -c 1 ~/Desktop/kayit-tr.m4a assets/sounds/ilac_vakti_tr.wav
+afconvert -f WAVE -d LEI16@44100 -c 1 ~/Desktop/kayit-en.m4a assets/sounds/medicine_time_en.wav
+afinfo assets/sounds/ilac_vakti_tr.wav   # 1 ch, 44100 Hz, Int16 ve süre
+npm run kontrol
+npx expo prebuild -p ios --clean && npx expo run:ios   # ses dosyası uygulamaya gömülür
+```
+
+Telefonda iOS eski sesi önbellekte tutabilir; değişmezse uygulamayı silip yeniden kur.
+
+## Önceki Tamamlananlar (2 Aralık)
 
 ### Rapor 7. bölüm (UML) ve ad düzeltmesi
 
@@ -129,26 +176,30 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 
 ## Bilinen Eksikler
 
-- 1. tur simülatörde yalnızca görüntü olarak denendi; dokunma, kamera, bildirim, titreşim ve Android elle denenmedi.
-- Silinen ilacın dozları Geçmiş'te görünmez (kayıtlar durur, ilaç adı yok).
+- 1. tur simülatörde yalnızca görüntü olarak denendi. 6 Aralık'ta gerçek iPhone'da (Release) dokunma, bildirim (ses, ikinci hatırlatma) ve doz onayı denendi; kamera, titreşim ve Android hâlâ elle denenmedi.
+- ~~Silinen ilacın dozları Geçmiş'te görünmez.~~ 2 Aralık'ta düzeltildi (ADR-036).
 - iOS 64 bildirim sınırı: uzun ve çok saatli kürün son günleri ancak uygulama açılınca kurulur. Son bildirim "Uygulamayı açın" der; aile 48 saat kala uyarılır (ADR-026).
-- 6 ekran tasarlanacak (`arayuz-tasarimi.md`).
 - #3 uçak modu testi yapılmadı. Issue açık ve panoda Yapılıyor sütununda.
 - Kullanılmayan paketler henüz kaldırılmadı (`moduler-yapi.md` → Temizlenecek paketler).
 - **Şifre sıfırlama yarım:** Bağlantı e-postayla gidiyor ama yeni şifre Supabase'in varsayılan sayfasında belirleniyor; uygulama içi "yeni şifre" ekranı sonra yapılacak.
 - **Arka plan eşitlemesi simülatörde çalışmaz:** iOS simülatörü arka plan görevini çalıştırmaz; gerçek telefonda denenmeli.
 - **Eski yerel fotoğraf dosyası:** Aile fotoğrafı değiştirince yaşlının telefonundaki eski dosya kullanılmaz ama silinmez.
-- **"Hesabımı sil" "Yakında":** Silme işi sunucu tarafında (Edge Function) yapılmalı; sonraki parçada.
-- **Kaçırılan doz uyarısı yalnızca panel açıkken (3. parçaya):** Aile Paneli'ndeki kırmızı kart, panel açıldığında mevcut doz kurallarıyla (`DoseCalculator`, 30 dakika) hesaplanıyor (`FamilyDashboardService`). Uygulama kapalıyken sunucu taraflı tespit ve aileye e-posta 3. parçada gelecek; kodda `services/family.ts` ve `app/aile.tsx` bu notu taşıyor.
-- **Ad düzenleme ekranı yok:** Ad yalnızca kayıtta yazılıyor. Profil düzenleme eklenince yeni ad da `formatPersonName` (`utils/name.ts`) ile biçimlendirilip saklanmalı.
-- **Sade modda yapılmayanlar:** "Bu dozu atla" onayı ve profil düzenleme (kalem) bu parçada yok.
+- ~~"Hesabımı sil" "Yakında".~~ 5 Aralık'ta eklendi (Edge Function `hesabi-sil`, ADR-037).
+- ~~Kaçırılan doz uyarısı yalnızca panel açıkken.~~ 5 Aralık'ta sunucu görevi eklendi (ADR-033, ADR-034).
+- ~~Ad düzenleme ekranı yok.~~ 5 Aralık'ta Ayarlar > hesap kartındaki kalemle eklendi (`profil.tsx`, `AuthService.updateName`).
+- ~~Sade modda yapılmayanlar: "Bu dozu atla" ve profil düzenleme.~~ 3. parçada eklendi.
+- **Bir kez başarısız olan RLS testi (5 Aralık'ta araştırıldı, yeniden üretilemedi):** 2 Aralık'ta `rls-tests/adapters.test.ts` → "doz iki kez gönderilse de stok bir kez düşer" bir kez başarısız olmuştu; hata mesajı kaydedilmemişti. Araştırma: o tarihten sonraki kayıtlı 10 tam çalıştırmanın (normal sırayla) hiçbirinde düşmedi. Test kendi verisini kullanıyor (benzersiz ilaç kimliği, dosya başında kendi rızası); `record_dose` ve `undo_dose` stoğu `updated_at`'e dokunmadan değiştirdiği için "son yazan kazanır" tetikleyicisi bu güncellemeleri atlamıyor. Aynı araştırmada gerçek bir sıra bağımlılığı bulundu ve düzeltildi: yeni `account-deletion.test.ts`, A'nın rızasının olduğunu varsayıyordu; `adapters.test.ts` ve `rls.test.ts` sonda rızayı geri aldığı ve dosyaların sırası sabit olmadığı için takımın tamamında `consent_required` ile düştü (kayıttaki hata). Dosya artık rızayı kendisi verip geri alıyor. Doğrulanmamış açıklama: 2 Aralık'taki çalıştırma `skip_dose`/`undo_dose` migration'ı gönderildikten hemen sonra, bu RPC'leri ilk kez çağıran testti; sunucunun şema önbelleğinin henüz yenilenmemiş olması mümkün. Kanıt olmadığı için kesin sayılmadı. Not: `--randomize` bu takım için uygun değil; `rls.test.ts`'teki testler bilerek sıralı (önce eşleşme, sonra okuma), karıştırılınca 16 test düşer. Test yeniden düşerse mesaj `app/.test-logs/`'ta olacak.
 - **Bildirim izni artık kendiliğinden sorulmuyor:** Kayıttan sonraki Bildirim İzni ekranında veya ana ekrandaki "İzin ver" düğmesiyle soruluyor. 1. turdan kalan, oturumu olmayan kullanıcı da önce hesap açacak.
+- **Resend alan adı doğrulanmadı:** Anahtar girildi (6 Aralık) ama alan adı doğrulanmadan Resend yalnızca hesabı açan adrese (musbulut04@gmail.com) gönderebilir; başka aile üyesine giden e-posta 403 ile düşer (ADR-034).
+- **İngilizce okumada doz Türkçe:** Doz metni ("1 tablet") girildiği gibi okunur (ADR-039).
+- **Sesli bildirim simülatörde sınırlı:** Simülatör bildirim sesini çalar ama sessiz mod düğmesi ve kilit ekranı davranışı gerçek telefonda denenmeli.
+- **Yarım dağıtım penceresi 6 saat:** Sunucu görevi 6 saatten uzun durursa o süreden eski uyarılar e-postayla gitmez; panelde son 24 saat görünür (ADR-034).
 
 ## Elle Test Listesi
 
 1. Eski sürümdeki ilaçlarla aç: ilaçlar, stok ve geçmiş aynı mı?
 2. Sihirbazla tablet (yarım), şurup ve belirli günlü/süreli birer ilaç ekle; fotoğraf çekince 2. adıma geçiyor mu?
-3. Bildirim gelince dokun, onayla: stok yarım düşüyor mu, sıradaki ilaç doğru mu?
+3. Bildirim gelince dokun, onayla: stok yarım düşüyor mu, sıradaki ilaç doğru mu? *(6 Aralık, gerçek iPhone: bildirim geldi ve doz onaylandı; yarım stok ayrıca denenmedi.)*
 4. "10 dakika sonra hatırlat"a bas, uygulamayı kapat; bildirim gelince doğru doz açılıyor mu? Onayladıktan sonra ikinci bildirim gelmemeli.
 5. İlacın saatini değiştir: Geçmiş'teki önceki günler aynı kalmalı.
 6. İlaç sil: onay soruyor ve bildirimi susuyor mu?
@@ -158,17 +209,20 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 9. **Hesap (2. tur, 1. parça):** Üç rolle birer kayıt; çıkış; yeniden giriş; yanlış şifre; internet kapalıyken giriş ("İnternet bağlantısı yok") ve internet kapalıyken uygulamayı açma (doğru ana ekran açılmalı).
 10. **Sade mod:** Doz saati gelmeden, geçince ("Saati geçti") ve hepsi alınınca (14) ekranları; büyük onay düğmesi stoğu düşürüyor mu?
 11. ~~**Aile (2. tur, 2. parça):** Telefon (sade) ve simülatör (aile) ile birlikte~~ 28 Kasım'da denendi. Kalan: gerçek telefonda arka plan eşitlemesi ve fotoğraf.
+12. ~~**3. parça:** profil düzenleme; ikinci hatırlatma ve "Tekrar almayın"; atla ve "Geri al" (10 sn ve gün içinde); çok erken sorusu; aile "Son uyarılar" ve "Gördüm"; e-posta tercihi; PDF raporu (Son 30 gün, özel dönem); deneme hesabıyla "Hesabımı sil" (yanlış şifre, uçak modu, başarılı silme); bildirim sesi (Türkçe, English, Standart; "Tekrar almayın" standart ses; uygulama açıkken sesli okuma).~~ 6 Aralık'ta simülatör (aile) ve gerçek telefon (sade, Release) ile denendi; hepsi başarılı.
 
 ## Yarın Yapılacaklar
 
 1. ~~**Rapor 7. bölüm (UML)**~~ 2 Aralık'ta tamamlandı.
-2. **3. parça** (yol haritasının b maddesi): doz zamanlamasından başlanacak.
+2. ~~**3. parça**~~ 5 Aralık'ta kodda tamamlandı, 6 Aralık'ta elle denendi; `v0.6-tur3` etiketiyle main'e birleştirildi.
+3. ~~**Resend anahtarı**~~ 6 Aralık'ta girildi; e-posta musbulut04@gmail.com'a geldi.
+4. ~~**Sesli bildirim**~~ 5 Aralık'ta eklendi; kendi ses kayıtlarını koy (yukarıdaki komut).
 
 ## Yol Haritası
 
 **a. ~~Rapor 7. bölüm (UML).~~** Tamamlandı (2 Aralık, `docs/uml/`, 19 diyagram).
 
-**b. 3. parça:**
+**b. ~~3. parça~~ (5 Aralık'ta kodda tamamlandı, `docs/tur3-plan.md`):**
 
 - **Doz zamanlaması:** zamanında (±30 dk), erken (30 dk–2 saat), çok erken (2 saatten fazla), geç (30 dakikadan fazla).
   - Çok erken onayda kullanıcıya sorulur.

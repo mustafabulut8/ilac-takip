@@ -1,6 +1,6 @@
 # 7. ER diyagramı: Supabase veritabanı
 
-Diyagram, `supabase/migrations/` altındaki migration'lardan çıkarılan veritabanı şemasını gösteriyor. Rapordaki 8. bölümde de kullanılacak. Her kullanıcının `auth.users` ile bire bir eşleşen bir `profiles` satırı var; rolü (`rol`: sade, standart, aile) burada tutuluyor. `medications` ve `dose_logs` ilacın sahibine (`owner_id`) bağlı. `dose_logs.id`, ilaç kimliği + tarih + saat olarak denetleniyor (`dose_logs_id_matches`); bu yüzden aynı doz iki kez yazılamıyor. `medications.delivered_at` "telefona ulaştı" bilgisini, `deleted_at` yumuşak silmeyi, `server_updated_at` eşitleme imlecini taşıyor. Aile bağlantısı `care_links` tablosunda iki profil arasında kuruluyor: `caregiver_id` aile üyesi, `patient_id` yakın; aynı çift bir kez bulunabiliyor. `invite_codes` ve `invite_attempts` eşleştirmeyi ve deneme sınırını (ADR-023), `health_consent_events` rıza geçmişini (ADR-021), `device_status` ise `reminders_until` bilgisini (ADR-026) tutuyor. Bütün tablolarda RLS açık. Silme `on delete cascade` ile profilden aşağı iniyor; `created_by` ve `used_by` ise `set null` oluyor. Fotoğraflar Storage'daki `medication-photos` kovasında; `photo_path`, sahibin kimliğiyle başlamak zorunda.
+Diyagram, `supabase/migrations/` altındaki migration'lardan çıkarılan veritabanı şemasını gösteriyor. Rapordaki 8. bölümde de kullanılacak. Her kullanıcının `auth.users` ile bire bir eşleşen bir `profiles` satırı var; rolü (`rol`: sade, standart, aile) burada tutuluyor. `medications` ve `dose_logs` ilacın sahibine (`owner_id`) bağlı. `dose_logs.id`, ilaç kimliği + tarih + saat olarak denetleniyor (`dose_logs_id_matches`); bu yüzden aynı doz iki kez yazılamıyor. `medications.delivered_at` "telefona ulaştı" bilgisini, `deleted_at` yumuşak silmeyi, `server_updated_at` eşitleme imlecini taşıyor. Aile bağlantısı `care_links` tablosunda iki profil arasında kuruluyor: `caregiver_id` aile üyesi, `patient_id` yakın; aynı çift bir kez bulunabiliyor. `invite_codes` ve `invite_attempts` eşleştirmeyi ve deneme sınırını (ADR-023), `health_consent_events` rıza geçmişini (ADR-021), `device_status` ise `reminders_until` bilgisini (ADR-026) tutuyor. 3. parçada `profiles.time_zone` (telefonun saat dilimi, ADR-038), sunucu görevinin bulduğu olaylar için `family_alerts` (`unique (patient_id, dose_id, kind)` bir olayı bir kez yazar, ADR-033), aile üyesi × kanal başına teslimat için `alert_deliveries` (`seen_at` "Gördüm", `attempts` e-posta denemesi, ADR-034) ve e-posta tercihi için `notification_preferences` eklendi. Bütün tablolarda RLS açık. Silme `on delete cascade` ile profilden aşağı iniyor; `created_by` ve `used_by` ise `set null` oluyor. Hesap silmede (ADR-037) kullanıcı silinince bütün bu satırlar gidiyor; aile üyesinin yakınına eklediği ilaç kalıyor, yalnızca `created_by` boşalıyor. Fotoğraflar Storage'daki `medication-photos` kovasında; `photo_path`, sahibin kimliğiyle başlamak zorunda.
 
 Çıktı: [`cikti/07-er-veritabani.svg`](cikti/07-er-veritabani.svg), [`cikti/07-er-veritabani.png`](cikti/07-er-veritabani.png)
 
@@ -18,6 +18,10 @@ erDiagram
   profiles ||--o{ invite_attempts : "user_id"
   profiles ||--o{ health_consent_events : "user_id"
   profiles ||--o| device_status : "owner_id"
+  profiles ||--o{ family_alerts : "patient_id"
+  family_alerts ||--o{ alert_deliveries : "alert_id"
+  profiles ||--o{ alert_deliveries : "caregiver_id"
+  profiles ||--o| notification_preferences : "user_id"
 
   AUTH_USERS {
     uuid id PK "Supabase Auth (auth.users)"
@@ -26,6 +30,7 @@ erDiagram
     uuid id PK,FK "auth.users.id"
     text ad "1-100 karakter"
     text rol "sade | standart | aile"
+    text time_zone "IANA adı, pg_timezone_names"
     timestamptz olusturma_zamani
   }
   medications {
@@ -99,5 +104,30 @@ erDiagram
     timestamptz reminders_until
     timestamptz last_synced_at
     timestamptz updated_at
+  }
+  family_alerts {
+    uuid id PK
+    uuid patient_id FK
+    text dose_id "UK (patient_id, dose_id, kind)"
+    text medication_id
+    text medication_name
+    text kind "missed | very_early | late_over_2h"
+    timestamptz scheduled_at
+    timestamptz taken_at "missed ise boş"
+    timestamptz created_at
+  }
+  alert_deliveries {
+    uuid id PK
+    uuid alert_id FK
+    uuid caregiver_id FK
+    text channel "panel | email; UK (alert_id, caregiver_id, channel)"
+    timestamptz sent_at
+    text error
+    smallint attempts "1-3"
+    timestamptz seen_at "Gördüm"
+  }
+  notification_preferences {
+    uuid user_id PK,FK
+    boolean email_alerts "varsayılan true"
   }
 ```

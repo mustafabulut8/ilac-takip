@@ -23,6 +23,18 @@ describe('UserScopedStore', () => {
     expect(disk.data.has('u:ayse:outbox')).toBe(false);
   });
 
+  it('hesap silinince yalnızca o kullanıcının bütün anahtarları silinir (ADR-037)', async () => {
+    const disk = new MemoryKeyValueStore({
+      [scopedKey('ayse', 'medications')]: '[]',
+      [scopedKey('ayse', 'reminderSettings')]: '{}',
+      [scopedKey('mehmet', 'medications')]: '[]',
+      activeUser: 'ayse',
+    });
+    const store = new UserScopedStore(disk);
+    await store.removeUserData('ayse');
+    expect(disk.keys().sort()).toEqual(['activeUser', scopedKey('mehmet', 'medications')]);
+  });
+
   it('eski veriyi taşıma başarısız olursa veri yerinde kalır, sonraki erişimde yeniden denenir', async () => {
     const disk = new MemoryKeyValueStore({ medications: '[]', healthConsent: '{}' });
     const store = new UserScopedStore(disk);

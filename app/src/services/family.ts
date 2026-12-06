@@ -44,8 +44,21 @@ export function createFamilyServices(deps: FamilyDependencies, patientId: string
   const medications = new MedicationService(repositories, deps.photos, NO_REMINDERS, deps.now);
   return {
     medications,
-    /** Dozu yalnızca yakının kendisi onaylar. */
-    doses: { confirmDose: async () => null },
+    /** Uyum raporu (ADR-035): silinmiş ilaçlar ve dönemin başından bu yana kayıtlar. */
+    async reportData(fromDate: string) {
+      const [active, archived, doseLogs] = await Promise.all([
+        repositories.medications.load(),
+        repositories.medications.loadArchived(),
+        repositories.doseLogs.loadSince(fromDate),
+      ]);
+      return { medications: active.items, archived, doseLogs: doseLogs.items };
+    },
+    /** Dozu yalnızca yakının kendisi onaylar, atlar veya geri alır. */
+    doses: {
+      confirmDose: async () => null,
+      skipDose: async () => null,
+      undoDose: async () => null,
+    },
     /**
      * Yakın veya başka bir aile üyesi ilacı değiştirince liste yenilenir. Bayat yazmada
      * (StaleWriteError) sunucudaki güncel hâl de bu yolla ekrana gelir.

@@ -19,35 +19,58 @@ import type { DoseLogRepository, MedicationRepository } from './repositories';
 export type OutboxEntry =
   | { kind: 'medication'; id: string }
   | { kind: 'medicationDeleted'; id: string; at: string }
-  | { kind: 'dose'; log: DoseLog; amount: number };
+  | { kind: 'dose'; log: DoseLog; amount: number }
+  /** "Geri al": sunucudaki kayıt silinir, `amount` stoğa geri eklenir (ADR-030). */
+  | { kind: 'doseUndone'; log: DoseLog; amount: number };
 
 const KEY = 'outbox';
+
+const logSchema = z.object({
+  id: z.string(),
+  medicationId: z.string(),
+  date: z.string(),
+  time: z.string(),
+  takenAt: z.string(),
+  status: z.literal('skipped').optional(),
+});
 
 const entrySchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('medication'), id: z.string() }),
   z.object({ kind: z.literal('medicationDeleted'), id: z.string(), at: z.string() }),
-  z.object({
-    kind: z.literal('dose'),
-    log: z.object({
-      id: z.string(),
-      medicationId: z.string(),
-      date: z.string(),
-      time: z.string(),
-      takenAt: z.string(),
-    }),
-    amount: z.number(),
-  }),
+  z.object({ kind: z.literal('dose'), log: logSchema, amount: z.number() }),
+  z.object({ kind: z.literal('doseUndone'), log: logSchema, amount: z.number() }),
 ]);
 
 /** Aynı kaydı anlatan iki giriş (ilaç için kimlik, doz için doz kimliği). */
 function keyOf(entry: OutboxEntry) {
-  return entry.kind === 'dose' ? `dose:${entry.log.id}` : `medication:${entry.id}`;
+  return entry.kind === 'dose' || entry.kind === 'doseUndone'
+    ? `dose:${entry.log.id}`
+    : `medication:${entry.id}`;
+}
+
+/**
+ * Yeni giriş kuyruğa eklenince kuyruğun yeni hâli. Genel kural: aynı kaydın eski girişi
+ * çıkarılır, yenisi sona eklenir. Doz için iki istisna (ADR-030):
+ * - Gönderilmemiş onay geri alınırsa ikisi birbirini siler. Sunucuya hiç gitmemiş dozun
+ *   geri alınması, hiç düşmemiş stoğu artırırdı.
+ * - Geri almadan sonra yeniden onay gelirse ikisi sırayla kalır: sunucu önce eski kaydı
+ *   siler, sonra yenisini yazar.
+ */
+function withEntry(entries: OutboxEntry[], entry: OutboxEntry): OutboxEntry[] {
+  const key = keyOf(entry);
+  const previous = entries.find((item) => keyOf(item) === key);
+  const others = entries.filter((item) => keyOf(item) !== key);
+  if (entry.kind === 'doseUndone' && previous?.kind === 'dose') return others;
+  if (entry.kind === 'dose' && previous?.kind === 'doseUndone') return [...entries, entry];
+  return [...others, entry];
 }
 
 export class Outbox {
   private readonly store: KeyValueStore;
   /** Yazmalar sıraya girer; aynı anda iki değişiklik birbirini ezmez. */
   private queue: Promise<unknown> = Promise.resolve();
+  /** Kuyruğa giriş yazılınca haber alanlar (eşitleme hemen tetiklenir). */
+  private readonly listeners = new Set<() => void>();
 
   constructor(store: KeyValueStore) {
     this.store = store;
@@ -59,11 +82,17 @@ export class Outbox {
   }
 
   /** Aynı kaydın eski girişi çıkarılıp yenisi sona eklenir (silme, değişikliğin yerini alır). */
-  enqueue(entry: OutboxEntry) {
-    return this.change((entries) => [
-      ...entries.filter((item) => keyOf(item) !== keyOf(entry)),
-      entry,
-    ]);
+  async enqueue(entry: OutboxEntry) {
+    await this.change((entries) => withEntry(entries, entry));
+    for (const listener of this.listeners) listener();
+  }
+
+  /** Giriş yazıldıktan sonra çağrılır; dönen fonksiyon dinlemeyi bırakır. */
+  onEnqueue(listener: () => void) {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
   }
 
   /** Gönderilen giriş çıkarılır. Bu arada aynı kayda yeni değişiklik geldiyse o kalır. */
@@ -117,6 +146,10 @@ export class OfflineFirstMedicationRepository implements MedicationRepository {
     return this.local.load();
   }
 
+  loadArchived() {
+    return this.local.loadArchived();
+  }
+
   async add(medication: Medication) {
     await this.local.add(medication);
     if (this.enabled()) await this.outbox.enqueue({ kind: 'medication', id: medication.id });
@@ -168,5 +201,14 @@ export class OfflineFirstDoseLogRepository implements DoseLogRepository {
     if (!this.enabled()) return;
     const amount = Math.max((before?.stock ?? medication.stock) - medication.stock, 0);
     await this.outbox.enqueue({ kind: 'dose', log, amount });
+  }
+
+  /** Geri alma telefona yazılır; kuyruğa geri eklenen miktarla girer. */
+  async removeDose(log: DoseLog, medication: Medication) {
+    const before = (await this.medications.load()).items.find((item) => item.id === medication.id);
+    await this.local.removeDose(log, medication);
+    if (!this.enabled()) return;
+    const amount = Math.max(medication.stock - (before?.stock ?? medication.stock), 0);
+    await this.outbox.enqueue({ kind: 'doseUndone', log, amount });
   }
 }
