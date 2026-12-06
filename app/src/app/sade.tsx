@@ -14,6 +14,7 @@ import { SimpleProgress } from '@/components/simple/simple-progress';
 import { VeryEarlyPrompt } from '@/components/very-early-prompt';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
+import { useReadAloud } from '@/hooks/useReadAloud';
 import { useSimpleHome } from '@/hooks/useSimpleHome';
 import { getMedicationForm } from '@/models';
 import { formatLongDate } from '@/utils/date';
@@ -77,6 +78,7 @@ type SimpleHome = ReturnType<typeof useSimpleHome>;
 /** Gösterilecek doz ve büyük onay düğmesi; doz yoksa tebrik veya boş kart. */
 function FocusSection({ home }: { home: SimpleHome }) {
   const { focus } = home;
+  const listen = useReadAloud();
   if (!focus) {
     return home.allTaken ? (
       <AllTakenCard tomorrowFirstTime={home.tomorrowFirstTime} />
@@ -87,7 +89,11 @@ function FocusSection({ home }: { home: SimpleHome }) {
   const form = getMedicationForm(focus.medication.form);
   return (
     <>
-      <SimpleDoseCard dose={focus} lateMinutes={home.lateMinutes} />
+      <SimpleDoseCard
+        dose={focus}
+        lateMinutes={home.lateMinutes}
+        onListen={() => listen(focus.medication, focus.time)}
+      />
       {home.error && (
         <AppText size="large" weight="bold" color={Colors.danger}>
           {home.error}

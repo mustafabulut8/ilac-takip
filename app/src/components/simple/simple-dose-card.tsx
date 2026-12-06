@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
+import { ListenButton } from '@/components/listen-button';
 import { MedicationPhoto } from '@/components/medication-photo';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { MEAL_TIMING_LABELS, type Dose } from '@/models';
@@ -12,10 +13,12 @@ type SimpleDoseCardProps = {
   dose: Dose;
   /** Saatinden bu yana geçen dakika; 0'dan büyükse kırmızı "geçti" yazılır. */
   lateMinutes: number;
+  /** "Dinle": ilacın adını, dozunu, aç/tok bilgisini ve saatini okutur. */
+  onListen: () => void;
 };
 
 /** Sade mod: sıradaki tek ilacın büyük kartı (Stitch 13 ve 15). En küçük yazı 20pt. */
-export function SimpleDoseCard({ dose, lateMinutes }: SimpleDoseCardProps) {
+export function SimpleDoseCard({ dose, lateMinutes, onListen }: SimpleDoseCardProps) {
   const { medication, time } = dose;
   const late = lateMinutes > 0;
   const meal = medication.mealTiming === 'any' ? '' : MEAL_TIMING_LABELS[medication.mealTiming];
@@ -56,6 +59,7 @@ export function SimpleDoseCard({ dose, lateMinutes }: SimpleDoseCardProps) {
             {timeText}
           </AppText>
         </View>
+        <ListenButton medicationName={medication.name} time={time} onListen={onListen} />
       </Card>
     </View>
   );

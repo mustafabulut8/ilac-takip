@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import type { Dose } from '@/models';
 import { makeMedication } from '@/test-utils/fakes';
@@ -33,5 +33,19 @@ describe('DoseCard: zamanlama (Geçmiş)', () => {
     const medication = makeMedication({ name: 'Metformin', deletedAt: '2026-11-17T00:00:00.000Z' });
     await render(<DoseCard dose={{ ...base, medication }} />);
     expect(screen.getByText('Metformin (silindi)')).toBeTruthy();
+  });
+});
+
+describe('DoseCard: "Dinle" (Bugün)', () => {
+  it('onListen verilirse doz satırında "Dinle" düğmesi çıkar ve dozu okutur', async () => {
+    const onListen = jest.fn();
+    await render(<DoseCard dose={{ ...base, status: 'bekliyor' }} onListen={onListen} />);
+    await fireEvent.press(screen.getByLabelText('Metformin, saat 08:00 dozunu sesli dinle'));
+    expect(onListen).toHaveBeenCalledTimes(1);
+  });
+
+  it('onListen verilmezse (Geçmiş) düğme yoktur', async () => {
+    await render(<DoseCard dose={base} />);
+    expect(screen.queryByText('Dinle')).toBeNull();
   });
 });

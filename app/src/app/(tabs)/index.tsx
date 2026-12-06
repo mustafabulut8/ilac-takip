@@ -13,13 +13,40 @@ import { TabScreen } from '@/components/tab-screen';
 import { Colors, MinTouchSize, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { useMedications } from '@/hooks/useMedications';
+import { useReadAloud } from '@/hooks/useReadAloud';
 import { useTodayDoses } from '@/hooks/useTodayDoses';
 import type { Dose } from '@/models';
 import { formatLongDate } from '@/utils/date';
-import { DAY_PERIOD_LABELS, DAY_PERIOD_RANGES, greetingFor } from '@/utils/time';
+import { DAY_PERIOD_LABELS, DAY_PERIOD_RANGES, greetingFor, type DayPeriod } from '@/utils/time';
 
 function openDose({ medication, time, date }: Dose) {
   router.push({ pathname: '/aldim/[id]', params: { id: medication.id, time, date } });
+}
+
+type DoseGroupProps = { period: DayPeriod; doses: Dose[]; now: Date; nextDose?: Dose };
+
+/** Gün bölümü (sabah, öğle, akşam) ve dozları; her satırda "Dinle". */
+function DoseGroup({ period, doses, now, nextDose }: DoseGroupProps) {
+  const listen = useReadAloud();
+  return (
+    <View style={styles.section}>
+      <SectionHeader
+        title={DAY_PERIOD_LABELS[period]}
+        detail={DAY_PERIOD_RANGES[period]}
+        icon={period}
+      />
+      {doses.map((dose) => (
+        <DoseCard
+          key={`${dose.medication.id}_${dose.date}_${dose.time}`}
+          dose={dose}
+          now={now}
+          isNext={dose === nextDose}
+          onPress={() => openDose(dose)}
+          onListen={() => listen(dose.medication, dose.time)}
+        />
+      ))}
+    </View>
+  );
 }
 
 export default function TodayScreen() {
@@ -57,22 +84,7 @@ export default function TodayScreen() {
       <LowStockBanner medications={medications} />
 
       {groups.map(({ period, doses: groupDoses }) => (
-        <View key={period} style={styles.section}>
-          <SectionHeader
-            title={DAY_PERIOD_LABELS[period]}
-            detail={DAY_PERIOD_RANGES[period]}
-            icon={period}
-          />
-          {groupDoses.map((dose) => (
-            <DoseCard
-              key={`${dose.medication.id}_${dose.date}_${dose.time}`}
-              dose={dose}
-              now={now}
-              isNext={dose === nextDose}
-              onPress={() => openDose(dose)}
-            />
-          ))}
-        </View>
+        <DoseGroup key={period} period={period} doses={groupDoses} now={now} nextDose={nextDose} />
       ))}
 
       {doses.length === 0 && (

@@ -19,6 +19,8 @@ jest.mock('@/hooks/useNotificationPermission', () => ({
   useNotificationPermission: () => ({ status: 'granted', missing: false, request: jest.fn() }),
 }));
 jest.mock('@/hooks/useMedicationPhoto', () => ({ useMedicationPhoto: () => null }));
+const mockListen = jest.fn();
+jest.mock('@/hooks/useReadAloud', () => ({ useReadAloud: () => mockListen }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('expo-haptics', () => ({
   notificationAsync: jest.fn().mockResolvedValue(undefined),
@@ -170,5 +172,13 @@ describe('Sade mod: atla, geri al, çok erken', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Aspirin ilacını aldım' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Evet, aldım' }));
     await waitFor(() => expect(storage.doseLogs).toHaveLength(1));
+  });
+});
+
+describe('Sade mod: "Dinle"', () => {
+  it('ilaç kartındaki "Dinle" sıradaki dozu ilacı ve saatiyle okutur', async () => {
+    await renderHome([makeMedication()]);
+    await fireEvent.press(screen.getByLabelText('Aspirin, saat 08:00 dozunu sesli dinle'));
+    expect(mockListen).toHaveBeenCalledWith(expect.objectContaining({ name: 'Aspirin' }), '08:00');
   });
 });

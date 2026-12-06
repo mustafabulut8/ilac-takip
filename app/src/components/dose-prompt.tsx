@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useMedicationPhoto } from '@/hooks/useMedicationPhoto';
+import { useReadAloud } from '@/hooks/useReadAloud';
 import { getMedicationForm, MEAL_TIMING_LABELS, type Medication } from '@/models';
 import { atTime, formatDate, formatDayMonth, parseDate } from '@/utils/date';
 import { dayPeriodOf, type DayPeriod } from '@/utils/time';
@@ -15,6 +16,7 @@ import { SkipDoseButton } from './dose-decision-buttons';
 import { FieldError } from './form/field-error';
 import { Icon } from './icon';
 import { IconButton } from './icon-button';
+import { ListenButton } from './listen-button';
 import { Pill } from './pill';
 import { PrimaryButton } from './primary-button';
 import { SecondaryButton } from './secondary-button';
@@ -63,6 +65,7 @@ export function DosePrompt({
   const insets = useSafeAreaInsets();
   const photoUri = useMedicationPhoto(medication.photoFile, medication.photoPath);
   const form = getMedicationForm(medication.form);
+  const listen = useReadAloud();
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -120,6 +123,11 @@ export function DosePrompt({
             </View>
           </Card>
         )}
+        <ListenButton
+          medicationName={medication.name}
+          time={time}
+          onListen={() => listen(medication, time)}
+        />
         {isSnoozed && (
           <Banner
             tone="info"

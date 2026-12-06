@@ -15,6 +15,8 @@ jest.mock('@/hooks/useSnooze', () => ({
   useSnooze: () => ({ isSnoozed: false, error: null, snooze: jest.fn() }),
 }));
 jest.mock('@/hooks/useMedicationPhoto', () => ({ useMedicationPhoto: () => null }));
+const mockListen = jest.fn();
+jest.mock('@/hooks/useReadAloud', () => ({ useReadAloud: () => mockListen }));
 const mockParams = { id: 'ilac1', time: '08:00', date: '2026-11-16' };
 jest.mock('expo-router', () => ({
   router: { canGoBack: () => true, back: jest.fn(), replace: jest.fn() },
@@ -158,5 +160,13 @@ describe('İlaç zamanı: "Geri al" ve "Bu dozu atla"', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Atlamayı geri al' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Evet, geri al' }));
     await waitFor(() => expect(storage.doseLogs).toEqual([]));
+  });
+});
+
+describe('İlaç zamanı: "Dinle"', () => {
+  it('"Dinle" ilacı ve dozun saatini okutur', async () => {
+    await renderScreen();
+    await fireEvent.press(screen.getByLabelText('Aspirin, saat 08:00 dozunu sesli dinle'));
+    expect(mockListen).toHaveBeenCalledWith(expect.objectContaining({ name: 'Aspirin' }), '08:00');
   });
 });

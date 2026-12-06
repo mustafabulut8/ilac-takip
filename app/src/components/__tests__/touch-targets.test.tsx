@@ -12,6 +12,7 @@ import { DoseCard } from '../dose-card';
 import { SkipDoseButton, UndoDoseButton } from '../dose-decision-buttons';
 import { ConsentCheckbox } from '../form/consent-checkbox';
 import { IconButton } from '../icon-button';
+import { ListenButton } from '../listen-button';
 import { NumberStepper } from '../number-stepper';
 import { RecentAlerts } from '../family/recent-alerts';
 import { DateStepper } from '../report/date-stepper';
@@ -96,6 +97,7 @@ const CASES: [string, () => ReactElement][] = [
       />
     ),
   ],
+  ['Dinle', () => <ListenButton medicationName="Aspirin" time="08:00" onListen={noop} />],
   ['Bu dozu atla', () => <SkipDoseButton onSkip={async () => undefined} />],
   ['Geri al', () => <UndoDoseButton onUndo={async () => undefined} />],
 ];

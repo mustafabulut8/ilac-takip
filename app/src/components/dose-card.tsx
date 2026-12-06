@@ -13,6 +13,7 @@ import { DAY_PERIOD_LABELS, dayPeriodOf } from '@/utils/time';
 
 import { AppText } from './app-text';
 import { Icon } from './icon';
+import { ListenButton } from './listen-button';
 import { MedicationPhoto } from './medication-photo';
 import { Pill } from './pill';
 import { PrimaryButton } from './primary-button';
@@ -26,6 +27,8 @@ type DoseCardProps = {
   now?: Date;
   /** Sıradaki doz vurgulanır ve onay butonu gösterilir. */
   isNext?: boolean;
+  /** Verilirse "Dinle" düğmesi çıkar (Bugün); Geçmiş'te yoktur. */
+  onListen?: () => void;
 };
 
 /**
@@ -45,7 +48,31 @@ function detailOf({ dose, mealTiming }: Dose['medication']) {
   return [dose, meal].filter(Boolean).join(' · ');
 }
 
-export function DoseCard({ dose, onPress, isNext, now }: DoseCardProps) {
+type DoseCardActionsProps = {
+  dose: Dose;
+  name: string;
+  onListen?: () => void;
+  /** Yalnızca sıradaki dozda: "Şimdi aldım". */
+  onConfirm?: () => void;
+};
+
+/** Kartın altındaki düğmeler: "Dinle" (Bugün) ve sıradaki dozda onay. */
+function DoseCardActions({ dose, name, onListen, onConfirm }: DoseCardActionsProps) {
+  return (
+    <>
+      {onListen && <ListenButton medicationName={name} time={dose.time} onListen={onListen} />}
+      {onConfirm && (
+        <PrimaryButton
+          label={`Şimdi ${getMedicationForm(dose.medication.form).confirmLabel()}`}
+          icon="check"
+          onPress={onConfirm}
+        />
+      )}
+    </>
+  );
+}
+
+export function DoseCard({ dose, onPress, isNext, now, onListen }: DoseCardProps) {
   const { medication } = dose;
   const look = statusLook(dose);
   const detail = detailOf(medication);
@@ -82,13 +109,12 @@ export function DoseCard({ dose, onPress, isNext, now }: DoseCardProps) {
           {timing && <AppText color={Colors.textSecondary}>{timing}</AppText>}
         </View>
       </Pressable>
-      {isNext && onPress && (
-        <PrimaryButton
-          label={`Şimdi ${getMedicationForm(medication.form).confirmLabel()}`}
-          icon="check"
-          onPress={onPress}
-        />
-      )}
+      <DoseCardActions
+        dose={dose}
+        name={name}
+        onListen={onListen}
+        onConfirm={isNext ? onPress : undefined}
+      />
     </View>
   );
 }

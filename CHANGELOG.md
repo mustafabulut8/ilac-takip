@@ -6,6 +6,7 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ### 3. parça (`feature/tur3`)
 
+- **Eklendi:** "Dinle" düğmesi (Sade ana ekran, İlaç zamanı, Bugün): ilacın adı, dozu, aç/tok bilgisi ve saati seçilen bildirim dilinde okunur; "Standart ses" seçiliyse Türkçe. Bildirim geldiğinde yapılan okuma da artık saati söylüyor.
 - **Düzeltildi:** Doz onayı, atlama, geri alma ve ilaç değişiklikleri artık hemen (yarım saniye içinde) sunucuya gönderiliyor; önce uygulama öne gelene kadar bekliyordu.
 - **Düzeltildi:** Çıkışta gönderilmeyi bekleyen kayıtlar birkaç saniye içinde gönderiliyor; gönderilemeyen varsa çıkış onayında sayısı yazıyor, kayıt silinmiyor.
 - **Değişti:** Aile Paneli'nde "Çok erken alındı" kırmızı ve "Çok erken" rozetiyle, "Erken alındı" ve "Geç alındı" kahverengiyle yazılıyor.
