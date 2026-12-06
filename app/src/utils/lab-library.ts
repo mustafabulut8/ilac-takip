@@ -1,0 +1,70 @@
+import type { LabKind, LabResult } from '@/models/lab-result';
+
+import { monthName, parseDate } from './date';
+
+/** Tahlillerim ekranının gruplama, filtre ve araması (saf; ADR-041). */
+
+type LabMonthGroup = { month: number; label: string; labs: LabResult[] };
+export type LabYearGroup = { year: number; months: LabMonthGroup[] };
+export type LabFilter = { year: number | null; kind: LabKind | null; query: string };
+
+/** Yeniden eskiye: önce tahlil günü, aynı günde sonra eklenen önce. */
+function newestFirst(a: LabResult, b: LabResult) {
+  return b.takenOn.localeCompare(a.takenOn) || b.createdAt.localeCompare(a.createdAt);
+}
+
+function yearOf(lab: LabResult) {
+  return Number(lab.takenOn.slice(0, 4));
+}
+
+/** Yıl ve aya göre gruplar (Finder gibi); gruplama tahlil tarihine göredir. */
+export function groupByYearMonth(labs: LabResult[]): LabYearGroup[] {
+  const years: LabYearGroup[] = [];
+  for (const lab of [...labs].sort(newestFirst)) {
+    const day = parseDate(lab.takenOn);
+    if (!day) continue;
+    let year = years.at(-1);
+    if (year?.year !== day.getFullYear()) {
+      year = { year: day.getFullYear(), months: [] };
+      years.push(year);
+    }
+    let month = year.months.at(-1);
+    if (month?.month !== day.getMonth()) {
+      month = { month: day.getMonth(), label: monthName(day.getMonth()), labs: [] };
+      year.months.push(month);
+    }
+    month.labs.push(lab);
+  }
+  return years;
+}
+
+/** Kaydı olan yıllar, yeniden eskiye. */
+export function yearsOf(labs: LabResult[]) {
+  return [...new Set(labs.map(yearOf))].sort((a, b) => b - a);
+}
+
+const ASCII: Record<string, string> = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' };
+
+/** Aramada karşılaştırma biçimi: Türkçe küçük harf, aksansız ("İDRAR" → "idrar"). */
+export function foldForSearch(text: string) {
+  return text
+    .toLocaleLowerCase('tr-TR')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[çğıöşü]/g, (letter) => ASCII[letter] ?? letter);
+}
+
+/** Başlıkta arar; boş arama her tahlili kabul eder. */
+export function matchesQuery(lab: LabResult, query: string) {
+  const needle = foldForSearch(query.trim());
+  return !needle || foldForSearch(lab.title).includes(needle);
+}
+
+export function filterLabs(labs: LabResult[], filter: LabFilter) {
+  return labs.filter(
+    (lab) =>
+      (filter.year === null || yearOf(lab) === filter.year) &&
+      (filter.kind === null || lab.kind === filter.kind) &&
+      matchesQuery(lab, filter.query),
+  );
+}

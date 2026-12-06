@@ -16,6 +16,11 @@ const DOMAIN =
 const PLATFORM =
   '^node_modules/(react|react-native|expo|expo-[^/]+|@expo|@react-native[^/]*|@supabase)/';
 
+/** Tahlillerim kodu (ADR-041) ve ona yasak olan modüller (ADR-028). */
+const LAB_CODE = '(^|/)(lab-[^/]*|Lab[^/]*)\\.tsx?$|^src/app/.*tahliller';
+const AI_OR_OCR =
+  '^node_modules/(@anthropic-ai|openai|@google/generative-ai|@react-native-ml-kit|react-native-text-recognition|tesseract\\.js|expo-text-extractor)/|^src/services/ai/|(Ai|Claude|Ocr|Insight)[A-Z][^/]*\\.tsx?$';
+
 module.exports = {
   forbidden: [
     {
@@ -64,6 +69,14 @@ module.exports = {
       severity: 'error',
       from: { path: DOMAIN, pathNot: TESTS },
       to: { path: PLATFORM },
+    },
+    {
+      name: 'tahlil-yorum-yok',
+      comment:
+        'ADR-028: Tahlil kodu (lab-*, Lab*, tahliller ekranları) yapay zekâ, OCR veya metin tanıma modülü kullanamaz; tahlil değerleri okunmaz ve yorumlanmaz.',
+      severity: 'error',
+      from: { path: LAB_CODE },
+      to: { path: AI_OR_OCR },
     },
     {
       name: 'servis-arayuzu-bilmez',

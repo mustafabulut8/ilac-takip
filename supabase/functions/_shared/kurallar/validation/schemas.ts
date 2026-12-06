@@ -2,8 +2,10 @@
 import { z } from 'npm:zod@^4.6.7';
 
 // Tanım dosyalarından; toplama dosyası (@/models) yükleme sırasına bağımlı olmasın (v0.6.1).
+import { LAB_KINDS, type LabKind } from '../models/lab-result.ts';
 import { USER_ROLES, type UserRole } from '../models/profile.ts';
 import { MEAL_TIMING_LABELS, type MealTiming } from '../models/schedule.ts';
+import { parseDate } from '../utils/date.ts';
 
 /**
  * Uygulamanın tek doğrulama sözlüğü (zod). Her kural yalnızca burada tanımlanır.
@@ -25,6 +27,11 @@ export const userRoleSchema = z.lazy(() => z.enum(USER_ROLES as [UserRole, ...Us
 export const mealTimingSchema = z.lazy(() =>
   z.enum(Object.keys(MEAL_TIMING_LABELS) as [MealTiming, ...MealTiming[]]),
 );
+
+export const labKindSchema = z.lazy(() => z.enum(LAB_KINDS as unknown as [LabKind, ...LabKind[]]));
+
+/** Takvimde var olan gün, "2026-12-06" biçiminde. */
+export const dayTextSchema = z.string().refine((value) => parseDate(value) !== null);
 
 /** `Date.parse`'in okuyabildiği an (ISO metni). */
 export const instantSchema = z.string().refine((value) => !Number.isNaN(Date.parse(value)));

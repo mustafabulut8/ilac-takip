@@ -15,6 +15,11 @@ const MONTHS = [
   'Aralık',
 ];
 
+/** Ayın adı; `month` 0 (Ocak) … 11 (Aralık). */
+export function monthName(month: number) {
+  return MONTHS[month] ?? '';
+}
+
 /** Date.getDay sırası: 0 Pazar. */
 export const WEEKDAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 export const WEEKDAYS_SHORT = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
