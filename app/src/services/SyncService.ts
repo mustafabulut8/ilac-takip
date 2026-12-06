@@ -60,6 +60,8 @@ export class SyncService {
    * kaydı) tek eşitlemede gider.
    */
   static readonly COALESCE_MS = 500;
+  /** Çıkışta ve durdurmada eşitleme en fazla bu kadar beklenir; sunucu yanıt vermese de çıkış takılmaz. */
+  static readonly FLUSH_TIMEOUT_MS = 5000;
 
   private readonly deps: SyncDependencies;
   private ownerId: string | null = null;
@@ -91,10 +93,24 @@ export class SyncService {
     this.enabled = true;
   }
 
+  /**
+   * Eşitlemeyi kapatır. Süren eşitleme sıradaki girişe geçmez; o anki gönderim en fazla
+   * `FLUSH_TIMEOUT_MS` beklenir. Gönderilemeyen giriş kuyrukta kalır.
+   */
   async stop() {
     this.enabled = false;
     this.cancelPending();
-    await this.running;
+    await this.withinTimeout(this.running);
+  }
+
+  /**
+   * Çıkıştan önce kuyruğu göndermeyi dener (en fazla `FLUSH_TIMEOUT_MS`) ve kuyrukta kalan
+   * giriş sayısını döner. Kalanlar silinmez; aynı kişi yeniden girince gönderilir.
+   */
+  async flush(): Promise<number> {
+    this.cancelPending();
+    if (this.isEnabled()) await this.withinTimeout(this.run());
+    return (await this.deps.outbox.entries()).length;
   }
 
   /**
@@ -150,6 +166,16 @@ export class SyncService {
   private async runAfterCurrent() {
     await this.running;
     await this.run();
+  }
+
+  private async withinTimeout(work: Promise<void> | null) {
+    if (!work) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, SyncService.FLUSH_TIMEOUT_MS);
+    });
+    await Promise.race([work, timeout]);
+    clearTimeout(timer);
   }
 
   private cancelPending() {

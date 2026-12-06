@@ -18,6 +18,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useConsent } from '@/hooks/useConsent';
 import { useFormSubmit } from '@/hooks/useFormSubmit';
 import { useNotificationPermission } from '@/hooks/useNotificationPermission';
+import { useSignOut } from '@/hooks/useSignOut';
 import { formatDayMonth } from '@/utils/date';
 
 const APP_VERSION = Constants.expoConfig?.version ?? '1.0.0';
@@ -123,16 +124,39 @@ function AppGroup() {
   );
 }
 
+/**
+ * Çıkış onayı (Stitch 20). Önce gönderilmeyi bekleyenler gönderilir; kalan varsa pencere
+ * sayısını yazar ve düğme "Yine de çıkış yap" olur.
+ */
+function LogoutDialog({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const logout = useSignOut();
+  const cancel = () => {
+    logout.reset();
+    onClose();
+  };
+  return (
+    <ConfirmDialog
+      visible={visible}
+      icon="logout"
+      title="Çıkış yapmak istiyor musunuz?"
+      message="İlaçlarınız ve hatırlatmalarınız bu telefonda kalır. Yeniden giriş yaptığınızda kaldığınız yerden devam edersiniz."
+      notice={logout.notice}
+      confirmLabel={logout.notice ? 'Yine de çıkış yap' : 'Evet, çıkış yap'}
+      // Çıkıştan sonra kök düzen kendiliğinden rol seçimine yönlendirir.
+      onConfirm={logout.confirm}
+      onCancel={cancel}
+      busy={logout.busy}
+      error={logout.error}
+    />
+  );
+}
+
 /** Ayarlar - Hesap (Stitch 19) ve Çıkış onayı (Stitch 20). */
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
-  const { profile, session, homeRoute, signOut } = useAuth();
-  const logout = useFormSubmit();
+  const { profile, session, homeRoute } = useAuth();
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   const ownsMedications = profile?.role === 'sade' || profile?.role === 'standart';
-
-  // Çıkıştan sonra kök düzen kendiliğinden rol seçimine yönlendirir.
-  const onLogout = () => logout.submit(signOut);
 
   return (
     <View style={styles.container}>
@@ -183,17 +207,7 @@ export default function SettingsScreen() {
         {__DEV__ && <TestNotificationButton />}
       </ScrollView>
 
-      <ConfirmDialog
-        visible={confirmingLogout}
-        icon="logout"
-        title="Çıkış yapmak istiyor musunuz?"
-        message="İlaçlarınız ve hatırlatmalarınız bu telefonda kalır. Yeniden giriş yaptığınızda kaldığınız yerden devam edersiniz."
-        confirmLabel="Evet, çıkış yap"
-        onConfirm={onLogout}
-        onCancel={() => setConfirmingLogout(false)}
-        busy={logout.busy}
-        error={logout.error}
-      />
+      <LogoutDialog visible={confirmingLogout} onClose={() => setConfirmingLogout(false)} />
     </View>
   );
 }
