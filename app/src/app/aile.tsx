@@ -21,7 +21,7 @@ import { useFamilyDashboard, type FamilyPerson } from '@/hooks/useFamilyDashboar
 import { useNow } from '@/hooks/useNow';
 import { useOnline } from '@/hooks/useOnline';
 import { doseLogIdOf } from '@/models';
-import { greetingFor } from '@/utils/time';
+import { formatTime, greetingFor } from '@/utils/time';
 
 /** Hiç bağlantı yokken: yakınını bağlamaya çağıran boş durum. */
 function EmptyState() {
@@ -101,12 +101,22 @@ function People({ people, online, now }: { people: FamilyPerson[]; online: boole
  * dozları bulur ("Son uyarılar", ADR-033, ADR-034). Panel açıkken kendi hesabıyla da
  * kaçırılan dozu gösterir; sunucu aynı doz için uyarı ürettiyse kart bir kez görünür.
  */
+/**
+ * Çevrimdışıyken: durumlar son okunan veriden saate göre hesaplanmaya devam eder; yalnızca
+ * verinin ne zaman okunduğu yazılır.
+ */
+function staleNote(lastUpdated: string | null) {
+  if (!lastUpdated) return undefined;
+  const at = new Date(lastUpdated);
+  return `Son güncelleme: ${formatTime(at.getHours(), at.getMinutes())}. Durumlar saate göre hesaplanıyor.`;
+}
+
 export default function FamilyHomeScreen() {
   const insets = useSafeAreaInsets();
   const { profile } = useAuth();
   const now = useNow();
   const online = useOnline();
-  const { people, error } = useFamilyDashboard();
+  const { people, error, lastUpdated } = useFamilyDashboard();
   const { alerts, markSeen } = useFamilyAlerts();
   const reported = new Set(alerts.map((alert) => alert.doseId));
 
@@ -121,7 +131,14 @@ export default function FamilyHomeScreen() {
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.five }]}>
         <FieldError message={error} />
-        {!online && <Banner tone="warning" icon="warning" title={OFFLINE_MESSAGE} />}
+        {!online && (
+          <Banner
+            tone="warning"
+            icon="warning"
+            title={OFFLINE_MESSAGE}
+            detail={staleNote(lastUpdated)}
+          />
+        )}
         {people && (
           <RecentAlerts
             alerts={alerts}

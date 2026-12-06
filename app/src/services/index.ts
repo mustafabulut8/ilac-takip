@@ -55,7 +55,7 @@ import { SyncService } from './SyncService';
 export type { AuthService } from './AuthService';
 export type { ConsentService, ConsentState } from './ConsentService';
 export type { DoseService, DoseState } from './DoseService';
-export type { FamilySummary } from './family';
+export type { FamilySnapshot, FamilySummary } from './family';
 export type { DaySummary, HistoryDay } from './HistoryService';
 export type { MedicationChanges, MedicationService } from './MedicationService';
 export type { NotificationPermissionStatus } from './NotificationService';

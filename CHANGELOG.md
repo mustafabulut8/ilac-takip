@@ -8,6 +8,7 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 - **Düzeltildi:** Uygulama bazı durumlarda açılışta "Cannot read property 'secondReminder' of undefined" ile çöküyordu. Ayar deposu ve ortak doğrulama şemaları sabitleri artık modül yüklenirken değil ilk kullanımda okuyor; bozuk stok eşiği her zaman doğru varsayılana (5) dönüyor.
 - **Düzeltildi:** Oturum öncesi verinin hesaba taşınması başarısız olursa uygulama artık hata vermiyor; hata kaydediliyor, veri yerinde kalıyor ve sonraki erişimde yeniden deneniyor.
+- **Düzeltildi:** Aile Paneli açık kalırken saati geçen doz "Bekliyor" görünmeye devam ediyordu. Durumlar artık 30 saniyede bir son okunan veriden yeniden hesaplanıyor; internet yokken de "Kaçırıldı" görünüyor ve uyarıda "Son güncelleme: 21:30" yazıyor. Okuma başarısız olursa kart son bilinen veriyi göstermeye devam ediyor.
 
 ### 3. parça (`feature/tur3`)
 

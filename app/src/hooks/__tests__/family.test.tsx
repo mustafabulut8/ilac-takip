@@ -102,11 +102,11 @@ describe('useFamilyDashboard: çevrimdışı ve saat ilerleyince', () => {
     // İnternet koptu: yeniden okuma başarısız, kart hataya dönmez.
     mockSnapshot.mockRejectedValue(new Error('ağ yok'));
     await act(async () => realtime.fatma?.());
-    const first = (result.current.people?.[0]?.summary as { at: number }).at;
+    const first = (result.current.people?.[0]?.summary as unknown as { at: number }).at;
 
     // Sunucuya sorulmadan saat ilerler: özet yeni saatle hesaplanır.
     await act(async () => jest.advanceTimersByTime(30 * 60 * 1000));
-    const summary = result.current.people?.[0]?.summary as { id: string; at: number };
+    const summary = result.current.people?.[0]?.summary as unknown as { id: string; at: number };
     expect(summary.id).toBe('fatma');
     expect(summary.at).toBeGreaterThan(first);
     expect(result.current.lastUpdated).toBe('2026-12-06T18:40:00.000Z');
