@@ -82,9 +82,10 @@ export class DoseAlertDetector {
       });
   }
 
-  /** Atlanan, bekleyen ve zamanında/erken alınan doz için olay yok. */
+  /** Bekleyen ve zamanında/erken alınan doz için olay yok. Atlanan doz bilgi olayıdır. */
   private kindOf(dose: Dose): FamilyAlertKind | null {
     if (dose.status === 'kacirildi') return 'missed';
+    if (dose.status === 'atlandi') return 'skipped';
     if (dose.status !== 'alindi' || !dose.timing) return null;
     if (dose.timing.kind === 'cok-erken') return 'very_early';
     return isLateOverTwoHours(dose.timing) ? 'late_over_2h' : null;

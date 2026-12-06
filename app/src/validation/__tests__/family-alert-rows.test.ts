@@ -27,6 +27,12 @@ describe('parseFamilyAlertRow (panel teslimatı + olay)', () => {
     });
   });
 
+  it('atlanan doz türünü okur', () => {
+    expect(
+      parseFamilyAlertRow({ ...ROW, family_alerts: { ...ROW.family_alerts, kind: 'skipped' } }),
+    ).toEqual(expect.objectContaining({ kind: 'skipped', takenAt: null }));
+  });
+
   it('bilinmeyen tür veya eksik olay atlanır', () => {
     expect(
       parseFamilyAlertRow({ ...ROW, family_alerts: { ...ROW.family_alerts, kind: 'x' } }),

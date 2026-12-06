@@ -1025,3 +1025,23 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 - Doz metni ("1 tablet") Türkçe girildiği için İngilizce okumada doz Türkçe okunur.
 - Yeni yerel paket (`expo-speech`) ve gömülü dosyalar yüzünden telefonda yeni derleme gerekir. Ses dosyası değişince de yeniden derlenmelidir.
 - Ses değişikliği kaydedildikten sonra yeniden kurma başarısız olursa eski sesli hatırlatmalar bir sonraki ses değişikliğine kadar kalır; ayar yine kaydedilmiş sayılır.
+
+## ADR-040: Atlanan doz aileye bilgi olarak
+
+**Tarih:** 6 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Hasta "Bu dozu atla" ile bilerek dozu atlayabiliyor (ADR-032). Aile bunu yalnızca panelde dozun durumunda ("Atlandı") görüyordu; "Son uyarılar"da iz kalmıyordu.
+- Atlama bir hata veya tehlike değildir; hastanın kararıdır. Kırmızı kart veya e-posta aileyi gereksiz yere telaşlandırır (ADR-028).
+
+### Karar
+
+- **Olay türü:** `family_alerts.kind` için yeni değer `skipped`. Sunucu görevi (`DoseAlertDetector`) atlanan doz için bu olayı üretir; saatinden önce atlanan doz da kayıt sunucuya ulaşınca hemen bildirilir. Onay anı taşınmaz (`taken_at` boş). Migration: `20261206120000_skipped_alerts.sql`.
+- **Kanal:** Yalnızca panel. Kural `EmailChannel.isEnabledFor` içinde: atlanan doz için e-posta kanalı kapalıdır. Bunun için kanal arayüzü uyarıyı da alır (`isEnabledFor(recipient, alert)`). Günlük e-posta sayacı artmaz.
+- **Görünüm:** "Son uyarılar"da gri bilgi kartı (`Banner` için yeni `neutral` tonu, bilgi simgesi): başlık "Doz atlandı", cümle "Murat 19:00 Şeker ilacı dozunu atladı." "Gördüm" diğer uyarılardaki gibi kartı kapatır.
+
+### Sonuçlar
+
+- Hasta atladıktan sonra "Geri al"a basarsa, görev o arada çalıştıysa kart panelde kalır; aile "Gördüm" ile kapatır. Çok erken uyarısında da durum aynıdır.
+- Yeni türü okuyamayan eski uygulama sürümü bu satırı atlar ve kayda yazar (`parseFamilyAlertRow`); çökme olmaz.

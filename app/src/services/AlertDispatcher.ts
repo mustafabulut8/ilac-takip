@@ -47,7 +47,7 @@ export interface EmailSender {
 
 export interface AlertChannel {
   readonly kind: AlertChannelKind;
-  isEnabledFor(recipient: Recipient): boolean;
+  isEnabledFor(recipient: Recipient, alert: AlertToSend): boolean;
   send(alert: AlertToSend, recipient: Recipient, now: Date): Promise<void>;
 }
 
@@ -62,7 +62,10 @@ export class PanelChannel implements AlertChannel {
   async send() {}
 }
 
-/** E-posta: tercih açıksa, adres varsa ve günlük sınır dolmadıysa. */
+/**
+ * E-posta: tercih açıksa, adres varsa ve günlük sınır dolmadıysa. Atlanan doz bilgi
+ * niteliğindedir; yalnızca panelde görünür (ADR-040).
+ */
 export class EmailChannel implements AlertChannel {
   /** Aile üyesi başına günde en fazla bu kadar e-posta; sonrası yalnızca panel. */
   static readonly DAILY_LIMIT = 20;
@@ -73,8 +76,9 @@ export class EmailChannel implements AlertChannel {
     this.sender = sender;
   }
 
-  isEnabledFor(recipient: Recipient) {
+  isEnabledFor(recipient: Recipient, alert: AlertToSend) {
     return (
+      alert.kind !== 'skipped' &&
       recipient.emailAlerts &&
       !!recipient.email &&
       recipient.emailsSentToday < EmailChannel.DAILY_LIMIT
@@ -119,7 +123,7 @@ export class AlertDispatcher {
     const deliveries: Delivery[] = [];
     for (const channel of this.channels) {
       if (only && !only.has(channel.kind)) continue;
-      if (!channel.isEnabledFor(recipient)) continue;
+      if (!channel.isEnabledFor(recipient, alert)) continue;
       let error: string | null = null;
       try {
         await channel.send(alert, recipient, now);

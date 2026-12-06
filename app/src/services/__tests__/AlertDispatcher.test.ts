@@ -48,6 +48,16 @@ describe('AlertDispatcher (Strategy: panel ve e-posta kanalları, ADR-034)', () 
     });
   });
 
+  it('atlanan doz yalnızca panele gider; e-posta açık olsa da gönderilmez', async () => {
+    const { sender, dispatcher, to } = setup();
+    const skipped: AlertToSend = { ...alert, kind: 'skipped' };
+    expect((await dispatcher.dispatch(skipped, to, NOW)).map((item) => item.channel)).toEqual([
+      'panel',
+    ]);
+    expect(sender.send).not.toHaveBeenCalled();
+    expect(to.emailsSentToday).toBe(0);
+  });
+
   it('e-posta kapalıysa veya adres yoksa yalnızca panel', async () => {
     for (const recipient of [{ emailAlerts: false }, { email: null }]) {
       const { sender, dispatcher, to } = setup(recipient);

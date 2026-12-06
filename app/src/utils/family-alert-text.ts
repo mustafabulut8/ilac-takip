@@ -21,6 +21,7 @@ const TITLES: Record<FamilyAlertKind, string> = {
   missed: 'Doz işaretlenmedi',
   very_early: 'Doz çok erken alındı',
   late_over_2h: 'Doz geç alındı',
+  skipped: 'Doz atlandı',
 };
 
 export function alertTitle(kind: FamilyAlertKind) {
@@ -30,6 +31,9 @@ export function alertTitle(kind: FamilyAlertKind) {
 /** "Ayşe Yılmaz'ın 08:00 Metformin dozu 08:30'a kadar uygulamada işaretlenmedi." */
 export function alertSentence(facts: FamilyAlertFacts, patientName: string, clock: ClockFormat) {
   const scheduled = new Date(facts.scheduledAt);
+  if (facts.kind === 'skipped') {
+    return `${patientName} ${clock(scheduled)} ${facts.medicationName} dozunu atladı.`;
+  }
   const dose = `${genitiveOf(patientName)} ${clock(scheduled)} ${facts.medicationName} dozu`;
   if (facts.kind === 'missed' || !facts.takenAt) {
     const deadline = clock(new Date(scheduled.getTime() + MISSED_AFTER_MS));

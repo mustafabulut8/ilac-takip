@@ -150,3 +150,31 @@ Deno.test('bir hastanın hatası görevi durdurmaz', async () => {
   db.medications = () => Promise.resolve({ data: null, error: { message: 'bağlantı' } });
   assertEquals((await runFamilyAlertJob(db, dispatcher, NOW)).failed, 1);
 });
+
+Deno.test('atlanan doz: panele bilgi uyarısı yazılır, e-posta gitmez', async () => {
+  const { db, dispatcher, alerts, deliveries, sent } = setup('Europe/Istanbul');
+  db.doseLogs = () =>
+    Promise.resolve({
+      data: [
+        {
+          id: 'ilac1_2026-12-05_08:00',
+          medication_id: 'ilac1',
+          scheduled_date: '2026-12-05',
+          scheduled_time: '08:00',
+          taken_at: '2026-12-05T05:10:00Z',
+          status: 'skipped',
+        },
+      ],
+      error: null,
+    });
+  await runFamilyAlertJob(db, dispatcher, NOW);
+  assertEquals(
+    alerts.map((row) => [row.kind, row.taken_at]),
+    [['skipped', null]],
+  );
+  assertEquals(
+    deliveries.map((row) => row.channel),
+    ['panel'],
+  );
+  assertEquals(sent.length, 0);
+});

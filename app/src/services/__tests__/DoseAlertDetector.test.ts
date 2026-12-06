@@ -75,12 +75,29 @@ describe('DoseAlertDetector: hastanın saat dilimine göre olaylar (tur3-plan D)
     ).toEqual([]);
   });
 
-  it('atlanan doz için olay yok', () => {
+  it('atlanan doz: bilgi niteliğinde "skipped" olayı; onay anı taşınmaz', () => {
     expect(
       detect('2026-12-05T08:00:00Z', 'Europe/Istanbul', [
         log('2026-12-05T04:00:00.000Z', { status: 'skipped' }),
       ]),
-    ).toEqual([]);
+    ).toEqual([
+      {
+        doseId: 'ilac1_2026-12-05_08:00',
+        medicationId: 'ilac1',
+        medicationName: 'Aspirin',
+        kind: 'skipped',
+        scheduledAt: new Date('2026-12-05T05:00:00Z'),
+      },
+    ]);
+  });
+
+  it('saatinden önce atlanan doz da hemen bildirilir', () => {
+    // İstanbul 07:00'de (04:00 UTC) 08:00 dozu atlandı.
+    expect(
+      detect('2026-12-05T04:05:00Z', 'Europe/Istanbul', [
+        log('2026-12-05T04:00:00.000Z', { status: 'skipped' }),
+      ]),
+    ).toEqual([expect.objectContaining({ kind: 'skipped' })]);
   });
 
   it('geriye dönük taşma yok: 6 saatten eski ve bağlantıdan önceki dozlar atlanır', () => {

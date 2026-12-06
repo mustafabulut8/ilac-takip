@@ -13,7 +13,7 @@ const rowSchema = z.object({
     patient_id: z.string(),
     dose_id: z.string(),
     medication_name: z.string(),
-    kind: z.enum(['missed', 'very_early', 'late_over_2h']),
+    kind: z.enum(['missed', 'very_early', 'late_over_2h', 'skipped']),
     scheduled_at: z.string(),
     taken_at: z.string().nullable(),
   }),

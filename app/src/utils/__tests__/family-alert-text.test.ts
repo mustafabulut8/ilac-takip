@@ -20,6 +20,13 @@ describe('aile uyarısının metni (ADR-028: olay düz cümleyle, tavsiye yok)',
     expect(alertTitle('missed')).toBe('Doz işaretlenmedi');
   });
 
+  it('atlanan doz: "Ayşe Yılmaz 08:00 Metformin dozunu atladı."', () => {
+    expect(alertSentence({ ...missed, kind: 'skipped' }, 'Ayşe Yılmaz', utcClock)).toBe(
+      'Ayşe Yılmaz 08:00 Metformin dozunu atladı.',
+    );
+    expect(alertTitle('skipped')).toBe('Doz atlandı');
+  });
+
   it('çok erken ve 2 saatten fazla geç alınan doz süreyle yazılır', () => {
     expect(
       alertSentence(
