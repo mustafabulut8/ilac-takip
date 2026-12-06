@@ -1,0 +1,37 @@
+import type { ReactNode } from 'react';
+
+import { LabResultsProvider, type LabResultsServices } from '@/context/lab-results';
+import type { LabResult } from '@/models';
+import { LabResultService } from '@/services/LabResultService';
+
+import { FakeLabFiles, MemoryLabResults } from './lab-fakes';
+
+/**
+ * Kanca ve ekran testleri için gerçek `LabResultService`, bellekte depo ve sahte dosyalarla
+ * kurulmuş sağlayıcı.
+ */
+export function makeLabHarness(
+  labs: LabResult[],
+  {
+    now = () => new Date(2026, 11, 6, 15, 0),
+    canEdit,
+  }: { now?: () => Date; canEdit?: (lab: LabResult) => boolean } = {},
+) {
+  const repository = new MemoryLabResults();
+  repository.items = labs;
+  const files = new FakeLabFiles();
+  let next = 0;
+  const service = new LabResultService(repository, files, now, {
+    newId: () => `yeni${++next}`,
+    author: null,
+  });
+  const services: LabResultsServices = {
+    labs: service,
+    locator: { uriOf: async (lab, file, which) => `file:///${lab.id}/${file.id}-${which}` },
+    canEdit,
+  };
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <LabResultsProvider services={services}>{children}</LabResultsProvider>
+  );
+  return { repository, files, services, wrapper };
+}

@@ -6,6 +6,7 @@ import { Inter_800ExtraBold } from '@expo-google-fonts/inter/800ExtraBold';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { type ReactNode, useEffect } from 'react';
 
 import { ErrorBoundary } from '@/components/error-boundary';
@@ -89,6 +90,7 @@ function AppStack() {
           guard={isHome(HOME_ROUTES.standart) || isHome(HOME_ROUTES.sade)}
           redirectTo={homeRoute}>
           <Stack.Screen name="rapor" />
+          <Stack.Screen name="tahlil" />
         </Stack.Protected>
         <Stack.Protected guard={isHome(HOME_ROUTES.sade)} redirectTo={homeRoute}>
           <Stack.Screen name="sade" />
@@ -145,14 +147,17 @@ export default function RootLayout() {
   if (!fontsLoaded && !fontError) return null;
 
   return (
-    <ErrorBoundary>
-      <AuthProvider>
-        <AccountScope>
-          <WithConsent>
-            <AppStack />
-          </WithConsent>
-        </AccountScope>
-      </AuthProvider>
-    </ErrorBoundary>
+    // Tam ekran tahlil sayfasındaki yakınlaştırma için dokunuş kökü (ADR-041).
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ErrorBoundary>
+        <AuthProvider>
+          <AccountScope>
+            <WithConsent>
+              <AppStack />
+            </WithConsent>
+          </AccountScope>
+        </AuthProvider>
+      </ErrorBoundary>
+    </GestureHandlerRootView>
   );
 }

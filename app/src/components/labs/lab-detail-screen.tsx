@@ -1,0 +1,228 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Colors, Radius, Spacing } from '@/constants/theme';
+import { useLabDetail } from '@/hooks/useLabDetail';
+import { useLabFileUri } from '@/hooks/useLabFileUri';
+import { useLabPagePicker } from '@/hooks/useLabPagePicker';
+import type { LabFile, LabResult } from '@/models';
+
+import { AppText } from '../app-text';
+import { Card } from '../card';
+import { ConfirmDialog } from '../confirm-dialog';
+import { FieldError } from '../form/field-error';
+import { IconButton } from '../icon-button';
+import { ScreenHeader } from '../screen-header';
+import { SecondaryButton } from '../secondary-button';
+import { labMetaOf } from './lab-card';
+import { LabNotFound } from './lab-not-found';
+import { LabPageSources } from './lab-page-sources';
+import { LabPageThumb } from './lab-page-thumb';
+import type { LabRoutes } from './lab-routes';
+
+type LabDetailScreenProps = {
+  id: string;
+  routes: LabRoutes;
+  simple?: boolean;
+  /** Düzenlenemeyen tahlilde açıklama (aile: "Bu tahlili … ekledi"). */
+  readOnlyNote?: string;
+};
+
+/** Tahlil detayı: bilgiler, sayfalar, sayfa ekleme, düzenle ve sil (ADR-041). */
+export function LabDetailScreen({ id, routes, simple, readOnlyNote }: LabDetailScreenProps) {
+  const detail = useLabDetail(id);
+  const insets = useSafeAreaInsets();
+  const [confirming, setConfirming] = useState(false);
+  const picker = useLabPagePicker({
+    room: detail.room,
+    onPicked: (sources) => void detail.addPages(sources),
+    onError: detail.showError,
+  });
+
+  if (detail.isLoaded && !detail.lab) return <LabNotFound />;
+  if (!detail.lab) return null;
+  const { lab, canEdit } = detail;
+
+  const remove = async () => {
+    if (await detail.remove()) {
+      setConfirming(false);
+      router.back();
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      <ScreenHeader title="Tahlil" onBack={() => router.back()} />
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.five }]}>
+        <LabInfoCard lab={lab} simple={simple} />
+
+        <AppText size="subtitle" weight="bold" accessibilityRole="header">
+          {`Sayfalar (${lab.files.length})`}
+        </AppText>
+        {lab.files.map((file, index) => (
+          <PageRow
+            key={file.id}
+            lab={lab}
+            file={file}
+            index={index}
+            editable={canEdit && lab.files.length > 1}
+            busy={detail.busy}
+            onOpen={() => router.push(routes.page(lab.id, index))}
+            onMove={(offset) => void detail.moveFile(file.id, offset)}
+            onRemove={() => void detail.removeFile(file.id)}
+          />
+        ))}
+        {canEdit && (
+          <LabPageSources
+            simple={simple}
+            disabled={detail.room === 0 || detail.busy}
+            onCamera={picker.takePhoto}
+            onGallery={picker.pickPhotos}
+          />
+        )}
+        <FieldError message={detail.error} />
+
+        <DetailActions
+          canEdit={canEdit}
+          readOnlyNote={readOnlyNote}
+          onEdit={() => router.push(routes.edit(lab.id))}
+          onDelete={() => setConfirming(true)}
+        />
+      </ScrollView>
+      <ConfirmDialog
+        visible={confirming}
+        icon="trash"
+        title="Tahlil silinsin mi?"
+        message={`"${lab.title}" ve ${lab.files.length} sayfası silinecek. Bu işlem geri alınamaz.`}
+        confirmLabel="Sil"
+        busy={detail.busy}
+        error={confirming ? detail.error : null}
+        onConfirm={remove}
+        onCancel={() => setConfirming(false)}
+      />
+    </View>
+  );
+}
+
+function LabInfoCard({ lab, simple }: { lab: LabResult; simple?: boolean }) {
+  const size = simple ? 'large' : 'body';
+  return (
+    <Card>
+      <AppText size="heading" weight="bold" accessibilityRole="header">
+        {lab.title}
+      </AppText>
+      <AppText size={size}>{labMetaOf(lab)}</AppText>
+      {lab.place ? <AppText size={size}>{lab.place}</AppText> : null}
+      {lab.note ? (
+        <AppText size={size} color={Colors.textSecondary}>
+          {lab.note}
+        </AppText>
+      ) : null}
+    </Card>
+  );
+}
+
+type DetailActionsProps = {
+  canEdit: boolean;
+  readOnlyNote?: string;
+  onEdit: () => void;
+  onDelete: () => void;
+};
+
+/** Düzenle ve sil; düzenlenemeyen tahlilde yalnızca açıklama. */
+function DetailActions({ canEdit, readOnlyNote, onEdit, onDelete }: DetailActionsProps) {
+  if (!canEdit) {
+    return readOnlyNote ? <AppText color={Colors.textSecondary}>{readOnlyNote}</AppText> : null;
+  }
+  return (
+    <View style={styles.actions}>
+      <SecondaryButton label="Bilgileri düzenle" icon="edit" onPress={onEdit} />
+      <SecondaryButton
+        label="Tahlili sil"
+        icon="trash"
+        variant="dangerOutline"
+        onPress={onDelete}
+      />
+    </View>
+  );
+}
+
+type PageRowProps = {
+  lab: LabResult;
+  file: LabFile;
+  index: number;
+  editable: boolean;
+  busy: boolean;
+  onOpen: () => void;
+  onMove: (offset: -1 | 1) => void;
+  onRemove: () => void;
+};
+
+/** Bir sayfa: dokununca tam ekran; düzenlenebiliyorsa yukarı, aşağı ve kaldır. */
+function PageRow({ lab, file, index, editable, busy, onOpen, onMove, onRemove }: PageRowProps) {
+  const uri = useLabFileUri(lab, file, 'thumb');
+  const number = `${index + 1}. sayfa`;
+  return (
+    <View style={styles.pageRow}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${number}, büyüterek aç`}
+        onPress={onOpen}
+        style={styles.pageOpen}>
+        <LabPageThumb uri={uri} isPdf={file.kind === 'pdf'} name={file.displayName} size={96} />
+        <AppText weight="semibold" style={styles.pageLabel}>
+          {number}
+        </AppText>
+      </Pressable>
+      {editable && (
+        <View style={styles.pageTools}>
+          <IconButton
+            icon="arrowUp"
+            accessibilityLabel={`${number}: yukarı taşı`}
+            disabled={busy || index === 0}
+            onPress={() => onMove(-1)}
+          />
+          <IconButton
+            icon="arrowDown"
+            accessibilityLabel={`${number}: aşağı taşı`}
+            disabled={busy || index === lab.files.length - 1}
+            onPress={() => onMove(1)}
+          />
+          <IconButton
+            icon="trash"
+            accessibilityLabel={`${number}: kaldır`}
+            color={Colors.danger}
+            disabled={busy}
+            onPress={onRemove}
+          />
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: Colors.background },
+  content: { gap: Spacing.screen, paddingHorizontal: Spacing.screen, paddingTop: Spacing.two },
+  actions: { gap: Spacing.three },
+  pageRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    padding: Spacing.two,
+    borderRadius: Radius.card,
+    backgroundColor: Colors.card,
+  },
+  pageOpen: {
+    flex: 1,
+    minHeight: 96,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
+  pageLabel: { flex: 1 },
+  pageTools: { flexDirection: 'row', gap: Spacing.one },
+});

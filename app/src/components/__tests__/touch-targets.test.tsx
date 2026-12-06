@@ -25,10 +25,22 @@ import { TextLink } from '../text-link';
 import { TimeStepper } from '../time-stepper';
 import { VeryEarlyPrompt } from '../very-early-prompt';
 import { WeekDays } from '../week-days';
+import { LabCard } from '../labs/lab-card';
+import { LabFilters } from '../labs/lab-filters';
+import { LabPageSources } from '../labs/lab-page-sources';
+import { makeLab } from '@/test-utils/lab-fakes';
+import { makeLabHarness } from '@/test-utils/lab-providers';
 
 // Yaşlı kullanıcı kuralı (CLAUDE.md): dokunma alanı en az 48pt, her dokunulabilir öğenin
 // ekran okuyucu için etiketi ve rolü var. Ölçü, çizilen öğenin stilinden ve hitSlop'tan okunur.
 jest.mock('@/hooks/useMedicationPhoto', () => ({ useMedicationPhoto: () => null }));
+// Tahlil bileşenleri sağlayıcı ister; gerçek servisler (composition root) kurulmaz.
+jest.mock('@/services', () => ({}));
+
+function WithLabs({ children }: { children: ReactElement }) {
+  const { wrapper: Wrapper } = makeLabHarness([]);
+  return <Wrapper>{children}</Wrapper>;
+}
 
 const INTERACTIVE_ROLES = ['button', 'link', 'radio', 'checkbox', 'switch', 'adjustable'] as const;
 const noop = () => {};
@@ -99,6 +111,32 @@ const CASES: [string, () => ReactElement][] = [
   ],
   ['Dinle', () => <ListenButton medicationName="Aspirin" time="08:00" onListen={noop} />],
   ['Bu dozu atla', () => <SkipDoseButton onSkip={async () => undefined} />],
+  [
+    'Tahlil kartı',
+    () => (
+      <WithLabs>
+        <LabCard lab={makeLab('a')} onPress={noop} />
+      </WithLabs>
+    ),
+  ],
+  [
+    'Tahlil sayfası ekleme',
+    () => <LabPageSources onCamera={noop} onGallery={noop} onDocument={noop} />,
+  ],
+  [
+    'Tahlil filtreleri',
+    () => (
+      <LabFilters
+        years={[2026, 2025]}
+        year={null}
+        onYear={noop}
+        kind={null}
+        onKind={noop}
+        query=""
+        onQuery={noop}
+      />
+    ),
+  ],
   ['Geri al', () => <UndoDoseButton onUndo={async () => undefined} />],
 ];
 

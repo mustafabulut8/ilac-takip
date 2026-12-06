@@ -7,6 +7,7 @@ import { DoseService } from '@/services/DoseService';
 import { FakeStorage, makeMedication } from '@/test-utils/fakes';
 
 import SimpleHomeScreen from '@/app/sade';
+import { router } from 'expo-router';
 
 // Ekran testleri: gerçek doz hesabı ve doz onayı, sahte depo. Bildirim, hesap ve
 // yönlendirme sahtedir. Testler src/app altında değildir; Expo Router onları ekran sanardı.
@@ -111,6 +112,12 @@ describe('Sade ana ekran', () => {
       expect(screen.getByText('Bugünkü ilaçlarınızın hepsini aldınız')).toBeTruthy(),
     );
     expect(screen.getByText('Yarın ilk ilacınız saat 08:00’da.')).toBeTruthy();
+  });
+
+  it('en altta ince çerçeveli "Tahlillerim" düğmesi tahliller ekranını açar (ADR-041)', async () => {
+    await renderHome([makeMedication()]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Tahlillerim' }));
+    expect(router.push).toHaveBeenCalledWith('/tahlil');
   });
 
   it('bugün başka doz yoksa bunu söyler', async () => {

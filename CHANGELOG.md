@@ -4,6 +4,12 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ## [Yayımlanmadı]
 
+### 5. parça: Tahlillerim (`feature/tur5-tahliller`)
+
+- **Eklendi:** Tahlil sonuçlarının fotoğrafları telefonda saklanıyor (yıl ve aya göre gruplu). Standart modda dördüncü sekme "Tahlillerim"; yıl, tür ve başlığa göre süzme var. Sade modda ana ekranın en altındaki "Tahlillerim" düğmesiyle açılıyor; yalnızca fotoğraf çekilip ekleniyor.
+- **Eklendi:** Tahlil detayı: sayfaları sıralama ve kaldırma, sayfa ekleme, bilgileri düzenleme, silme (onaylı). Sayfaya dokununca tam ekranda yakınlaştırılarak okunuyor.
+- **Not:** Uygulama tahlil değerlerini okumaz ve yorumlamaz (ADR-028).
+
 ### Açılış düzeltmesi (`fix/ayar-yukleme`, v0.6.1)
 
 - **Düzeltildi:** Uygulama bazı durumlarda açılışta "Cannot read property 'secondReminder' of undefined" ile çöküyordu. Ayar deposu ve ortak doğrulama şemaları sabitleri artık modül yüklenirken değil ilk kullanımda okuyor; bozuk stok eşiği her zaman doğru varsayılana (5) dönüyor.

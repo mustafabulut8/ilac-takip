@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,6 +9,7 @@ import { Card } from '@/components/card';
 import { SkipDoseButton, UndoDoseButton } from '@/components/dose-decision-buttons';
 import { HomeAlerts } from '@/components/home-alerts';
 import { Icon } from '@/components/icon';
+import { SecondaryButton } from '@/components/secondary-button';
 import { SettingsButton } from '@/components/settings-button';
 import { SimpleDoseCard } from '@/components/simple/simple-dose-card';
 import { SimpleProgress } from '@/components/simple/simple-progress';
@@ -69,6 +71,15 @@ export default function SimpleHomeScreen() {
       {home.progress.total > 0 && (
         <SimpleProgress taken={home.progress.taken} total={home.progress.total} />
       )}
+
+      {/* Tahlillerim (ADR-041): en altta, ince çerçeveli; "Aldım" ile yarışmaz. */}
+      <SecondaryButton
+        label="Tahlillerim"
+        icon="labs"
+        compact
+        onPress={() => router.push('/tahlil')}
+        style={styles.labs}
+      />
     </ScrollView>
   );
 }
@@ -154,6 +165,7 @@ function AllTakenCard({ tomorrowFirstTime }: { tomorrowFirstTime: string | null 
 }
 
 const styles = StyleSheet.create({
+  labs: { marginTop: Spacing.four },
   container: {
     flex: 1,
     backgroundColor: Colors.background,
