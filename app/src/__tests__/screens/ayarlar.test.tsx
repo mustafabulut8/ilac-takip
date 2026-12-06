@@ -22,7 +22,15 @@ const mockConsent = {
   withdraw: jest.fn(),
 };
 
+const mockLogout = {
+  confirm: jest.fn(),
+  reset: jest.fn(),
+  notice: null as string | null,
+  busy: false,
+  error: null as string | null,
+};
 jest.mock('@/hooks/useAuth', () => ({ useAuth: () => mockAuth }));
+jest.mock('@/hooks/useSignOut', () => ({ useSignOut: () => mockLogout }));
 jest.mock('@/hooks/useConsent', () => ({ useConsent: () => mockConsent }));
 jest.mock('@/hooks/useNotificationPermission', () => ({
   useNotificationPermission: () => mockPermission,
@@ -40,6 +48,9 @@ jest.mock('react-native-safe-area-context', () => ({
 describe('Ayarlar ekranı', () => {
   beforeEach(() => {
     mockSignOut.mockReset().mockResolvedValue(undefined);
+    mockLogout.confirm.mockReset().mockResolvedValue(undefined);
+    mockLogout.reset.mockReset();
+    mockLogout.notice = null;
     mockPermission.missing = false;
   });
 
@@ -65,12 +76,25 @@ describe('Ayarlar ekranı', () => {
     Object.assign(mockAuth, saved);
   });
 
-  it('çıkış onaylanınca oturum kapanır', async () => {
+  it('çıkış onaylanınca kuyruk boşaltılıp oturum kapanır', async () => {
     await render(<SettingsScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'Çıkış yap' }));
     expect(screen.getByText('Çıkış yapmak istiyor musunuz?')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Evet, çıkış yap' }));
-    await waitFor(() => expect(mockSignOut).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(mockLogout.confirm).toHaveBeenCalledTimes(1));
+  });
+
+  it('gönderilmemiş kayıt kaldıysa onayda yazar; vazgeçince uyarı sıfırlanır', async () => {
+    mockLogout.notice = 'Gönderilmemiş 2 kayıt var; internete bağlanınca gönderilir.';
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Çıkış yap' }));
+    expect(
+      screen.getByText('Gönderilmemiş 2 kayıt var; internete bağlanınca gönderilir.'),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Yine de çıkış yap' }));
+    expect(mockLogout.confirm).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Vazgeç' }));
+    expect(mockLogout.reset).toHaveBeenCalled();
   });
 });
 
