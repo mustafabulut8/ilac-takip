@@ -93,10 +93,11 @@ export class UserScopedStore implements KeyValueStore {
     if (!userId) return null;
     let adoption = this.adoptions.get(userId);
     if (!adoption) {
-      adoption = this.adoptLegacy(userId).catch((error) => {
-        // Başarısız taşıma sonraki erişimde yeniden denenir.
+      adoption = this.adoptLegacy(userId).catch((error: unknown) => {
+        // Taşıma uygulamayı hiçbir durumda çökertmez: kaydedilir, kullanıcının kendi (boş)
+        // verisiyle devam edilir. Eski veri yerinde kalır; sonraki erişimde yeniden denenir.
+        logger.error('Oturum öncesi yerel veri taşınamadı; kendi verisiyle devam ediliyor.', error);
         this.adoptions.delete(userId);
-        throw error;
       });
       this.adoptions.set(userId, adoption);
     }

@@ -34,6 +34,20 @@
 - **Atlanan doz aileye bilgi olarak (ADR-040):** "Son uyarılar"da gri kart, e-posta yok. Migration `20261206120000_skipped_alerts.sql`.
 - **Testler:** Jest 993, Deno 16, RLS 58.
 
+### 6 Aralık akşam: v0.6.1 düzeltmeleri
+
+- **Açılış çökmesi** ("Cannot read property 'secondReminder' of undefined", `ReminderSettingsStore.ts:13`):
+  - Kaynak: `src` altında döngü yok. dependency-cruiser, Metro'nun geliştirme ve Release paketlerinin bağımlılık grafikleri bunu gösteriyor.
+  - Metro 15:12'den beri açıktı. 20:52:34'teki `git checkout main` diskte bir anlığına eski `main`'i (a2c8221) bıraktı. Orada `models/index.ts` `reminder-settings`'i dışa aktarmıyordu, `ReminderSettingsStore.ts` ise yoktu.
+  - Metro bu ara durumu paketledi veya Fast Refresh ile uygulamaya gönderdi. Bu yüzden `@/models`'tan gelen sabit `undefined` kaldı.
+  - Düzeltme: şemalar sabitleri ilk kullanımda okuyor (`z.lazy`, `.catch(() => …)`, ayar deposunda tembel şema). Sabitler tanım dosyalarından alınıyor. Eski verinin taşınması hata verirse uygulama çökmüyor.
+  - `no-circular` kuralı toplama dosyası üzerinden kurulan döngüyü yakalıyor (geçici döngüyle denendi), değiştirilmedi.
+- **Aile Paneli saat ilerleyince durumu güncellemiyordu:**
+  - Durumlar yalnızca sunucudan okunduğunda hesaplanıyordu. Artık okuma (`snapshotOf`) ile hesap (`summarize`) ayrı; panel 30 saniyede bir son okunan veriden yeniden hesaplıyor.
+  - İnternet yokken "Son güncelleme" saatini yazıyor. Okuma başarısız olursa son bilinen veri kalıyor.
+  - Bugün ve Sade zaten 30 saniyede bir hesaplıyordu; bunu karakterizasyon testleri kilitliyor.
+- **Testler:** Jest 1001, Deno 16.
+
 ### Kendi ses kaydını koyma (isteğe bağlı)
 
 Sesler kalıcı olarak macOS `say` ile üretilmiş haliyle kalıyor (6 Aralık kararı, ADR-039). Bu adım isteğe bağlıdır; ticari yayında lisanslı ses ya da özgün kayıt gerekir. Kayıt değiştirilecekse aynı adla değiştir; biçim mono, 44,1 kHz, 16 bit PCM WAV ve 30 saniyeden kısa olmalı (`src/__tests__/notification-sounds.test.ts` denetler):

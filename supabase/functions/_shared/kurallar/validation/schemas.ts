@@ -1,7 +1,9 @@
 // Otomatik üretildi (npm run paylas); elle değiştirmeyin. Kaynak: app/src/validation/schemas.ts
 import { z } from 'npm:zod@^4.6.7';
 
-import { MEAL_TIMING_LABELS, USER_ROLES, type MealTiming, type UserRole } from '../models/index.ts';
+// Tanım dosyalarından; toplama dosyası (@/models) yükleme sırasına bağımlı olmasın (v0.6.1).
+import { USER_ROLES, type UserRole } from '../models/profile.ts';
+import { MEAL_TIMING_LABELS, type MealTiming } from '../models/schedule.ts';
 
 /**
  * Uygulamanın tek doğrulama sözlüğü (zod). Her kural yalnızca burada tanımlanır.
@@ -16,10 +18,12 @@ export const timeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 /** Haftanın günü: 0 = Pazar … 6 = Cumartesi (`Date.getDay`). */
 export const weekdaySchema = z.number().int().min(0).max(6);
 
-export const userRoleSchema = z.enum(USER_ROLES as [UserRole, ...UserRole[]]);
+// Başka modülden sabit okuyan şemalar `z.lazy` ile ilk kullanımda kurulur; modül yüklenirken
+// sabit henüz `undefined` olsa da uygulama çökmez (v0.6.1).
+export const userRoleSchema = z.lazy(() => z.enum(USER_ROLES as [UserRole, ...UserRole[]]));
 
-export const mealTimingSchema = z.enum(
-  Object.keys(MEAL_TIMING_LABELS) as [MealTiming, ...MealTiming[]],
+export const mealTimingSchema = z.lazy(() =>
+  z.enum(Object.keys(MEAL_TIMING_LABELS) as [MealTiming, ...MealTiming[]]),
 );
 
 /** `Date.parse`'in okuyabildiği an (ISO metni). */

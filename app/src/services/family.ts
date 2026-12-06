@@ -1,4 +1,4 @@
-import type { Dose, Medication } from '@/models';
+import type { Dose, DoseLog, Medication } from '@/models';
 import { addDays, formatDate } from '@/utils/date';
 import { isRecord } from '@/utils/json';
 import { parseMedicationRow } from '@/validation/medication-rows';
@@ -78,6 +78,19 @@ export function createFamilyServices(deps: FamilyDependencies, patientId: string
   };
 }
 
+/**
+ * Sunucudan son okunan ham veri. Durumlar (alındı, kaçırıldı, bekliyor) bundan saate göre
+ * hesaplanır; internet kopsa da saat ilerleyince yeniden hesaplanabilir.
+ */
+export type FamilySnapshot = {
+  medications: Medication[];
+  doseLogs: DoseLog[];
+  undeliveredIds: string[];
+  remindersUntil: string | null;
+  /** Verinin sunucudan okunduğu an (ISO); panelde "Son güncelleme". */
+  fetchedAt: string;
+};
+
 export type FamilySummary = {
   medications: Medication[];
   /** Bugünün dozları; durumlar `DoseCalculator`'ın kurallarıyla hesaplanır. */
@@ -88,13 +101,14 @@ export type FamilySummary = {
   undeliveredIds: string[];
   /** Yakının telefonundaki hatırlatmalar ne zamana kadar kurulu; boş: bitmiyor. */
   remindersUntil: string | null;
+  /** Verinin sunucudan okunduğu an (ISO). */
+  fetchedAt: string;
 };
 
 /**
- * Aile Paneli'ndeki kişi kartının verisi.
- *
- * Kaçırılan dozlar panel açıldığında burada hesaplanır. Sunucu taraflı tespit (uygulama
- * kapalıyken de) ve e-posta bildirimi 3. parçada gelecek (docs/ilerleme.md).
+ * Aile Paneli'ndeki kişi kartının verisi. Okuma (`snapshotOf`, internet gerekir) ile durum
+ * hesabı (`summarize`, saf) ayrıdır: panel açık kalırken saat ilerleyince durumlar son
+ * okunan veriden yeniden hesaplanır; "kaçırıldı" için internete gerek yoktur.
  */
 export class FamilyDashboardService {
   private readonly rows: MedicationRowsApi;
@@ -118,6 +132,10 @@ export class FamilyDashboardService {
   }
 
   async summaryOf(patientId: string): Promise<FamilySummary> {
+    return this.summarize(await this.snapshotOf(patientId), this.now());
+  }
+
+  async snapshotOf(patientId: string): Promise<FamilySnapshot> {
     const now = this.now();
     const [rows, doseRows, remindersUntil] = await Promise.all([
       this.rows.list(patientId),
@@ -125,18 +143,30 @@ export class FamilyDashboardService {
       // Telefon durumu okunamazsa panel yine açılır; yalnızca uyarı gösterilmez.
       this.status.remindersUntil(patientId).catch(() => null),
     ]);
-    const medications = rows.map(parseMedicationRow).filter((item): item is Medication => !!item);
-    const doses = this.calculator.getTodayDoses(medications, readDoseLogs(doseRows).items, now);
+    return {
+      medications: rows.map(parseMedicationRow).filter((item): item is Medication => !!item),
+      doseLogs: readDoseLogs(doseRows).items,
+      undeliveredIds: rows
+        .filter((row) => isRecord(row) && row.delivered_at === null)
+        .map((row) => String((row as { id: unknown }).id)),
+      remindersUntil,
+      fetchedAt: now.toISOString(),
+    };
+  }
+
+  /** Son okunan veriden verilen saate göre bugünün dozları ve durumları. */
+  summarize(snapshot: FamilySnapshot, now: Date): FamilySummary {
+    const { medications, doseLogs, undeliveredIds, remindersUntil, fetchedAt } = snapshot;
+    const doses = this.calculator.getTodayDoses(medications, doseLogs, now);
     const { taken, total } = this.calculator.progressOf(doses);
     return {
       medications,
       doses,
       progress: { taken, total },
       missed: doses.filter((dose) => dose.status === 'kacirildi'),
-      undeliveredIds: rows
-        .filter((row) => isRecord(row) && row.delivered_at === null)
-        .map((row) => String((row as { id: unknown }).id)),
+      undeliveredIds,
       remindersUntil,
+      fetchedAt,
     };
   }
 }

@@ -3,26 +3,41 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
 import type { CareLink } from '@/models';
-import { familyDashboard, realtimeMedicationChanges, type FamilySummary } from '@/services';
+import {
+  familyDashboard,
+  realtimeMedicationChanges,
+  type FamilySnapshot,
+  type FamilySummary,
+} from '@/services';
 import { logger } from '@/utils/logger';
 
 import { useCareLinks } from './useCareLinks';
+import { useNow } from './useNow';
 
 export type FamilyPerson = {
   link: CareLink;
-  /** `null`: yükleniyor; `'error'`: alınamadı. */
+  /** `null`: yükleniyor; `'error'`: hiç alınamadı. */
   summary: FamilySummary | 'error' | null;
 };
 
+/** En eski okuma anı: panelde "Son güncelleme". */
+function oldestOf(snapshots: (FamilySnapshot | 'error')[]) {
+  const times = snapshots.flatMap((item) => (item === 'error' ? [] : [item.fetchedAt])).sort();
+  return times[0] ?? null;
+}
+
 /**
- * Aile Paneli: her bağlı yakın için bugünün özeti. Sunucuda bir ilaç veya doz değişince
- * (Realtime), uygulama öne gelince ve ekrana dönülünce yeniden okunur.
+ * Aile Paneli: her bağlı yakın için bugünün özeti. Veri sunucuda bir ilaç veya doz değişince
+ * (Realtime), uygulama öne gelince ve ekrana dönülünce yeniden okunur. Durumlar okumadan
+ * bağımsız olarak saatle (`useNow`, 30 sn) yeniden hesaplanır; okuma başarısız olursa
+ * (internet yok) son bilinen veri kalır.
  */
 export function useFamilyDashboard() {
   const care = useCareLinks();
   const { links, reload } = care;
-  const [summaries, setSummaries] = useState<Record<string, FamilySummary | 'error'>>({});
-  // Her artış özetleri yeniden ister.
+  const now = useNow();
+  const [snapshots, setSnapshots] = useState<Record<string, FamilySnapshot | 'error'>>({});
+  // Her artış verileri yeniden ister.
   const [version, setVersion] = useState(0);
   const refreshSummaries = () => setVersion((current) => current + 1);
 
@@ -32,14 +47,22 @@ export function useFamilyDashboard() {
     Promise.all(
       links.map((link) =>
         familyDashboard
-          .summaryOf(link.personId)
-          .then((summary): [string, FamilySummary | 'error'] => [link.personId, summary])
-          .catch((error): [string, 'error'] => {
+          .snapshotOf(link.personId)
+          .then((snapshot): [string, FamilySnapshot | null] => [link.personId, snapshot])
+          .catch((error): [string, null] => {
             logger.warn('Yakının özeti alınamadı:', error);
-            return [link.personId, 'error'];
+            return [link.personId, null];
           }),
       ),
-    ).then((entries) => active && setSummaries(Object.fromEntries(entries)));
+    ).then((entries) => {
+      if (!active) return;
+      // Alınamayan yakının son bilinen verisi korunur; hiç yoksa kart hata gösterir.
+      setSnapshots((previous) =>
+        Object.fromEntries(
+          entries.map(([id, snapshot]) => [id, snapshot ?? previous[id] ?? 'error']),
+        ),
+      );
+    });
     return () => {
       active = false;
     };
@@ -63,8 +86,12 @@ export function useFamilyDashboard() {
   // Sihirbazdan veya yönetim ekranından dönünce bağlantılar ve özetler yeniden okunur.
   useFocusEffect(useCallback(() => reload(), [reload]));
 
+  const summaryOf = (snapshot: FamilySnapshot | 'error' | undefined) => {
+    if (snapshot === undefined) return null;
+    return snapshot === 'error' ? 'error' : familyDashboard.summarize(snapshot, now);
+  };
   const people: FamilyPerson[] | null =
-    links?.map((link) => ({ link, summary: summaries[link.personId] ?? null })) ?? null;
+    links?.map((link) => ({ link, summary: summaryOf(snapshots[link.personId]) })) ?? null;
 
-  return { people, error: care.error };
+  return { people, error: care.error, lastUpdated: oldestOf(Object.values(snapshots)) };
 }
