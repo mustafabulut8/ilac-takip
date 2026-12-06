@@ -2,7 +2,6 @@
 import { z } from 'npm:zod@^4.6.7';
 
 import {
-  DEFAULT_LOW_STOCK_THRESHOLD,
   type ArchivedMedication,
   getMedicationForm,
   type DoseLog,
@@ -12,6 +11,7 @@ import {
   type PastPlan,
   type Schedule,
 } from '../models/index.ts';
+import { DEFAULT_LOW_STOCK_THRESHOLD } from '../models/forms/medication-form.ts';
 import { formatDate, parseDate } from '../utils/date.ts';
 import { logger } from '../utils/logger.ts';
 
@@ -47,10 +47,13 @@ const stockSchema = z
 
 const amountSchema = z.number().finite().positive().catch(1);
 
-/** null bilinçli olarak kapatılmış uyarıdır; bozuk değer varsayılana döner. */
+/**
+ * null bilinçli olarak kapatılmış uyarıdır; bozuk değer varsayılana döner. Varsayılan
+ * ayrıştırma anında okunur; yükleme anında okunsaydı döngüde `undefined` kalabilirdi.
+ */
 const thresholdSchema = z
   .union([z.null(), z.number().finite().min(0)])
-  .catch(DEFAULT_LOW_STOCK_THRESHOLD);
+  .catch(() => DEFAULT_LOW_STOCK_THRESHOLD);
 
 /** Geçersiz saatler atlanır, tekrarlar silinir, saatler sıralanır. */
 const timesSchema = z
