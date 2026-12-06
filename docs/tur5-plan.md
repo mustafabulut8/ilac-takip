@@ -40,7 +40,7 @@ Yeni dosyalar şunlardır:
 
 - **Fotoğraf çek:** `expo-image-picker` kamerası.
 - **Galeriden seç:** `expo-image-picker`, birden çok seçime izin verilir.
-- **Dosya yükle (PDF):** yeni paket `expo-document-picker`; `application/pdf` ve `image/*` kabul edilir. Seçilen dosya uygulamanın kalıcı klasörüne kopyalanır.
+- **Dosya yükle (PDF):** SDK 58 `expo-file-system` içindeki `File.pickFileAsync({ multipleFiles: true, mimeTypes })`; yeni paket yok. `application/pdf` ve `image/*` kabul edilir. Seçilen dosya uygulamanın kalıcı klasörüne kopyalanır.
 - Galeriden gelen HEIC ve PNG gibi biçimler, küçültme sırasında JPEG'e çevrilir.
 
 ### 1.3 Bir tahlile birden fazla dosya: öneri **evet, en fazla 10 dosya**
@@ -72,12 +72,9 @@ Gerekçe: Kan tahlili çoğu zaman 2–4 sayfadır. Sayfalar ayrı tahliller ola
 
 - **Detay ekranı:** başlık, tarih, tür, yer ve not; sayfaların büyük küçük resimleri; "Düzenle", "Paylaş" ve "Sil" düğmeleri.
 - **Fotoğraf tam ekran:** iki parmakla yakınlaştırma ve kaydırma, çift dokunmayla 2 kat yakınlaştırma. Bunlar zaten projede olan `react-native-gesture-handler` ve `reanimated` ile yapılır, yeni paket gerekmez. Sayfalar arasında yatay kaydırılır, ayrıca 56pt "Önceki/Sonraki" düğmeleri ve "2 / 3" yazısı vardır. "Kapat" düğmesi her zaman görünür.
-- **PDF:** telefonun kendi görüntüleyicisinde açılır.
-  - Android: `expo-intent-launcher` ile `ACTION_VIEW` açılır; dosyanın `content://` adresi kullanılır.
-  - iOS: QuickLook'u doğrudan açan bir Expo paketi yok. Seçenekler:
-    - (a) `react-native-webview`: iOS'un yerleşik PDF görüntüleyicisidir; yakınlaştırma ve sayfa geçişi kendiliğinden gelir.
-    - (b) `expo-sharing` menüsündeki "Dosyalar'da aç".
-  - **Öneri (a).** Uygulamaya geçmeden önce SDK 58 sürüm belgelerinden doğrulanacak (`app/AGENTS.md`).
+- **PDF:** telefonun kendi görüntüleyicisinde açılır: SDK 58 `expo-file-system` içindeki `File.preview()` (iOS'ta QuickLook, Android'de PDF okuyucu uygulaması). Yeni paket yok.
+  - `File.preview` bir arayüzün (`FileViewer`, `services/ports.ts`) arkasındadır; tek adaptör `SystemFileViewer`'dır. İleride çalışmazsa yalnızca bu adaptör değişir (ör. WebView'e dönülür), ekranlar ve kancalar değişmez.
+  - Sunucudaki PDF önce önbelleğe indirilir, sonra açılır (yerel dosya gerekir).
 - **Silme:** onay penceresi açılır: "Bu tahlil ve 3 sayfası silinsin mi? Bu işlem geri alınamaz." Kırmızı "Sil" ile aynı boyda "Vazgeç" düğmesi bulunur.
 
 ### 2.3 Paylaşma
@@ -184,7 +181,7 @@ create table public.lab_files (
 | validation/ | `lab-result-input.ts`, `stored-records.ts` eki, `lab-records.ts` (sunucu satırı)                                                                                                                                                                                                                                           |
 | utils/      | `lab-library.ts` (gruplama, filtre, arama), `lab-files.ts` (yol, uzantı, boyut sınırı, MIME'den tür)                                                                                                                                                                                                                       |
 | services/   | `LabResultService` (ekle, güncelle, sil, dosya ekle/sil/sırala; saat `Clock` ile), `LabResultRepository` arayüzü + `LocalLabResultRepository`, `RemoteLabResultRepository`, `OfflineFirstLabResultRepository`; `LabFileSync` (yükleme ve yetim temizliği); `LabShareService` (birleşik PDF HTML'i saf, yazdırma adaptörde) |
-| Adaptörler  | `LabFileStore` (kopyalama, küçültme, küçük resim, silme: `expo-file-system`, `expo-image-manipulator`); `LabFileOpener` (PDF görüntüleyici, paylaş)                                                                                                                                                                        |
+| Adaptörler  | `LabFileStore` (kopyalama, küçültme, küçük resim, silme: `expo-file-system`, `expo-image-manipulator`); `FileViewer` arayüzü + `SystemFileViewer` (`File.preview`), `LabSharePrinter` (paylaş, birleşik PDF)                                                                                                                                                                        |
 | hooks/      | `useLabResults` (liste, filtre, arama), `useLabResultForm`, `useLabFilePicker`, `useLabViewer`, `useLabShare`                                                                                                                                                                                                              |
 | app/        | Ekranlar (bkz. 7)                                                                                                                                                                                                                                                                                                          |
 
@@ -238,7 +235,7 @@ Arayüz yalnızca iki uygulaması olan yerde kurulur (19. karar): `LabResultRepo
 | `tahliller/ekle.tsx`                                                  | Ekle: 1) dosya kaynağı (Fotoğraf çek / Galeriden seç / Dosya yükle), 2) sayfa önizleme ve "Sayfa ekle", 3) bilgiler (tarih, başlık, tür, yer, not), Kaydet. Sade rolde kısa akış |
 | `tahliller/[id]/index.tsx`                                            | Detay: bilgiler, sayfalar, Düzenle / Paylaş / Sil                                                                                                                                |
 | `tahliller/[id]/duzenle.tsx`                                          | Bilgileri ve sayfaları düzenle (yalnızca değişen alanlar kaydedilir, `changesOf` gibi)                                                                                           |
-| `tahliller/[id]/sayfa.tsx`                                            | Tam ekran: fotoğrafta yakınlaştırma; PDF'te telefonun görüntüleyicisi (iOS'ta WebView ekranı)                                                                                    |
+| `tahliller/[id]/sayfa.tsx`                                            | Tam ekran: fotoğrafta yakınlaştırma; PDF'te telefonun görüntüleyicisi (`File.preview`: iOS'ta QuickLook, Android'de PDF okuyucu)                                                 |
 | `yakin/[kisiId]/tahliller/…`                                          | Aile için aynı dört ekran, "<ad> için" başlığıyla; veri `yakin/[kisiId]/_layout.tsx` sağlayıcısından                                                                             |
 
 ```
@@ -276,14 +273,14 @@ Bütün yeni etkileşimli bileşenler `components/__tests__/touch-targets.test.t
   - 11. dosya ve kota aşımı reddedilir.
   - Rıza geri alınınca satırlar silinir; hesap silinince klasör boşalır.
   - Testler kendi rızasını verip geri alır (sıra bağımlılığı dersi, `ilerleme.md`).
-- **Elle (gerçek telefon):** kamera, galeriden çoklu seçim ve HEIC, Dosyalar'dan PDF, PDF görüntüleyici (iOS ve Android), paylaşım (Mail/WhatsApp'a PDF), uçak modunda ekleme ve internet gelince yükleme, ailenin eklediğinin hastanın telefonunda görünmesi.
+- **Elle (gerçek telefon):** kamera, galeriden çoklu seçim ve HEIC, Dosyalar'dan PDF, PDF iOS'ta QuickLook ile, Android'de PDF okuyucuyla açılıyor, paylaşım (Mail/WhatsApp'a PDF), uçak modunda ekleme ve internet gelince yükleme, ailenin eklediğinin hastanın telefonunda görünmesi.
 
 ### 8.2 Riskler
 
 | Risk                                                                                         | Önlem                                                                                                  |
 | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Yeni yerel paketler (`expo-document-picker`, `expo-intent-launcher`, `react-native-webview`) | `npx expo install`, `--check`, `prebuild --clean` ve yeniden derleme; telefona yeni sürüm kurulur      |
-| iOS'ta PDF'i "telefonun görüntüleyicisinde" açmak                                            | WebView (iOS'un yerleşik PDF görüntüleyicisi); olmazsa paylaş menüsü. SDK 58 belgeleriyle doğrulanacak |
+| Yeni yerel paket yok (`File.pickFileAsync` ve `File.preview` SDK 58 `expo-file-system`'de)   | `expo-file-system` zaten derlemede; yine de en sonda tek yeniden derleme ve elle deneme                 |
+| `File.preview` bir cihazda beklendiği gibi çalışmaz                                          | `FileViewer` arayüzü: yalnızca `SystemFileViewer` adaptörü değişir (ör. WebView); açılamazsa Türkçe mesaj |
 | 1 GB depolama / 5 GB trafik                                                                  | Küçültme, küçük resim, önbellek, kişi başı kota, 10 MB sınırı                                          |
 | Büyük fotoğrafta bellek ve süre (galeriden 10 sayfa)                                         | Sırayla işleme, ilerleme göstergesi ("3 / 10 sayfa hazırlanıyor")                                      |
 | Yetim dosya (yüklendi, satır yazılamadı)                                                     | Önce dosya, sonra satır; `LabFileSync.removeExcept` ile temizlik (`PhotoSync` kalıbı)                  |
@@ -301,7 +298,7 @@ Her grup kendi içinde kırmızı → yeşil → temizlik sırasıyla yapılır.
 2. **Saf alan:** `models/lab-result.ts`, `validation/lab-result-input.ts`, `utils/lab-library.ts`, `utils/lab-files.ts`; ADR-028 dependency-cruiser kilidi.
 3. **Telefonda saklama:** `LocalLabResultRepository`, `LabFileStore` (küçültme ve küçük resim), `LabResultService`; `services/index.ts` bağlantısı.
 4. **Ekranlar (yalnızca telefon):** Tahlillerim, Ekle (fotoğraf ve galeri), Detay, tam ekran fotoğraf, Düzenle ve Sil; sade ve standart giriş noktaları. Simülatörde deneme.
-5. **PDF ve paylaşma:** yeni paketler, `LabFileOpener`, birleşik PDF; yeniden derleme.
+5. **PDF ve paylaşma:** `File.pickFileAsync` ile PDF seçme, `FileViewer` + `SystemFileViewer` (`File.preview`), birleşik PDF ile paylaşma. Yeni paket ve ara derleme yok.
 6. **Sunucu:** migration (sana gösterilir, sonra push), `npm run tipler`, RLS testleri.
 7. **Eşitleme:** `RemoteLabResultRepository`, `OfflineFirstLabResultRepository`, `LabFileSync`, `Outbox` türleri, `SyncService`, `uploadAll`.
 8. **Aile:** `yakin/[kisiId]/tahliller/…`, panel düğmesi, internet şartı.
@@ -318,5 +315,5 @@ Her grup kendi içinde kırmızı → yeşil → temizlik sırasıyla yapılır.
 5. Sade yalnızca fotoğraf ekler (PDF yok).
 6. Hasta tarafında yükleme kuyruğu, aile tarafında internet şartı.
 7. Fotoğraf 2048 px / JPEG %75; dosya başına 10 MB; kişi başına 100 MB ve 200 tahlil.
-8. iOS'ta PDF `react-native-webview` ile açılır.
+8. PDF telefonun görüntüleyicisinde `File.preview` ile açılır (iOS'ta QuickLook, Android'de PDF okuyucu); PDF `File.pickFileAsync` ile seçilir. `expo-document-picker`, `react-native-webview` ve `expo-intent-launcher` eklenmez. `File.preview`, `FileViewer` arayüzünün arkasındadır; çalışmazsa yalnızca adaptör değişir. (6 Aralık 2026, ilk kararın yerine.)
 9. **Ek:** Yeni yerel paketler eklendikten sonra yeniden derleme tek seferde, en sonda yapılır.
