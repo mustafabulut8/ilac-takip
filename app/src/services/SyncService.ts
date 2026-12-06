@@ -55,14 +55,23 @@ const stateSchema = z.object({ ownerId: z.string(), cursor: z.string().nullable(
  * Değişen liste dinleyicilere (ekran durumu) bildirilir.
  */
 export class SyncService {
+  /**
+   * Kuyruğa giriş olunca bu kadar beklenir; art arda değişiklikler (onay + stok, sihirbazın
+   * kaydı) tek eşitlemede gider.
+   */
+  static readonly COALESCE_MS = 500;
+
   private readonly deps: SyncDependencies;
   private ownerId: string | null = null;
   private enabled = false;
   private running: Promise<void> | null = null;
+  private pending: ReturnType<typeof setTimeout> | null = null;
   private readonly listeners = new Set<Listener>();
 
   constructor(deps: SyncDependencies) {
     this.deps = deps;
+    // Doz onayı, atlama, geri alma ve ilaç değişikliği beklemeden sunucuya gitsin.
+    deps.outbox.onEnqueue(() => this.requestRun());
   }
 
   setOwner(ownerId: string | null) {
@@ -84,7 +93,22 @@ export class SyncService {
 
   async stop() {
     this.enabled = false;
+    this.cancelPending();
     await this.running;
+  }
+
+  /**
+   * Kısa birleştirme süresinden sonra eşitler. Süre içinde gelen her değişiklik süreyi
+   * yeniden başlatır. Eşitleme sürüyorsa yeni giriş onun listesinde olmayabilir; bu yüzden
+   * o bitince bir kez daha çalışılır.
+   */
+  requestRun() {
+    if (!this.isEnabled()) return;
+    this.cancelPending();
+    this.pending = setTimeout(() => {
+      this.pending = null;
+      void this.runAfterCurrent();
+    }, SyncService.COALESCE_MS);
   }
 
   subscribe(listener: Listener) {
@@ -97,6 +121,8 @@ export class SyncService {
   /** Çalışan eşitleme varsa ona katılır. Hata fırlatmaz; kuyruk bir sonrakinde yeniden denenir. */
   run(): Promise<void> {
     if (!this.isEnabled()) return Promise.resolve();
+    // Yeni başlayan eşitleme o ana kadar kuyruğa girenleri de gönderir.
+    if (!this.running) this.cancelPending();
     this.running ??= this.runOnce().finally(() => {
       this.running = null;
     });
@@ -119,6 +145,16 @@ export class SyncService {
       await this.deps.outbox.enqueue({ kind: 'dose', log, amount: 0 });
     }
     await this.run();
+  }
+
+  private async runAfterCurrent() {
+    await this.running;
+    await this.run();
+  }
+
+  private cancelPending() {
+    if (this.pending) clearTimeout(this.pending);
+    this.pending = null;
   }
 
   private async runOnce() {

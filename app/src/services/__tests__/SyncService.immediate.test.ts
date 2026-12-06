@@ -10,11 +10,7 @@ import { LocalDeviceStore } from '../local/LocalDeviceStore';
 import { LocalDoseLogRepository } from '../local/LocalDoseLogRepository';
 import { LocalMedicationRepository } from '../local/LocalMedicationRepository';
 import { NotificationService } from '../NotificationService';
-import {
-  OfflineFirstDoseLogRepository,
-  OfflineFirstMedicationRepository,
-  Outbox,
-} from '../Outbox';
+import { OfflineFirstDoseLogRepository, OfflineFirstMedicationRepository, Outbox } from '../Outbox';
 import { RemoteMedicationRepository } from '../RemoteMedicationRepository';
 import { SyncService } from '../SyncService';
 
@@ -93,16 +89,19 @@ describe('SyncService: değişiklikten hemen sonra eşitleme', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
-  it.each(changes)('%s kuyruğa girince kısa süre içinde kendiliğinden gönderilir', async (_, change) => {
-    const deps = await setup();
-    await change(deps);
-    deps.run.mockClear();
+  it.each(changes)(
+    '%s kuyruğa girince kısa süre içinde kendiliğinden gönderilir',
+    async (_, change) => {
+      const deps = await setup();
+      await change(deps);
+      deps.run.mockClear();
 
-    await deps.settle();
+      await deps.settle();
 
-    expect(deps.run).toHaveBeenCalledTimes(1);
-    expect(await deps.outbox.entries()).toEqual([]);
-  });
+      expect(deps.run).toHaveBeenCalledTimes(1);
+      expect(await deps.outbox.entries()).toEqual([]);
+    },
+  );
 
   it('onaydan sonra eşitleme çalışır: doz sunucuya ulaşır', async () => {
     const { rows, doseLogs, run, settle } = await setup();

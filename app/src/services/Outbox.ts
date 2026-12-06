@@ -69,6 +69,8 @@ export class Outbox {
   private readonly store: KeyValueStore;
   /** Yazmalar sıraya girer; aynı anda iki değişiklik birbirini ezmez. */
   private queue: Promise<unknown> = Promise.resolve();
+  /** Kuyruğa giriş yazılınca haber alanlar (eşitleme hemen tetiklenir). */
+  private readonly listeners = new Set<() => void>();
 
   constructor(store: KeyValueStore) {
     this.store = store;
@@ -80,8 +82,17 @@ export class Outbox {
   }
 
   /** Aynı kaydın eski girişi çıkarılıp yenisi sona eklenir (silme, değişikliğin yerini alır). */
-  enqueue(entry: OutboxEntry) {
-    return this.change((entries) => withEntry(entries, entry));
+  async enqueue(entry: OutboxEntry) {
+    await this.change((entries) => withEntry(entries, entry));
+    for (const listener of this.listeners) listener();
+  }
+
+  /** Giriş yazıldıktan sonra çağrılır; dönen fonksiyon dinlemeyi bırakır. */
+  onEnqueue(listener: () => void) {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
   }
 
   /** Gönderilen giriş çıkarılır. Bu arada aynı kayda yeni değişiklik geldiyse o kalır. */
