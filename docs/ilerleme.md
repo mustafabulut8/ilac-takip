@@ -34,9 +34,9 @@
 - **Atlanan doz aileye bilgi olarak (ADR-040):** "Son uyarılar"da gri kart, e-posta yok. Migration `20261206120000_skipped_alerts.sql`.
 - **Testler:** Jest 993, Deno 16, RLS 58.
 
-### Kendi ses kaydını koyma
+### Kendi ses kaydını koyma (isteğe bağlı)
 
-Geçici sesler macOS `say` ile üretildi. Kendi kaydını aynı adla değiştir; biçim mono, 44,1 kHz, 16 bit PCM WAV ve 30 saniyeden kısa olmalı (`src/__tests__/notification-sounds.test.ts` denetler):
+Sesler kalıcı olarak macOS `say` ile üretilmiş haliyle kalıyor (6 Aralık kararı, ADR-039). Bu adım isteğe bağlıdır; ticari yayında lisanslı ses ya da özgün kayıt gerekir. Kayıt değiştirilecekse aynı adla değiştir; biçim mono, 44,1 kHz, 16 bit PCM WAV ve 30 saniyeden kısa olmalı (`src/__tests__/notification-sounds.test.ts` denetler):
 
 ```bash
 cd app
@@ -216,7 +216,7 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 1. ~~**Rapor 7. bölüm (UML)**~~ 2 Aralık'ta tamamlandı.
 2. ~~**3. parça**~~ 5 Aralık'ta kodda tamamlandı, 6 Aralık'ta elle denendi; `v0.6-tur3` etiketiyle main'e birleştirildi.
 3. ~~**Resend anahtarı**~~ 6 Aralık'ta girildi; e-posta musbulut04@gmail.com'a geldi.
-4. ~~**Sesli bildirim**~~ 5 Aralık'ta eklendi; kendi ses kayıtlarını koy (yukarıdaki komut).
+4. ~~**Sesli bildirim**~~ 5 Aralık'ta eklendi; `say` sesleri kalıcı. Kendi kaydını koymak isteğe bağlı (yukarıdaki komut).
 
 ## Yol Haritası
 
