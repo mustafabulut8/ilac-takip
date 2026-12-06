@@ -20,6 +20,7 @@ Sprint 1 (issues #1–#4) is implemented; see `docs/sprint1-plan.md` for its dec
 - Commit mesajları kısa ve Türkçe olsun; biçim Conventional Commits (aşağıda "Commit standardı").
 - Commit mesajlarına Co-Authored-By veya Claude imzası eklenmez.
 - Yaptığın önemli değişiklikleri kullanıcıya kısaca açıkla; bu kodu hocasına savunması gerekecek.
+- Metro (expo start) açıkken git checkout veya dal değiştirme yapma; önce kullanıcıdan Metro'yu durdurmasını iste ya da checkout'suz birleştir. Sebep: Metro ara durumu paketleyip uygulamaya gönderebilir (6 Aralık, v0.6.1).
 
 ## Geliştirme yöntemi: TDD
 
