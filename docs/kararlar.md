@@ -1046,3 +1046,39 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 
 - Hasta atladıktan sonra "Geri al"a basarsa, görev o arada çalıştıysa kart panelde kalır; aile "Gördüm" ile kapatır. Çok erken uyarısında da durum aynıdır.
 - Yeni türü okuyamayan eski uygulama sürümü bu satırı atlar ve kayda yazar (`parseFamilyAlertRow`); çökme olmaz.
+
+## ADR-042: Tahlil dosyalarının boyutu, kotası ve temizliği
+
+**Tarih:** 6 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Supabase ücretsiz planında 1 GB depolama ve 5 GB trafik vardır. Tahlil fotoğrafları ilaç fotoğraflarından büyüktür, PDF'ler daha da büyük olabilir.
+- Sayfalar önce kovaya, sonra satır sunucuya yazılır (ADR-041). Arada kalan her iş kovada sahipsiz (yetim) dosya bırakabilir.
+
+### Karar
+
+- **Boyut:** Fotoğraf telefonda en uzun kenarı 2048 piksel ve JPEG %75 olarak kaydedilir; küçük resim 320 piksel. Dosya başına en fazla 10 MB, tahlil başına en fazla 10 sayfa.
+- **Kota:** Kişi başına en fazla 200 tahlil ve 100 MB. Telefon kaydetmeden önce denetler (`labLimitProblem`); sunucuda `lab_results_before_write` tetikleyicisi aynı sınırı uygular (`lab_too_many`, `lab_quota`). Migration: `20261206150000_lab_results.sql`.
+- **Kova:** Özel `lab-files` kovası; dosya başına 10 MB, yalnızca `image/jpeg` ve `application/pdf`.
+
+### Bilinen kısıt: kota istemcinin bildirdiği boyuta dayanır
+
+- Tetikleyici kotayı satırdaki `files[].size_bytes` değerlerinden hesaplar. Bu değeri telefon yazar; sunucu kovadaki gerçek dosya boyutuyla karşılaştırmaz.
+- Değiştirilmiş bir istemci küçük boyut bildirerek 100 MB'ı aşabilir. Aşımın üst sınırı kovanın kendisi tarafından konur: her dosya en fazla 10 MB, her tahlil en fazla 10 dosya ve kişi başına 200 tahlil. Kovaya yalnızca sahip ve bağlı aile yazabilir (RLS).
+- Gerçek boyutu denetlemek için `storage.objects.metadata->>'size'` okunabilir. Ancak dosya satırdan önce yüklendiği için tetikleyici anında dosya henüz bulunmayabilir; bu yüzden prototipte yapılmadı. Ürün aşamasında kotayı kovadaki gerçek toplamdan hesaplayan bir sunucu görevi eklenmelidir.
+
+### Yetim dosya temizliği
+
+`LabFileSync` (telefon) üç katmanda temizler:
+
+1. **Telafi:** Bir tahlilin sayfaları yüklenirken biri başarısız olursa o denemede yüklenenler hemen silinir, sonra hata yeniden fırlatılır. Kuyruktaki giriş kalır ve sonraki eşitlemede baştan denenir.
+2. **Satırdan sonra:** Satır yazılınca tahlilin klasöründe satırda olmayan dosyalar silinir: kaldırılan sayfalar ve önceki yarım denemelerin kalıntıları.
+3. **Süpürme:** Uygulama yükleme sırasında kapanırsa telafi çalışamaz. Hastanın telefonu günde en fazla bir kez kendi klasörünü tarar. Silinmemiş bir satırı olmayan, kuyrukta da beklemeyen ve 24 saatten eski dosyalar silinir. 24 saat, ailenin o anda sürmekte olan yüklemesini korur.
+
+- **Tek tahlil silme:** Satır `deleted_at` ile silinir, ardından tahlilin klasörü kovadan silinir. Klasör silinemezse süpürme sonraki gün temizler, çünkü silinmiş satır "satırı yok" sayılır.
+
+### Sonuçlar
+
+- Kota taşması ancak değiştirilmiş istemciyle ve sınırlı miktarda mümkündür. Yetim dosyalar en geç bir gün sonra silinir.
+- Süpürme yalnızca sahip oturum açtığında çalışır. Hiç giriş yapmayan hastanın klasöründeki yetimleri hesap silme temizler (ADR-037).

@@ -1,5 +1,12 @@
 import { SupabaseConsentApi } from '../src/services/remote/SupabaseConsentApi';
-import { signInAs, testMedication, TINY_JPEG, type TestUser } from './clients';
+import {
+  signInAs,
+  testLab,
+  testLabFile,
+  testMedication,
+  TINY_JPEG,
+  type TestUser,
+} from './clients';
 
 /**
  * RLS kurallarının çalıştırılabilir hâli (docs/tur2-parca2-plan.md, b ve h bölümleri).
@@ -400,6 +407,180 @@ describe('fotoğraflar', () => {
   });
 });
 
+describe('tahliller (lab_results, 5. parça; ADR-041)', () => {
+  const labId = (name: string) => `rls-test-${id(name)}`;
+  const labs = (user: TestUser) => user.db.from('lab_results');
+  const bucket = (user: TestUser) => user.db.storage.from('lab-files');
+  const filePath = (lab: string, file: string) => `${a.id}/${labId(lab)}/${file}.jpg`;
+  const MB = 1024 * 1024;
+
+  it('rızasız kişi tahlil yazamaz', async () => {
+    expect((await labs(e).insert(testLab(id('e'), e.id))).error).not.toBeNull();
+  });
+
+  it('A kendi tahlilini ekler; ekleyen sunucuda yazılır', async () => {
+    const { data, error } = await labs(a)
+      .insert(testLab(id('lab-a'), a.id, { created_by: b.id }))
+      .select('created_by')
+      .single();
+    expect(error).toBeNull();
+    expect(data?.created_by).toBe(a.id);
+  });
+
+  it('B, A için tahlil ekler (ekleyen B); A ikisini de okur; C göremez ve ekleyemez', async () => {
+    const added = await labs(b)
+      .insert(testLab(id('lab-b'), a.id))
+      .select('created_by')
+      .single();
+    expect(added.error).toBeNull();
+    expect(added.data?.created_by).toBe(b.id);
+
+    const seen = await labs(a).select('id').eq('owner_id', a.id);
+    expect(seen.data?.map((row) => row.id)).toEqual(
+      expect.arrayContaining([labId('lab-a'), labId('lab-b')]),
+    );
+    expect((await labs(c).select('id').eq('owner_id', a.id)).data).toEqual([]);
+    expect((await labs(c).insert(testLab(id('lab-c'), a.id))).error).not.toBeNull();
+  });
+
+  it("B, A'nın eklediğini değiştiremez ve silemez; kendi eklediğini değiştirir", async () => {
+    const later = new Date(Date.now() + 1000).toISOString();
+    const foreign = await labs(b)
+      .update({ title: 'B değiştirdi', updated_at: later })
+      .eq('id', labId('lab-a'))
+      .select('id');
+    expect(foreign.data ?? []).toEqual([]);
+    const own = await labs(b)
+      .update({ title: 'B kendi tahlili', updated_at: later })
+      .eq('id', labId('lab-b'))
+      .select('title');
+    expect(own.error).toBeNull();
+    expect(own.data).toEqual([{ title: 'B kendi tahlili' }]);
+    // Satır gerçekten silinemez; silme deleted_at ile yapılır.
+    await labs(a).delete().eq('id', labId('lab-a'));
+    expect((await labs(a).select('id').eq('id', labId('lab-a'))).data).toHaveLength(1);
+  });
+
+  it("A (sahip) B'nin eklediğini de değiştirir; sahip ve ekleyen değiştirilemez", async () => {
+    const later = new Date(Date.now() + 2000).toISOString();
+    const changed = await labs(a)
+      .update({ note: 'A not ekledi', updated_at: later })
+      .eq('id', labId('lab-b'))
+      .select('note');
+    expect(changed.data).toEqual([{ note: 'A not ekledi' }]);
+    expect(
+      (await labs(a).update({ created_by: a.id }).eq('id', labId('lab-b'))).error,
+    ).not.toBeNull();
+    expect(
+      (await labs(a).update({ owner_id: c.id }).eq('id', labId('lab-b'))).error,
+    ).not.toBeNull();
+  });
+
+  it('eski updated_at ile gelen değişiklik yeniyi ezmez', async () => {
+    const old = new Date(Date.now() - 60_000).toISOString();
+    const result = await labs(a)
+      .update({ title: 'Eski', updated_at: old })
+      .eq('id', labId('lab-b'))
+      .select('title');
+    expect(result.data ?? []).toEqual([]);
+    const now = await labs(a).select('title').eq('id', labId('lab-b')).single();
+    expect(now.data?.title).toBe('B kendi tahlili');
+  });
+
+  it('kurallar: en fazla 10 sayfa, başka klasöre yol, gelecek tarih, boş başlık reddedilir', async () => {
+    const lab = labId('kural');
+    const insert = (overrides: Parameters<typeof testLab>[2]) =>
+      labs(a).insert(testLab(id('kural'), a.id, overrides));
+    const eleven = Array.from({ length: 11 }, (_, index) => testLabFile(a.id, lab, `f${index}`));
+    expect((await insert({ files: eleven })).error?.message).toContain('lab_files_invalid');
+    expect((await insert({ files: [] })).error?.message).toContain('lab_files_invalid');
+    expect((await insert({ files: [testLabFile(c.id, lab, 'f1')] })).error?.message).toContain(
+      'lab_files_invalid',
+    );
+    expect(
+      (await insert({ files: [testLabFile(a.id, labId('baska'), 'f1')] })).error?.message,
+    ).toContain('lab_files_invalid');
+    expect(
+      (await insert({ files: [testLabFile(a.id, lab, 'f1', 10 * MB + 1)] })).error?.message,
+    ).toContain('lab_files_invalid');
+    const future = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+    expect((await insert({ taken_on: future })).error?.message).toContain('lab_date_in_future');
+    expect((await insert({ title: '  ' })).error?.message).toContain('lab_results_title_check');
+    // Aynı kurallarla geçerli kayıt yazılabilir (hata başka bir nedenden gelmiyor).
+    expect((await insert({})).error).toBeNull();
+    await labs(a)
+      .update({ deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+      .eq('id', lab);
+  });
+
+  it('kişi başına 100 MB kotası aşılamaz', async () => {
+    const big = (name: string) =>
+      Array.from({ length: 10 }, (_, index) =>
+        testLabFile(a.id, labId(name), `f${index}`, 10 * MB),
+      );
+    // A'nın var olan tahlilleriyle birlikte 100 MB'ı bir bayt bile aşan kayıt reddedilir.
+    const over = await labs(a).insert(testLab(id('kota'), a.id, { files: big('kota') }));
+    expect(over.error?.message).toContain('lab_quota');
+  });
+
+  it('dosyalar: A yükler, B görür, C göremez; PNG reddedilir', async () => {
+    const path = filePath('lab-a', 'f1');
+    expect(
+      (await bucket(a).upload(path, TINY_JPEG, { contentType: 'image/jpeg', upsert: true })).error,
+    ).toBeNull();
+    expect((await bucket(b).createSignedUrl(path, 60)).error).toBeNull();
+    expect((await bucket(c).createSignedUrl(path, 60)).error).not.toBeNull();
+    expect(
+      (await bucket(c).upload(filePath('lab-a', 'c1'), TINY_JPEG, { contentType: 'image/jpeg' }))
+        .error,
+    ).not.toBeNull();
+    expect(
+      (await bucket(a).upload(filePath('lab-a', 'png'), TINY_JPEG, { contentType: 'image/png' }))
+        .error,
+    ).not.toBeNull();
+  });
+
+  it("dosyalar: B, A'nın tahlil klasörüne yükleyemez ve silemez; kendi tahlilinin klasörüne yükler", async () => {
+    expect(
+      (await bucket(b).upload(filePath('lab-a', 'b1'), TINY_JPEG, { contentType: 'image/jpeg' }))
+        .error,
+    ).not.toBeNull();
+    const removed = await bucket(b).remove([filePath('lab-a', 'f1')]);
+    expect(removed.data ?? []).toEqual([]);
+    expect((await bucket(a).createSignedUrl(filePath('lab-a', 'f1'), 60)).error).toBeNull();
+    expect(
+      (
+        await bucket(b).upload(filePath('lab-b', 'f1'), TINY_JPEG, {
+          contentType: 'image/jpeg',
+          upsert: true,
+        })
+      ).error,
+    ).toBeNull();
+  });
+
+  it('dosya başına 10 MB: büyük dosya reddedilir', async () => {
+    const tooBig = new Uint8Array(10 * MB + 1);
+    expect(
+      (await bucket(a).upload(filePath('lab-a', 'buyuk'), tooBig, { contentType: 'image/jpeg' }))
+        .error,
+    ).not.toBeNull();
+  }, 60_000);
+
+  it('B kendi tahlilini siler (deleted_at): bilgiler sunucuda tutulmaz', async () => {
+    const later = new Date(Date.now() + 3000).toISOString();
+    const deleted = await labs(b)
+      .update({ deleted_at: later, updated_at: later })
+      .eq('id', labId('lab-b'))
+      .select('title, place, note, files, deleted_at');
+    expect(deleted.error).toBeNull();
+    expect(deleted.data?.[0]).toMatchObject({ title: '-', place: '', note: '', files: [] });
+    expect(deleted.data?.[0]?.deleted_at).not.toBeNull();
+    await bucket(b).remove([filePath('lab-b', 'f1')]);
+    // A'nın test dosyası; rıza geri alınırken dosyaların silinmesi 9. adımda eklenecek.
+    await bucket(a).remove([filePath('lab-a', 'f1')]);
+  });
+});
+
 describe('rızanın geri alınması', () => {
   it('A geri alınca sunucudaki verisi ve bağlantısı silinir; B artık bir şey göremez', async () => {
     // Uygulamanın adaptörüyle ve uygulamadaki sırayla: önce fotoğraflar, sonra RPC.
@@ -412,6 +593,7 @@ describe('rızanın geri alınması', () => {
     expect((await a.db.from('medications').select('id').eq('owner_id', a.id)).data).toEqual([]);
     expect((await b.db.from('medications').select('id').eq('owner_id', a.id)).data).toEqual([]);
     expect((await b.db.from('dose_logs').select('id').eq('owner_id', a.id)).data).toEqual([]);
+    expect((await a.db.from('lab_results').select('id').eq('owner_id', a.id)).data).toEqual([]);
     expect((await b.db.from('care_links').select('id').eq('patient_id', a.id)).data).toEqual([]);
     expect((await b.db.from('profiles').select('id').eq('id', a.id)).data).toEqual([]);
     // Rıza yokken yeniden yazılamaz.

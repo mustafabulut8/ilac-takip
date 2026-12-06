@@ -96,3 +96,38 @@ export const TINY_JPEG = Uint8Array.from(
   ),
   (char) => char.charCodeAt(0),
 );
+
+/** Test tahlili (ADR-041); kimlikler `rls-test-` önekiyle, dosya yolları sahibin klasöründe. */
+export function testLab(
+  id: string,
+  ownerId: string,
+  overrides: Partial<TablesInsert<'lab_results'>> = {},
+): TablesInsert<'lab_results'> {
+  const now = new Date().toISOString();
+  const labId = `rls-test-${id}`;
+  return {
+    id: labId,
+    owner_id: ownerId,
+    title: 'RLS Test Tahlili',
+    kind: 'kan',
+    taken_on: now.slice(0, 10),
+    place: '',
+    note: '',
+    files: [testLabFile(ownerId, labId, 'f1')],
+    created_at: now,
+    updated_at: now,
+    ...overrides,
+  };
+}
+
+/** Tahlilin bir sayfası; sunucuda yalnızca yol, tür, boyut ve görünen ad tutulur. */
+export function testLabFile(ownerId: string, labId: string, fileId: string, sizeBytes = 1000) {
+  return {
+    id: fileId,
+    kind: 'image',
+    path: `${ownerId}/${labId}/${fileId}.jpg`,
+    thumb_path: `${ownerId}/${labId}/${fileId}-k.jpg`,
+    size_bytes: sizeBytes,
+    display_name: '',
+  };
+}

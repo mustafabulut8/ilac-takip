@@ -334,6 +334,70 @@ export type Database = {
           },
         ];
       };
+      lab_results: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          deleted_at: string | null;
+          files: NonNullable<Json>;
+          id: string;
+          kind: string;
+          note: string;
+          owner_id: string;
+          place: string;
+          server_updated_at: string;
+          taken_on: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          files?: NonNullable<Json>;
+          id: string;
+          kind: string;
+          note?: string;
+          owner_id: string;
+          place?: string;
+          server_updated_at?: string;
+          taken_on: string;
+          title: string;
+          updated_at: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          deleted_at?: string | null;
+          files?: NonNullable<Json>;
+          id?: string;
+          kind?: string;
+          note?: string;
+          owner_id?: string;
+          place?: string;
+          server_updated_at?: string;
+          taken_on?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'lab_results_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'lab_results_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       medications: {
         Row: {
           amount: number;
