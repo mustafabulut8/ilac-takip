@@ -31,6 +31,26 @@ const STATUS_ICON: Record<Dose['status'], IconName> = {
 
 export const UNDELIVERED_NOTE = 'Henüz telefona ulaşmadı';
 
+/**
+ * Zamanlama yazısı: çok erken alınan doz kırmızı ve rozetle, erken ve geç kahverengi. Çok
+ * erken için ayrı kart yok; kart yalnızca "Son uyarılar"da (sunucu uyarısı, ADR-034).
+ */
+function TimingNote({ veryEarly, text }: { veryEarly: boolean; text: string }) {
+  return (
+    <View style={styles.timing}>
+      {veryEarly && (
+        <Pill
+          label="Çok erken"
+          icon="warning"
+          color={Colors.danger}
+          background={Colors.dangerSoft}
+        />
+      )}
+      <AppText color={veryEarly ? Colors.danger : Colors.pending}>{text}</AppText>
+    </View>
+  );
+}
+
 function DoseRow({ dose, undelivered }: { dose: Dose; undelivered: boolean }) {
   const look = statusLook(dose);
   const timing = doseTimingLabel(dose);
@@ -44,7 +64,7 @@ function DoseRow({ dose, undelivered }: { dose: Dose; undelivered: boolean }) {
         <AppText color={Colors.textSecondary}>
           {[dose.medication.name, dose.medication.dose].filter(Boolean).join(' ')}
         </AppText>
-        {timing && <AppText color={Colors.textSecondary}>{timing}</AppText>}
+        {timing && <TimingNote veryEarly={dose.timing?.kind === 'cok-erken'} text={timing} />}
         {undelivered && <AppText color={Colors.pending}>{UNDELIVERED_NOTE}</AppText>}
       </View>
       <Pill label={look.label} color={look.color} background={look.background} />
@@ -176,6 +196,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.neutralStrong,
   },
   fill: { borderRadius: Radius.pill, backgroundColor: Colors.accent },
+  timing: { alignItems: 'flex-start', gap: Spacing.one },
   doseRow: {
     flexDirection: 'row',
     alignItems: 'center',

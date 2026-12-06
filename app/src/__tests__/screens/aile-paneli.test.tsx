@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import FamilyHomeScreen from '@/app/aile';
+import { Colors } from '@/constants/theme';
 import FamilyMedicationsScreen from '@/app/yakin/[kisiId]/index';
 import type { Dose, Medication } from '@/models';
 import { makeMedication } from '@/test-utils/fakes';
@@ -109,6 +111,36 @@ describe('Aile Paneli', () => {
     expect(screen.getByText('Erken alındı · 1 saat 10 dakika önce')).toBeTruthy();
     expect(screen.getByText('Geç alındı · 45 dakika sonra')).toBeTruthy();
     expect(screen.queryAllByText(/alındı ·/)).toHaveLength(2);
+  });
+
+  it('çok erken alınan doz kırmızı ve rozetle; erken ve geç kahverengi; ayrı kırmızı kart yok', async () => {
+    const colorOf = (text: string) => StyleSheet.flatten(screen.getByText(text).props.style).color;
+    mockState.people = [
+      person('fatma', 'Fatma Bulut', 'Annem', {
+        medications: [met, cor, ato],
+        doses: [
+          { ...dose(met, '09:00', 'alindi'), timing: { kind: 'erken', offsetMs: -70 * 60_000 } },
+          { ...dose(cor, '13:00', 'alindi'), timing: { kind: 'gec', offsetMs: 45 * 60_000 } },
+          // Saati henüz gelmemiş, 3 saat önce alınmış doz.
+          {
+            ...dose(ato, '21:00', 'alindi'),
+            timing: { kind: 'cok-erken', offsetMs: -180 * 60_000 },
+          },
+        ],
+        progress: { taken: 3, total: 3 },
+        missed: [],
+        undeliveredIds: [],
+        remindersUntil: null,
+      }),
+    ];
+    await render(<FamilyHomeScreen />);
+
+    expect(colorOf('Çok erken alındı · 3 saat önce')).toBe(Colors.danger);
+    expect(screen.getByText('Çok erken')).toBeTruthy();
+    expect(colorOf('Erken alındı · 1 saat 10 dakika önce')).toBe(Colors.pending);
+    expect(colorOf('Geç alındı · 45 dakika sonra')).toBe(Colors.pending);
+    // Çok erken için kart yalnızca "Son uyarılar"da (sunucu uyarısı); panel kendi kartını açmaz.
+    expect(screen.queryByText(/kaçırıldı/i)).toBeNull();
   });
 
   it('kırmızı uyarı kartı kaçırılan dozu gösterir; "Annemi ara" düğmesi yok', async () => {
