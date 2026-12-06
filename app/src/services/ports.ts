@@ -46,3 +46,19 @@ export interface PhotoStore {
   savePhoto(sourceUri: string, baseName: string): Promise<string>;
   deletePhoto(fileName: string): void;
 }
+
+/** Telefona kaydedilmiş tahlil dosyası: adları ve boyutu. */
+export type StoredLabFile = { fileName: string; thumbFile: string; sizeBytes: number };
+
+/**
+ * Tahlil dosyalarını telefonda tutan taraf (gerçeği: `LabFileDevice`). Fotoğraf küçültülüp
+ * JPEG'e çevrilir ve küçük resmi üretilir; PDF olduğu gibi kopyalanır. Dosyanın içine
+ * bakılmaz (ADR-028).
+ */
+export interface LabFileStore {
+  saveImage(sourceUri: string, labId: string, fileId: string): Promise<StoredLabFile>;
+  savePdf(sourceUri: string, labId: string, fileId: string): Promise<StoredLabFile>;
+  removeFiles(labId: string, fileNames: string[]): void;
+  /** Tahlilin klasörünü bütün dosyalarıyla siler. */
+  removeLab(labId: string): void;
+}

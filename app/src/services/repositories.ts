@@ -1,4 +1,4 @@
-import type { ArchivedMedication, DoseLog, Medication } from '@/models';
+import type { ArchivedMedication, DoseLog, LabResult, Medication } from '@/models';
 
 /** Okunan kayıtlar ve kullanıcıya gösterilecek Türkçe uyarılar (bozuk veri gibi). */
 export type Loaded<T> = {
@@ -31,4 +31,15 @@ export interface DoseLogRepository {
   recordDose(log: DoseLog, medication: Medication): Promise<void>;
   /** Kaydı siler ve ilacın (geri eklenmiş) stoğunu aynı işlemde yazar ("Geri al"). */
   removeDose(log: DoseLog, medication: Medication): Promise<void>;
+}
+
+/**
+ * Tahlillerin deposu (ADR-041). Telefonda `LocalLabResultRepository`; rıza varsa telefon-önce
+ * dekoratörü kuyruğa ekler, aile tarafında sunucu deposu doğrudan kullanılır.
+ */
+export interface LabResultRepository {
+  load(): Promise<Loaded<LabResult>>;
+  /** Tahlili ekler; aynı kimlikte kayıt varsa onun yerine yazar. */
+  save(lab: LabResult): Promise<void>;
+  remove(id: string): Promise<void>;
 }

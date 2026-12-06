@@ -6,6 +6,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { isSupabaseConfigured } from '@/config';
+import { createId } from '@/utils/id';
 
 import { AccountSession } from './AccountSession';
 import { AuthService } from './AuthService';
@@ -19,6 +20,9 @@ import { DeviceStatusReporter } from './DeviceStatusReporter';
 import { DoseService } from './DoseService';
 import { createFamilyServices, FamilyDashboardService } from './family';
 import { HistoryService } from './HistoryService';
+import { LabFileDevice } from './LabFileDevice';
+import { LabFileLocator } from './LabFileLocator';
+import { LabResultService } from './LabResultService';
 import { MedicationService } from './MedicationService';
 import { PdfExporter } from './PdfExporter';
 import { NotificationService } from './NotificationService';
@@ -29,6 +33,7 @@ import { systemClock } from './ports';
 import { LocalDeviceStore } from './local/LocalDeviceStore';
 import { UserScopedStore } from './local/UserScopedStore';
 import { LocalDoseLogRepository } from './local/LocalDoseLogRepository';
+import { LocalLabResultRepository } from './local/LocalLabResultRepository';
 import { ReminderSettingsStore } from './local/ReminderSettingsStore';
 import { ReminderSettingsService } from './ReminderSettingsService';
 import { DoseAnnouncer } from './DoseAnnouncer';
@@ -57,6 +62,8 @@ export type { ConsentService, ConsentState } from './ConsentService';
 export type { DoseService, DoseState } from './DoseService';
 export type { FamilySnapshot, FamilySummary } from './family';
 export type { DaySummary, HistoryDay } from './HistoryService';
+export type { LabFileLocator } from './LabFileLocator';
+export type { LabResultService, LabSource } from './LabResultService';
 export type { MedicationChanges, MedicationService } from './MedicationService';
 export type { NotificationPermissionStatus } from './NotificationService';
 export type { SyncService } from './SyncService';
@@ -184,6 +191,17 @@ export const doseService = new DoseService(
 );
 // Uygulama açıkken gelen bildirim de gösterilsin. Uygulama açılırken bir kez çalışır.
 notificationService.configure();
+/** Tahlil dosyaları telefonda (ADR-041). */
+const labFiles = new LabFileDevice();
+/** Sayfanın gösterilecek adresi: telefondaki dosya, yoksa sunucudaki imzalı adres. */
+export const labFileLocator = new LabFileLocator(labFiles, photoUrls);
+/** Hastanın kendi tahlilleri: telefonda, kullanıcıya özel `labResults` anahtarında. */
+export const labResultService = new LabResultService(
+  new LocalLabResultRepository(userStore, systemClock),
+  labFiles,
+  systemClock,
+  { newId: () => createId(systemClock()), author: null },
+);
 export const medicationService = new MedicationService(
   repositories,
   photoService,

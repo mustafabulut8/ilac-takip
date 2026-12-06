@@ -12,6 +12,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Colors } from '@/constants/theme';
 import { AuthProvider } from '@/context/auth';
 import { ConsentProvider } from '@/context/consent';
+import { LabResultsProvider } from '@/context/lab-results';
 import { MedicationsProvider } from '@/context/medications';
 import { useActiveAccount } from '@/hooks/useActiveAccount';
 import { useAuth } from '@/hooks/useAuth';
@@ -34,7 +35,13 @@ function AccountScope({ children }: { children: ReactNode }) {
   const { session, isLoading } = useAuth();
   const account = useActiveAccount(isLoading ? undefined : (session?.user.id ?? null));
   if (!account) return null;
-  return <MedicationsProvider key={account.userId ?? 'oturum-yok'}>{children}</MedicationsProvider>;
+  // Tahliller de hesaba özeldir (ADR-041); hesap değişince yeniden okunur.
+  const key = account.userId ?? 'oturum-yok';
+  return (
+    <MedicationsProvider key={key}>
+      <LabResultsProvider key={key}>{children}</LabResultsProvider>
+    </MedicationsProvider>
+  );
 }
 
 /** Rıza sağlayıcısı oturumdaki profile göre kurulur (eşitlemenin sahibi). */

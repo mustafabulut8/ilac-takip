@@ -1,0 +1,87 @@
+import type { LabFile, LabResult } from '@/models';
+import type { LabFileStore, StoredLabFile } from '@/services/ports';
+import type { LabResultRepository, Loaded } from '@/services/repositories';
+
+/** Telefondaki tahlil dosyalarının sahtesi: kaydedilen ve silinen adları tutar. */
+export class FakeLabFiles implements LabFileStore {
+  readonly saved: string[] = [];
+  readonly removed: string[] = [];
+  readonly removedLabs: string[] = [];
+  /** Kaynak adresine göre kaydedilen dosyanın boyutu; yoksa 1000 bayt. */
+  sizes: Record<string, number> = {};
+  failOn: string | null = null;
+
+  async saveImage(sourceUri: string, labId: string, fileId: string): Promise<StoredLabFile> {
+    return this.save(sourceUri, labId, `${fileId}.jpg`, `${fileId}-k.jpg`);
+  }
+
+  async savePdf(sourceUri: string, labId: string, fileId: string): Promise<StoredLabFile> {
+    return this.save(sourceUri, labId, `${fileId}.pdf`, '');
+  }
+
+  removeFiles(labId: string, fileNames: string[]) {
+    this.removed.push(...fileNames.filter(Boolean).map((name) => `${labId}/${name}`));
+  }
+
+  removeLab(labId: string) {
+    this.removedLabs.push(labId);
+  }
+
+  private save(sourceUri: string, labId: string, fileName: string, thumbFile: string) {
+    if (this.failOn === sourceUri) throw new Error('dosya hatası');
+    this.saved.push(`${labId}/${fileName}`);
+    return { fileName, thumbFile, sizeBytes: this.sizes[sourceUri] ?? 1000 };
+  }
+}
+
+/** Bellekteki tahlil deposu. */
+export class MemoryLabResults implements LabResultRepository {
+  items: LabResult[] = [];
+  failSave = false;
+
+  async load(): Promise<Loaded<LabResult>> {
+    return { items: [...this.items], warnings: [] };
+  }
+
+  async save(lab: LabResult) {
+    if (this.failSave) throw new Error('yazma hatası');
+    const others = this.items.filter((item) => item.id !== lab.id);
+    this.items = this.items.some((item) => item.id === lab.id)
+      ? this.items.map((item) => (item.id === lab.id ? lab : item))
+      : [...others, lab];
+  }
+
+  async remove(id: string) {
+    this.items = this.items.filter((item) => item.id !== id);
+  }
+}
+
+export function makeLabFile(id: string, overrides: Partial<LabFile> = {}): LabFile {
+  return {
+    id,
+    kind: 'image',
+    fileName: `${id}.jpg`,
+    thumbFile: `${id}-k.jpg`,
+    path: '',
+    thumbPath: '',
+    sizeBytes: 1000,
+    displayName: '',
+    ...overrides,
+  };
+}
+
+export function makeLab(id: string, overrides: Partial<LabResult> = {}): LabResult {
+  return {
+    id,
+    title: `Tahlil ${id}`,
+    kind: 'kan',
+    takenOn: '2026-12-01',
+    place: '',
+    note: '',
+    files: [makeLabFile(`${id}-1`)],
+    createdBy: null,
+    createdAt: '2026-12-01T09:00:00.000Z',
+    updatedAt: '2026-12-01T09:00:00.000Z',
+    ...overrides,
+  };
+}
