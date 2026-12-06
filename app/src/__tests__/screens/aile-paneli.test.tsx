@@ -8,7 +8,12 @@ import type { Dose, Medication } from '@/models';
 import { makeMedication } from '@/test-utils/fakes';
 
 const mockNow = new Date(2026, 10, 27, 9, 45);
-const mockState = { online: true, people: null as unknown, error: null as string | null };
+const mockState = {
+  online: true,
+  people: null as unknown,
+  error: null as string | null,
+  lastUpdated: null as string | null,
+};
 const mockList = { medications: [] as Medication[] };
 const mockUndelivered = { ids: [] as string[] };
 const mockAlerts = { alerts: [] as unknown[], markSeen: jest.fn() };
@@ -17,7 +22,11 @@ jest.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ profile: { name: 'Ayşe'
 jest.mock('@/hooks/useNow', () => ({ useNow: () => mockNow }));
 jest.mock('@/hooks/useOnline', () => ({ useOnline: () => mockState.online }));
 jest.mock('@/hooks/useFamilyDashboard', () => ({
-  useFamilyDashboard: () => ({ people: mockState.people, error: mockState.error }),
+  useFamilyDashboard: () => ({
+    people: mockState.people,
+    error: mockState.error,
+    lastUpdated: mockState.lastUpdated,
+  }),
 }));
 jest.mock('@/hooks/useFamilyAlerts', () => ({
   useFamilyAlerts: () => ({ alerts: mockAlerts.alerts, markSeen: mockAlerts.markSeen }),
@@ -78,6 +87,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockState.online = true;
   mockState.people = [fatma];
+  mockState.lastUpdated = null;
   mockList.medications = [];
   mockUndelivered.ids = [];
   mockAlerts.alerts = [];
@@ -200,6 +210,16 @@ describe('Aile Paneli', () => {
     expect(screen.getByText('İnternet bağlantısı gerekiyor')).toBeTruthy();
     const add = screen.getByRole('button', { name: 'Fatma Bulut için ilaç ekle' });
     expect(add.props.accessibilityState).toMatchObject({ disabled: true });
+  });
+
+  it('çevrimdışıyken son güncellemenin saati yazar; durumlar yine gösterilir', async () => {
+    mockState.online = false;
+    mockState.lastUpdated = new Date(2026, 10, 27, 20, 40).toISOString();
+    await render(<FamilyHomeScreen />);
+    expect(
+      screen.getByText('Son güncelleme: 20:40. Durumlar saate göre hesaplanıyor.'),
+    ).toBeTruthy();
+    expect(screen.getAllByText(/Kaçırıldı/).length).toBeGreaterThan(0);
   });
 
   it('bağlantı yoksa "Yakınımı bağla" boş durumu görünür', async () => {

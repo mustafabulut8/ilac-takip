@@ -213,6 +213,21 @@ describe('FamilyDashboardService', () => {
     expect(status.remindersUntil).toHaveBeenCalledWith(PATIENT);
   });
 
+  it('son okunan veriden saat ilerleyince durum yeniden hesaplanır; sunucuya yeniden sorulmaz', async () => {
+    const { rows, doseRows, service } = dashboard();
+    rows.put(toMedicationRow(makeMedication({ id: 'seker', times: ['20:35'] }), PATIENT));
+    const snapshot = await service.snapshotOf(PATIENT);
+    expect(snapshot.fetchedAt).toBe(NOW.toISOString());
+    const calls = doseRows.since.length;
+
+    const at2040 = service.summarize(snapshot, new Date(2026, 10, 27, 20, 40));
+    expect(at2040.doses.map((dose) => dose.status)).toEqual(['bekliyor']);
+    const at2204 = service.summarize(snapshot, new Date(2026, 10, 27, 22, 4));
+    expect(at2204.missed.map((dose) => dose.time)).toEqual(['20:35']);
+    expect(at2204.fetchedAt).toBe(NOW.toISOString());
+    expect(doseRows.since).toHaveLength(calls);
+  });
+
   it('telefon durumu okunamazsa panel yine açılır (uyarı yok)', async () => {
     const { status, service } = dashboard();
     status.remindersUntil.mockRejectedValue(new Error('ağ'));

@@ -182,3 +182,12 @@ describe('Sade mod: "Dinle"', () => {
     expect(mockListen).toHaveBeenCalledWith(expect.objectContaining({ name: 'Aspirin' }), '08:00');
   });
 });
+
+describe('Sade mod: ekran açıkken saat ilerleyince', () => {
+  it('"geçti" süresi veri değişmeden güncellenir', async () => {
+    await renderHome([makeMedication()]);
+    expect(screen.getByText('Saat 08:00 · 10 dakika geçti')).toBeTruthy();
+    await act(async () => jest.advanceTimersByTime(5 * 60 * 1000));
+    expect(screen.getByText('Saat 08:00 · 15 dakika geçti')).toBeTruthy();
+  });
+});
