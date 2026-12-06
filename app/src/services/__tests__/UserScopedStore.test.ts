@@ -1,5 +1,6 @@
 import { StorageError } from '@/errors';
 import { MemoryKeyValueStore } from '@/test-utils/fakes';
+import { logger } from '@/utils/logger';
 
 import { AccountSession } from '../AccountSession';
 import { scopedKey, UserScopedStore } from '../local/UserScopedStore';
@@ -35,13 +36,16 @@ describe('UserScopedStore', () => {
     expect(disk.keys().sort()).toEqual(['activeUser', scopedKey('mehmet', 'medications')]);
   });
 
-  it('eski veriyi taşıma başarısız olursa veri yerinde kalır, sonraki erişimde yeniden denenir', async () => {
+  it('eski veriyi taşıma başarısız olursa çökmez: kaydedilir, boş veriyle devam edilir; veri yerinde kalır ve sonraki erişimde yeniden denenir', async () => {
+    const error = jest.spyOn(logger, 'error').mockImplementation(() => {});
     const disk = new MemoryKeyValueStore({ medications: '[]', healthConsent: '{}' });
     const store = new UserScopedStore(disk);
     store.setUser('ayse');
     disk.failWrites = true;
-    await expect(store.getItem('medications')).rejects.toThrow();
+    await expect(store.getItem('medications')).resolves.toBeNull();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('taşınamadı'), expect.any(Error));
     expect(disk.data.get('medications')).toBe('[]');
+    error.mockRestore();
 
     disk.failWrites = false;
     expect(await store.getItem('medications')).toBe('[]');
