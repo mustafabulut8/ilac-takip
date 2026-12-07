@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { defaultLabTitle, MAX_LAB_FILES, type LabResult, type LabResultDraft } from '@/models';
 import type { LabSource } from '@/services';
 import { formatDate, parseDate } from '@/utils/date';
-import { shiftDay } from '@/utils/report-period';
+import { formatDateInput, fromDateInput, toDateInput } from '@/utils/date-input';
+import { validateDateInput } from '@/validation/lab-result-input';
 
 import { useFormSubmit } from './useFormSubmit';
 import { useLabResults } from './useLabResults';
@@ -23,7 +24,8 @@ function draftOf(lab: LabResult): LabResultDraft {
  */
 export function useLabForm(mode: LabFormMode) {
   const results = useLabResults();
-  const today = formatDate(useNow());
+  const now = useNow();
+  const today = formatDate(now);
   const existing = mode.kind === 'edit' ? results.labs.find((lab) => lab.id === mode.id) : null;
   // Düzenlemede liste sonradan yüklenebilir: kullanıcı dokunana kadar form tahlilin bilgilerini
   // gösterir, ilk değişiklikte kendi kopyasına geçer.
@@ -36,19 +38,28 @@ export function useLabForm(mode: LabFormMode) {
   const [pages, setPages] = useState<LabSource[]>([]);
   const form = useFormSubmit<LabFormField>();
   const [pageError, setPageError] = useState<string | undefined>();
+  // Yazılan tarih; null iken taslaktaki tarih gösterilir. Uyarı tarih tamamlanınca ya da
+  // kaydetmeye basılınca çıkar.
+  const [typedDate, setTypedDate] = useState<string | null>(null);
+  const [dateChecked, setDateChecked] = useState(false);
+  const dateText = typedDate ?? toDateInput(draft.takenOn);
+  const dateError = dateChecked ? validateDateInput(dateText, now) : undefined;
 
   const setField = <K extends keyof LabResultDraft>(field: K, value: LabResultDraft[K]) => {
     setEdited((current) => ({ ...(current ?? draft), [field]: value }));
     form.clearField(field);
   };
 
-  /** Tarih gün veya ay kadar kayar; bugünden ileri gidemez. */
-  const shiftDate = (unit: 'day' | 'month', amount: number) =>
-    setEdited((current) => {
-      const base = current ?? draft;
-      const next = shiftDay(base.takenOn, unit, amount);
-      return { ...base, takenOn: next > today ? today : next };
-    });
+  /** Tarih rakamla yazılır; geçerli olunca taslağa geçer. */
+  const setDateText = (text: string) => {
+    const formatted = formatDateInput(text);
+    setTypedDate(formatted);
+    setDateChecked(formatted.length === 10);
+    const day = fromDateInput(formatted);
+    if (day) setField('takenOn', day);
+  };
+
+  const setToday = () => setDateText(toDateInput(today));
 
   const addPages = (sources: LabSource[]) => {
     const room = MAX_LAB_FILES - pages.length;
@@ -68,6 +79,10 @@ export function useLabForm(mode: LabFormMode) {
 
   /** Kaydeder; başarılıysa tahlili, değilse null döner (hatalar alanlarda gösterilir). */
   const save = async (): Promise<LabResult | null> => {
+    if (validateDateInput(dateText, now)) {
+      setDateChecked(true);
+      return null;
+    }
     let saved: LabResult | null = null;
     const ok = await form.submit(async () => {
       if (mode.kind === 'add') {
@@ -84,8 +99,9 @@ export function useLabForm(mode: LabFormMode) {
   return {
     draft,
     setField,
-    shiftDate,
-    canShiftForward: draft.takenOn < today,
+    dateText,
+    setDateText,
+    setToday,
     titleSuggestion: day ? defaultLabTitle(draft.kind, day) : '',
     pages,
     addPages,
@@ -93,7 +109,11 @@ export function useLabForm(mode: LabFormMode) {
     canAddPages: pages.length < MAX_LAB_FILES,
     /** Seçici izin vermezse mesaj sayfaların altında gösterilir. */
     setPickerError: (message: string) => setPageError(message),
-    fieldErrors: { ...form.fieldErrors, files: form.fieldErrors.files ?? pageError },
+    fieldErrors: {
+      ...form.fieldErrors,
+      takenOn: dateError ?? form.fieldErrors.takenOn,
+      files: form.fieldErrors.files ?? pageError,
+    },
     error: form.error,
     busy: form.busy,
     save,

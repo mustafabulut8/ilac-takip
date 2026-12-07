@@ -134,6 +134,7 @@ describe('useLabForm (ekleme)', () => {
 
   it('gelecekteki veya takvimde olmayan tarih yazılınca hemen uyarır; kaydetmez', async () => {
     const { result, harness } = await loaded(() => useLabForm({ kind: 'add' }));
+    const before = harness.repository.items.length;
     await act(() => result.current.addPages([{ uri: 'g1', kind: 'image' }]));
     await act(() => result.current.setDateText('07122026'));
     expect(result.current.fieldErrors.takenOn).toBe('Tahlil tarihi bugünden sonra olamaz.');
@@ -150,7 +151,7 @@ describe('useLabForm (ekleme)', () => {
     expect(result.current.fieldErrors.takenOn).toBe(
       'Tarihi gün, ay ve yıl olarak yazın. Örneğin: 07.12.2026',
     );
-    expect(harness.repository.items).toEqual([]);
+    expect(harness.repository.items).toHaveLength(before);
   });
 
   it('sayfa eklenmeden kaydedilmez; sayfa eklenip kaydedilince tahlil oluşur', async () => {

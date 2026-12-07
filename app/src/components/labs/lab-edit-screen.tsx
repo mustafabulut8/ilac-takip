@@ -24,7 +24,7 @@ export function LabEditScreen({ id }: { id: string }) {
         errors={form.fieldErrors}
         titleSuggestion={form.titleSuggestion}
         onChange={form.setField}
-        onShiftDate={form.shiftDate}
+        date={{ text: form.dateText, onChange: form.setDateText, onToday: form.setToday }}
       />
       <FieldError message={form.error} />
       <PrimaryButton

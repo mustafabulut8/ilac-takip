@@ -10,6 +10,7 @@ import { FieldError } from '../form/field-error';
 import { FormScreen } from '../form-screen';
 import { IconButton } from '../icon-button';
 import { PrimaryButton } from '../primary-button';
+import { LabDateField } from './lab-date-field';
 import { LabInfoFields } from './lab-info-fields';
 import { LabPageSources } from './lab-page-sources';
 import { LabPageThumb } from './lab-page-thumb';
@@ -17,7 +18,7 @@ import type { LabRoutes } from './lab-routes';
 
 type LabAddScreenProps = {
   routes: LabRoutes;
-  /** Sade mod: yalnızca fotoğraf; tarih bugün, tür "Diğer", başlık önerilen. */
+  /** Sade mod: yalnızca fotoğraf ve büyük yazılı tarih; tür "Diğer", başlık önerilen. */
   simple?: boolean;
   /** Aile: "Ayşe için" gibi alt başlık. */
   subtitle?: string;
@@ -71,13 +72,22 @@ export function LabAddScreen({ routes, simple, subtitle }: LabAddScreenProps) {
         <FieldError message={form.fieldErrors.files} />
       </View>
 
+      {simple && (
+        <LabDateField
+          value={form.dateText}
+          onChange={form.setDateText}
+          onToday={form.setToday}
+          error={form.fieldErrors.takenOn}
+          large
+        />
+      )}
       {!simple && (
         <LabInfoFields
           draft={form.draft}
           errors={form.fieldErrors}
           titleSuggestion={form.titleSuggestion}
           onChange={form.setField}
-          onShiftDate={form.shiftDate}
+          date={{ text: form.dateText, onChange: form.setDateText, onToday: form.setToday }}
         />
       )}
 

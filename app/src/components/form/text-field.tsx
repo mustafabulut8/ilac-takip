@@ -16,6 +16,8 @@ type TextFieldProps = {
   hint?: string;
   /** Kutunun sağındaki düğme (şifreyi göster gibi). */
   trailing?: ReactNode;
+  /** Sade mod: kutudaki yazı başlık boyutunda. */
+  large?: boolean;
   /** Klavye türü, otomatik doldurma, gizli yazı gibi ek ayarlar. */
   inputProps?: Omit<TextInputProps, 'value' | 'onChangeText' | 'placeholder' | 'style'>;
 };
@@ -26,6 +28,7 @@ export function TextField({
   error,
   hint,
   trailing,
+  large,
   inputProps,
   ...valueProps
 }: TextFieldProps) {
@@ -42,7 +45,7 @@ export function TextField({
       <View style={[styles.box, !!error && styles.boxInvalid]}>
         <TextInput
           accessibilityLabel={label}
-          style={styles.input}
+          style={[styles.input, large && styles.inputLarge]}
           placeholderTextColor={Colors.textSecondary}
           maxLength={60}
           {...inputProps}
@@ -86,5 +89,9 @@ const styles = StyleSheet.create({
     color: Colors.text,
     fontSize: FontSize.body,
     fontFamily: FontFamily.regular,
+  },
+  inputLarge: {
+    fontSize: FontSize.title,
+    fontFamily: FontFamily.bold,
   },
 });

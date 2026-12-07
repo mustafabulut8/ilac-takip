@@ -7,14 +7,14 @@ import { AppText } from '../app-text';
 import { Chip, ChipGroup } from '../chip-group';
 import { FieldError } from '../form/field-error';
 import { TextField } from '../form/text-field';
-import { DateStepper } from '../report/date-stepper';
+import { LabDateField } from './lab-date-field';
 
 type LabInfoFieldsProps = {
   draft: LabResultDraft;
   errors: Partial<Record<keyof LabResultDraft, string>>;
   titleSuggestion: string;
   onChange: <K extends keyof LabResultDraft>(field: K, value: LabResultDraft[K]) => void;
-  onShiftDate: (unit: 'day' | 'month', amount: number) => void;
+  date: { text: string; onChange: (text: string) => void; onToday: () => void };
 };
 
 /** Tahlil bilgileri: tarih (zorunlu), tür, başlık, yer ve not. Değer alanı yoktur (ADR-028). */
@@ -23,19 +23,16 @@ export function LabInfoFields({
   errors,
   titleSuggestion,
   onChange,
-  onShiftDate,
+  date,
 }: LabInfoFieldsProps) {
   return (
     <View style={styles.fields}>
-      <View style={styles.group}>
-        <DateStepper
-          title="Tahlil tarihi"
-          accusative="Tarihi"
-          date={draft.takenOn}
-          onShift={onShiftDate}
-        />
-        <FieldError message={errors.takenOn} />
-      </View>
+      <LabDateField
+        value={date.text}
+        onChange={date.onChange}
+        onToday={date.onToday}
+        error={errors.takenOn}
+      />
       <View style={styles.group}>
         <AppText weight="bold">Tür</AppText>
         <ChipGroup>

@@ -16,6 +16,7 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 - **Not:** Uygulama tahlil değerlerini okumaz ve yorumlamaz (ADR-028).
 - **Bilinen kısıt:** Silinen bir tahlil sayfası, daha önce açıldıysa en fazla 1 saat daha aynı adresten açılabilir (sunucu önbelleği; ADR-041).
 
+- **Değişti:** Tahlil tarihi artık tek alana rakamla yazılıyor; noktalar kendiliğinden ekleniyor (07.12.2026), varsayılan bugün, yanında "Bugün" düğmesi. Gün/ay düğmeleri kaldırıldı. Eksik, takvimde olmayan veya gelecekteki tarihte anlaşılır uyarı çıkıyor. Sade modda da aynı alan, büyük yazıyla.
 - **Düzeltildi:** Tahlillerim'de "kan" yazınca türü Kan olan tahliller bulunmuyordu. Arama artık başlıkta, türün adında ("Kan tahlili") ve notta, kelime içinde de yapılıyor.
 - **Düzeltildi:** Aile üyesinin sildiği tahlil, hastanın telefonu açıkken görünmeye devam ediyordu (ters yönde de aile listesi yenilenmiyordu). Tahlil değişiklikleri artık canlı geliyor; silinen tahlil karşı telefondan da kalkıyor, hastanın telefonundaki dosyaları siliniyor.
 - **Düzeltildi:** Sağlık verisi rızası geri alınıp yeniden verilince ilaç fotoğrafları sunucuya yeniden gönderilmiyordu; aile panelinde fotoğraf görünmüyordu. Artık telefondaki fotoğraf yeniden yükleniyor.
