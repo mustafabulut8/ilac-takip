@@ -5,7 +5,6 @@ import type { ReactElement } from 'react';
 import type { LabResult } from '@/models';
 import { makeLab } from '@/test-utils/lab-fakes';
 import { makeLabHarness } from '@/test-utils/lab-providers';
-import { canFamilyEditLab } from '@/utils/lab-library';
 
 import FamilyLabDetailRoute from '@/app/yakin/[kisiId]/tahliller/[id]';
 import FamilyLabsScreen from '@/app/yakin/[kisiId]/tahliller';
@@ -17,6 +16,7 @@ jest.mock('@/hooks/useOnline', () => ({ useOnline: () => mockOnline }));
 jest.mock('@/hooks/useCareSubject', () => ({
   useCareSubject: () => ({ patientId: 'fatma', name: 'Fatma Bulut' }),
 }));
+jest.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ session: { user: { id: 'aile' } } }) }));
 jest.mock('@/hooks/useNow', () => ({ useNow: () => new Date(2026, 11, 6, 15, 0) }));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true },
@@ -31,11 +31,11 @@ jest.mock('react-native-safe-area-context', () => {
 });
 
 const mine = makeLab('a', { title: 'Hemogram', createdBy: 'aile', takenOn: '2026-11-20' });
-const patients = makeLab('b', { title: 'Tam idrar', createdBy: null, takenOn: '2026-11-02' });
+const patients = makeLab('b', { title: 'Tam idrar', createdBy: 'fatma', takenOn: '2026-11-02' });
 
 async function show(element: ReactElement, labs: LabResult[] = [mine, patients]) {
   const harness = makeLabHarness(labs, {
-    canEdit: (lab) => canFamilyEditLab(lab, 'aile', mockOnline),
+    canEdit: () => mockOnline,
   });
   await render(element, { wrapper: harness.wrapper });
   return harness;
@@ -83,17 +83,25 @@ describe('Aile: tahlil detayı', () => {
     expect(screen.getByRole('button', { name: 'Tahlili sil' })).toBeTruthy();
   });
 
-  it('hastanın eklediği tahlil yalnızca görüntülenir', async () => {
+  it('hastanın eklediği tahlili de düzenler; silerken ekleyenin adını söyler', async () => {
     jest.mocked(useLocalSearchParams).mockReturnValue({ kisiId: 'fatma', id: 'b' });
-    await show(<FamilyLabDetailRoute />);
+    const harness = await show(<FamilyLabDetailRoute />);
     await waitFor(() => expect(screen.getByText('Tam idrar')).toBeTruthy());
-    expect(screen.queryByRole('button', { name: 'Bilgileri düzenle' })).toBeNull();
-    expect(
-      screen.getByText('Bu tahlili siz eklemediğiniz için yalnızca görüntüleyebilirsiniz.'),
-    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Bilgileri düzenle' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Tahlili sil' }));
+    expect(screen.getByText('Bu tahlili Fatma Bulut ekledi. Silinsin mi?')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Sil' }));
+    await waitFor(() => expect(harness.repository.items.map((lab) => lab.id)).toEqual(['a']));
   });
 
-  it('internet yokken kendi tahlili de değiştirilemez ve nedeni yazar', async () => {
+  it('kendi eklediğini silerken olağan soru', async () => {
+    await show(<FamilyLabDetailRoute />);
+    await waitFor(() => expect(screen.getByText('Hemogram')).toBeTruthy());
+    await fireEvent.press(screen.getByRole('button', { name: 'Tahlili sil' }));
+    expect(screen.getByText('Tahlil silinsin mi?')).toBeTruthy();
+  });
+
+  it('internet yokken hiçbir tahlil değiştirilemez ve nedeni yazar', async () => {
     mockOnline = false;
     await show(<FamilyLabDetailRoute />);
     await waitFor(() => expect(screen.getByText('Hemogram')).toBeTruthy());

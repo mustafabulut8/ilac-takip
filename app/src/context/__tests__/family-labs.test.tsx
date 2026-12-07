@@ -22,7 +22,7 @@ jest.mock('@/services', () => ({
 }));
 
 const mine = makeLab('a', { createdBy: 'aile' });
-const patients = makeLab('b', { createdBy: null });
+const patients = makeLab('b', { createdBy: 'fatma' });
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -47,12 +47,12 @@ async function renderWith(online: boolean) {
 }
 
 describe('FamilyLabsProvider (ADR-041, ADR-043)', () => {
-  it('yakının tahlilleri aile üyesi adına kurulur; yalnızca kendi eklediği değiştirilebilir', async () => {
+  it('yakının tahlilleri aile üyesi adına kurulur; hastanınki dahil hepsi değiştirilebilir', async () => {
     const { result } = await renderWith(true);
     await waitFor(() => expect(result.current.labs).toHaveLength(2));
     expect(mockFor).toHaveBeenCalledWith('fatma', 'aile');
     expect(result.current.canEdit(mine)).toBe(true);
-    expect(result.current.canEdit(patients)).toBe(false);
+    expect(result.current.canEdit(patients)).toBe(true);
     expect(result.current.unsent).toEqual(new Set());
   });
 
@@ -61,6 +61,7 @@ describe('FamilyLabsProvider (ADR-041, ADR-043)', () => {
     await waitFor(() => expect(result.current.isLoaded).toBe(true));
     await goOnline(false);
     expect(result.current.canEdit(mine)).toBe(false);
+    expect(result.current.canEdit(patients)).toBe(false);
     expect(mockLoad).toHaveBeenCalledTimes(1);
   });
 

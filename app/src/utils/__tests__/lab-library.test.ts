@@ -1,10 +1,10 @@
 import type { LabResult } from '@/models';
 
 import {
-  canFamilyEditLab,
   filterLabs,
   foldForSearch,
   groupByYearMonth,
+  labDeleteTitle,
   matchesQuery,
   yearsOf,
 } from '../lab-library';
@@ -113,16 +113,26 @@ describe('filterLabs', () => {
   });
 });
 
-describe('canFamilyEditLab (aile yalnızca kendi eklediğini, internetle değiştirir; ADR-041)', () => {
+describe('labDeleteTitle (aile silerken ekleyenin adı; ADR-041)', () => {
+  const people = { selfId: 'aile', patientId: 'fatma', patientName: 'Fatma Bulut' };
   const lab = (createdBy: string | null) => ({ createdBy });
-  it('kendi eklediği tahlil, internet varken', () => {
-    expect(canFamilyEditLab(lab('aile'), 'aile', true)).toBe(true);
+
+  it('kendi eklediği tahlilde olağan soru', () => {
+    expect(labDeleteTitle(lab('aile'), people)).toBe('Tahlil silinsin mi?');
   });
-  it('hastanın ya da başka aile üyesinin eklediği tahlil değiştirilemez', () => {
-    expect(canFamilyEditLab(lab(null), 'aile', true)).toBe(false);
-    expect(canFamilyEditLab(lab('hasta'), 'aile', true)).toBe(false);
+
+  it('hastanın eklediğinde hastanın adı', () => {
+    expect(labDeleteTitle(lab('fatma'), people)).toBe(
+      'Bu tahlili Fatma Bulut ekledi. Silinsin mi?',
+    );
   });
-  it('internet yoksa hiçbiri', () => {
-    expect(canFamilyEditLab(lab('aile'), 'aile', false)).toBe(false);
+
+  it('başka bir aile üyesinin ya da silinmiş hesabın eklediğinde', () => {
+    expect(labDeleteTitle(lab('kardes'), people)).toBe(
+      'Bu tahlili başka bir aile üyesi ekledi. Silinsin mi?',
+    );
+    expect(labDeleteTitle(lab(null), people)).toBe(
+      'Bu tahlili başka bir aile üyesi ekledi. Silinsin mi?',
+    );
   });
 });
