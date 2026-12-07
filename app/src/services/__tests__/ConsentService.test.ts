@@ -32,12 +32,15 @@ function setup({ online = true } = {}) {
     schemaVersion: '4',
     outbox: '[{"kind":"medication","id":"ilac1"}]',
     syncState: '{"cursor":"2026-11-27T08:00:00.123456+00:00"}',
+    labSyncState: '{"ownerId":"u","cursor":null}',
+    labSweep: '{"ownerId":"u","at":"2026-11-27T08:00:00.000Z"}',
     healthConsent: GRANTED,
   });
   const calls: string[] = [];
   const api = {
     grant: jest.fn(async (_version: string) => void calls.push('grant')),
     removeOwnPhotos: jest.fn(async () => void calls.push('photos')),
+    removeOwnLabFiles: jest.fn(async () => void calls.push('labs')),
     withdraw: jest.fn(async () => void calls.push('withdraw')),
   } satisfies ConsentApi;
   const sync = {
@@ -106,10 +109,19 @@ describe('ConsentService.decline ("Şimdilik hayır")', () => {
 });
 
 describe('ConsentService.withdraw', () => {
-  it('sırayla: eşitlemeyi durdurur, fotoğrafları siler, sunucu verisini siler', async () => {
+  it('sırayla: eşitlemeyi durdurur, fotoğrafları ve tahlil dosyalarını siler, sunucu verisini siler', async () => {
     const { calls, service } = setup();
     await service.withdraw(USER);
-    expect(calls).toEqual(['stop', 'photos', 'withdraw']);
+    expect(calls).toEqual(['stop', 'photos', 'labs', 'withdraw']);
+  });
+
+  it('tahlil dosyaları silinemezse sunucu verisi silinmez (yarım silme yok; ADR-042)', async () => {
+    const { api, sync, store, service } = setup();
+    api.removeOwnLabFiles.mockRejectedValue(new Error('kova'));
+    await expect(service.withdraw(USER)).rejects.toThrow('kova');
+    expect(api.withdraw).not.toHaveBeenCalled();
+    expect(sync.start).toHaveBeenCalled();
+    expect(store.data.get('healthConsent')).toBe(GRANTED);
   });
 
   it('telefondaki ilaçlar, doz geçmişi ve hatırlatmalar silinmez; yalnızca eşitleme kayıtları temizlenir', async () => {
@@ -128,6 +140,8 @@ describe('ConsentService.withdraw', () => {
     expect(store.data.get('schemaVersion')).toBe('4');
     expect(store.data.has('outbox')).toBe(false);
     expect(store.data.has('syncState')).toBe(false);
+    expect(store.data.has('labSyncState')).toBe(false);
+    expect(store.data.has('labSweep')).toBe(false);
     expect(
       await new LocalMedicationRepository(new LocalDeviceStore(store, () => NOW)).load(),
     ).toEqual(before);

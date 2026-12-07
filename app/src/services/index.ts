@@ -207,7 +207,7 @@ export const familyServicesFor = (patientId: string) =>
   );
 export const careService = new CareService(new SupabaseCareApi(supabase), networkStatus);
 export const consentService = new ConsentService(
-  new SupabaseConsentApi(supabase),
+  new SupabaseConsentApi(supabase, labFileSync),
   userStore,
   syncService,
   networkStatus,
@@ -303,9 +303,12 @@ export const accountDeletion = new AccountDeletionService({
       ]);
       return [...active.items, ...archived].map((item) => item.photoFile).filter(Boolean);
     },
+    labIds: async () => (await localLabs.load()).items.map((lab) => lab.id),
     removeUserData: (userId) => userStore.removeUserData(userId),
   },
   photos: { deletePhoto: async (fileName) => photoService.deletePhoto(fileName) },
+  labFiles,
+  labCache: labFileCache,
   signOut: () => authService.signOut(),
 });
 export const accountSession = new AccountSession({

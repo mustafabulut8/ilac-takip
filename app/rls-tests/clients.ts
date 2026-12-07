@@ -1,5 +1,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
+import { LabFileSync } from '../src/services/LabFileSync';
+import { SupabaseConsentApi } from '../src/services/remote/SupabaseConsentApi';
+import { SupabaseLabStorage } from '../src/services/remote/SupabaseLabStorage';
 import type { Database, TablesInsert } from '../src/types/database';
 
 /**
@@ -130,4 +133,11 @@ export function testLabFile(ownerId: string, labId: string, fileId: string, size
     size_bytes: sizeBytes,
     display_name: '',
   };
+}
+
+/** Uygulamadaki gibi kurulmuş rıza adaptörü: tahlil dosyaları da `lab-files` kovasından silinir. */
+export function consentApiFor(db: Db) {
+  const storage = new SupabaseLabStorage(db, async () => new ArrayBuffer(0));
+  const labFiles = new LabFileSync(storage, { uriOf: () => '' }, () => new Date());
+  return new SupabaseConsentApi(db, labFiles);
 }

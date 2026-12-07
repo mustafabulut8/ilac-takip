@@ -9,7 +9,6 @@ import { CareService } from '../src/services/CareService';
 import { DoseCalculator } from '../src/services/DoseCalculator';
 import { createFamilyServices, FamilyDashboardService } from '../src/services/family';
 import { SupabaseCareApi } from '../src/services/remote/SupabaseCareApi';
-import { SupabaseConsentApi } from '../src/services/remote/SupabaseConsentApi';
 import { SupabaseDeviceStatus } from '../src/services/remote/SupabaseDeviceStatus';
 import { SupabaseDoseLogRows } from '../src/services/remote/SupabaseDoseLogRows';
 import { DeviceStatusReporter } from '../src/services/DeviceStatusReporter';
@@ -18,7 +17,7 @@ import { PhotoSync, PhotoUrls } from '../src/services/PhotoSync';
 import { SupabaseMedicationRows } from '../src/services/remote/SupabaseMedicationRows';
 import { parseMedicationRow } from '../src/validation/medication-rows';
 import { makeMedication as makeTestMedicationBase } from '../src/test-utils/fakes';
-import { signInAs, testMedication, TINY_JPEG, type TestUser } from './clients';
+import { signInAs, testMedication, TINY_JPEG, type TestUser, consentApiFor } from './clients';
 
 const makeTestMedication = (id: string) => makeTestMedicationBase({ id });
 
@@ -30,11 +29,11 @@ let a: TestUser;
 
 beforeAll(async () => {
   a = await signInAs('A', 'Test Sade', 'sade');
-  await new SupabaseConsentApi(a.db).grant('rls-test');
+  await consentApiFor(a.db).grant('rls-test');
 });
 
 afterAll(async () => {
-  const consent = new SupabaseConsentApi(a.db);
+  const consent = consentApiFor(a.db);
   await consent.removeOwnPhotos();
   await consent.withdraw();
 });

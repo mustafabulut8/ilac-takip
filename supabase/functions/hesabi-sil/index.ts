@@ -6,8 +6,6 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 import { runAccountDeletion } from "./delete-account.ts";
 
-const PHOTO_BUCKET = "medication-photos";
-
 function admin() {
   return createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
@@ -17,26 +15,30 @@ function admin() {
 }
 
 Deno.serve(async (request) => {
-  if (request.method !== "POST")
+  if (request.method !== "POST") {
     return new Response("Method Not Allowed", { status: 405 });
+  }
   const db = admin();
-  const bucket = db.storage.from(PHOTO_BUCKET);
   const result = await runAccountDeletion(
     {
       verify: async (token) => {
         const { data, error } = await db.auth.getUser(token);
         return error ? null : (data.user?.id ?? null);
       },
-      listPhotos: async (folder, offset) => {
-        const { data, error } = await bucket.list(folder, {
+      listFiles: async (bucket, folder, offset) => {
+        const { data, error } = await db.storage.from(bucket).list(folder, {
           limit: 100,
           offset,
         });
         if (error) throw error;
-        return data.map((file) => file.name);
+        // Alt klasörlerin kimliği yoktur (Storage'da gerçek klasör yok, ortak önektir).
+        return data.map((item) => ({
+          name: item.name,
+          isFolder: item.id === null,
+        }));
       },
-      removePhotos: async (paths) => {
-        const { error } = await bucket.remove(paths);
+      removeFiles: async (bucket, paths) => {
+        const { error } = await db.storage.from(bucket).remove(paths);
         if (error) throw error;
       },
       deleteUser: async (userId) => {

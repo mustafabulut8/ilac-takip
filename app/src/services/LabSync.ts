@@ -49,6 +49,11 @@ function withLocalFiles(local: LabResult | null, incoming: LabResult): LabResult
   return { ...incoming, files };
 }
 
+/** Telefonda kopyası olan sayfanın sunucu yolları boşaltılır (yeniden yüklenecek). */
+function withoutStalePath(file: LabFile): LabFile {
+  return file.fileName ? { ...file, path: '', thumbPath: '' } : file;
+}
+
 function readState<T>(schema: z.ZodType<T>, text: string | null): T | null {
   const parsed = safeJsonParse(text ?? '');
   const result = schema.safeParse(parsed.ok ? parsed.value : null);
@@ -120,9 +125,16 @@ export class LabSync {
     if (changed) await this.notify();
   }
 
-  /** Rıza sonradan verilince telefondaki bütün tahliller bir kez kuyruğa girer. */
+  /**
+   * Rıza sonradan verilince telefondaki bütün tahliller bir kez kuyruğa girer. Rıza daha
+   * önce geri alındıysa sunucudaki dosyalar silinmiştir: telefonda kopyası olan sayfaların
+   * eski yolları boşaltılır ki yeniden yüklensinler.
+   */
   async enqueueAll() {
     for (const lab of (await this.deps.local.load()).items) {
+      if (lab.files.some((file) => file.fileName && file.path)) {
+        await this.deps.local.save({ ...lab, files: lab.files.map(withoutStalePath) });
+      }
       await this.deps.outbox.enqueue({ kind: 'labResult', id: lab.id });
     }
   }

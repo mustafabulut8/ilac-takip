@@ -20,6 +20,8 @@ export interface ConsentApi {
   grant(textVersion: string): Promise<void>;
   /** Kişinin klasöründeki fotoğraflar (Storage API ile; SQL bunları silemez). */
   removeOwnPhotos(): Promise<void>;
+  /** Kişinin `lab-files` klasöründeki bütün tahlil dosyaları (ADR-042); hata fırlatır. */
+  removeOwnLabFiles(): Promise<void>;
   /** Sunucudaki ilaç, doz, telefon durumu, davet kodu ve aile bağlantılarını siler. */
   withdraw(): Promise<void>;
 }
@@ -40,7 +42,7 @@ type ConsentStatus = 'granted' | 'declined' | 'withdrawn' | 'none';
 export type ConsentState = { status: ConsentStatus; at: string | null };
 
 /** Eşitlemeye ait anahtarlar; geri almada silinir. İlaç anahtarlarına dokunulmaz. */
-const SYNC_KEYS = ['outbox', 'syncState'];
+const SYNC_KEYS = ['outbox', 'syncState', 'labSyncState', 'labSweep'];
 const CONSENT_KEY = 'healthConsent';
 
 const storedConsentSchema = z.object({
@@ -95,7 +97,7 @@ export class ConsentService {
 
   /**
    * Sıra önemlidir: önce eşitleme durur (silinen veri yeniden gönderilmesin), sonra
-   * fotoğraflar ve sunucu verisi silinir. Sunucu hatasında rıza verilmiş kalır ve
+   * fotoğraflar, tahlil dosyaları ve sunucu verisi silinir; dosya silinemezse veri de silinmez. Sunucu hatasında rıza verilmiş kalır ve
    * eşitleme yeniden başlar; kullanıcı tekrar deneyebilir.
    */
   async withdraw(userId: string): Promise<void> {
@@ -103,6 +105,7 @@ export class ConsentService {
     await this.sync.stop();
     try {
       await this.api.removeOwnPhotos();
+      await this.api.removeOwnLabFiles();
       await this.api.withdraw();
     } catch (error) {
       this.sync.start();

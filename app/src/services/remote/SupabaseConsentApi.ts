@@ -4,18 +4,33 @@ import { StorageError } from '@/errors';
 import type { Database } from '@/types/database';
 
 import type { ConsentApi } from '../ConsentService';
+import type { LabFileSync } from '../LabFileSync';
 
 type Backend = Pick<SupabaseClient<Database>, 'rpc' | 'storage' | 'auth'>;
 
 const PHOTO_BUCKET = 'medication-photos';
 const FAILED = 'İşlem tamamlanamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.';
 
-/** Rıza RPC'leri ve kişinin fotoğraf klasörü (Adapter). RLS testleriyle denetlenir. */
+/** Rıza RPC'leri, kişinin fotoğraf ve tahlil klasörleri (Adapter). RLS testleriyle denetlenir. */
 export class SupabaseConsentApi implements ConsentApi {
   private readonly db: Backend;
+  private readonly labFiles: Pick<LabFileSync, 'removeAll'>;
 
-  constructor(db: Backend) {
+  constructor(db: Backend, labFiles: Pick<LabFileSync, 'removeAll'>) {
     this.db = db;
+    this.labFiles = labFiles;
+  }
+
+  /** Tahlil dosyaları `<kişi>/<tahlil>/` klasörlerindedir; hepsi silinir (ADR-042). */
+  async removeOwnLabFiles() {
+    await this.labFiles.removeAll(await this.ownerId('tahlil dosyaları silinemedi'));
+  }
+
+  private async ownerId(action: string) {
+    const { data } = await this.db.auth.getSession();
+    const ownerId = data.session?.user.id;
+    if (!ownerId) throw new StorageError(`Oturum yok; ${action}`, FAILED);
+    return ownerId;
   }
 
   async grant(textVersion: string) {
@@ -30,9 +45,7 @@ export class SupabaseConsentApi implements ConsentApi {
 
   /** Fotoğraflar `<kişi kimliği>/` klasöründedir; klasördeki bütün dosyalar silinir. */
   async removeOwnPhotos() {
-    const { data } = await this.db.auth.getSession();
-    const ownerId = data.session?.user.id;
-    if (!ownerId) throw new StorageError('Oturum yok; fotoğraflar silinemedi', FAILED);
+    const ownerId = await this.ownerId('fotoğraflar silinemedi');
     const bucket = this.db.storage.from(PHOTO_BUCKET);
     const listed = await bucket.list(ownerId, { limit: 1000 });
     if (listed.error)

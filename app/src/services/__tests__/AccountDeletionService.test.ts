@@ -17,22 +17,26 @@ function setup() {
     reminders: { clearAll: log('hatırlatmalar') },
     localData: {
       photoFiles: jest.fn(async () => ['ilac1.jpg', 'ilac2.jpg']),
+      labIds: jest.fn(async () => ['tahlil1']),
       removeUserData: log('yerel veri'),
     },
     photos: { deletePhoto: log('fotoğraf') },
+    labFiles: { removeLab: jest.fn((_id: string) => void calls.push('tahlil dosyaları')) },
+    labCache: { clear: jest.fn(() => void calls.push('önbellek')) },
     signOut: log('çıkış'),
   };
   return { calls, deps, service: new AccountDeletionService(deps) };
 }
 
 describe('AccountDeletionService', () => {
-  it('sıra: şifre, sunucu, eşitleme, hatırlatmalar, fotoğraflar, yerel veri, çıkış', async () => {
+  it('sıra: şifre, sunucu, eşitleme, hatırlatmalar, fotoğraflar, tahliller, yerel veri, çıkış', async () => {
     const { calls, deps, service } = setup();
     await service.deleteAccount(USER);
     expect(deps.api.reauthenticate).toHaveBeenCalledWith('ayse@ornek.com', 'Gizli-123');
     expect(deps.localData.removeUserData).toHaveBeenCalledWith('ayse');
     expect(deps.sync.setOwner).toHaveBeenCalledWith(null);
     expect(deps.photos.deletePhoto).toHaveBeenCalledWith('ilac2.jpg');
+    expect(deps.labFiles.removeLab).toHaveBeenCalledWith('tahlil1');
     expect(calls).toEqual([
       'şifre',
       'sunucu',
@@ -40,6 +44,8 @@ describe('AccountDeletionService', () => {
       'hatırlatmalar',
       'fotoğraf',
       'fotoğraf',
+      'tahlil dosyaları',
+      'önbellek',
       'yerel veri',
       'çıkış',
     ]);

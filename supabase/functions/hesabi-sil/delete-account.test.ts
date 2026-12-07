@@ -1,4 +1,4 @@
-// Hesap silme (ADR-037): taze oturum, önce fotoğraflar, sonra kullanıcı.
+// Hesap silme (ADR-037): taze oturum, önce fotoğraflar ve tahlil dosyaları, sonra kullanıcı.
 import { assertEquals } from "jsr:@std/assert@1";
 
 import {
@@ -18,18 +18,35 @@ function tokenIssuedAt(issuedAt: Date) {
   return `baslik.${payload}.imza`;
 }
 
+/** Kovalardaki klasörler: klasör yolu → içindekiler (alt klasör `/` ile biter). */
+const TREE: Record<string, Record<string, string[]>> = {
+  "medication-photos": {
+    kisi1: Array.from({ length: 150 }, (_, index) => `ilac${index}-1.jpg`),
+  },
+  "lab-files": {
+    kisi1: ["t1/", "t2/"],
+    "kisi1/t1": ["p1.jpg", "p1-k.jpg"],
+    "kisi1/t2": ["d1.pdf"],
+  },
+};
+
 function setup(overrides: Partial<AccountDeletionDeps> = {}) {
   const calls: string[] = [];
-  const files = Array.from({ length: 150 }, (_, index) => `ilac${index}-1.jpg`);
   const deps: AccountDeletionDeps = {
     verify: (token) =>
       Promise.resolve(token.endsWith(".imza") ? "kisi1" : null),
-    listPhotos: (folder, offset) => {
-      calls.push(`list ${folder} ${offset}`);
-      return Promise.resolve(files.slice(offset, offset + 100));
+    listFiles: (bucket, folder, offset) => {
+      calls.push(`list ${bucket} ${folder} ${offset}`);
+      const page = (TREE[bucket]?.[folder] ?? []).slice(offset, offset + 100);
+      return Promise.resolve(
+        page.map((name) => ({
+          name: name.replace(/\/$/, ""),
+          isFolder: name.endsWith("/"),
+        })),
+      );
     },
-    removePhotos: (paths) => {
-      calls.push(`remove ${paths.length} ${paths[0]}`);
+    removeFiles: (bucket, paths) => {
+      calls.push(`remove ${bucket} ${paths.length} ${paths[0]}`);
       return Promise.resolve();
     },
     deleteUser: (userId) => {
@@ -64,7 +81,7 @@ Deno.test(
 );
 
 Deno.test(
-  "önce bütün fotoğraflar (sayfa sayfa), sonra kullanıcı silinir",
+  "önce bütün fotoğraflar (sayfa sayfa), sonra tahlil klasörleri, sonra kullanıcı silinir",
   async () => {
     const { calls, run } = setup();
     const result = await run(
@@ -72,11 +89,30 @@ Deno.test(
     );
     assertEquals(result.status, 200);
     assertEquals(calls, [
-      "list kisi1 0",
-      "list kisi1 100",
-      "remove 150 kisi1/ilac0-1.jpg",
+      "list medication-photos kisi1 0",
+      "list medication-photos kisi1 100",
+      "remove medication-photos 150 kisi1/ilac0-1.jpg",
+      "list lab-files kisi1 0",
+      "list lab-files kisi1/t1 0",
+      "list lab-files kisi1/t2 0",
+      "remove lab-files 3 kisi1/t1/p1.jpg",
       "delete kisi1",
     ]);
+  },
+);
+
+Deno.test(
+  "tahlil dosyaları silinemezse kullanıcı silinmez (ADR-042)",
+  async () => {
+    const { calls, run } = setup({
+      removeFiles: (bucket) =>
+        bucket === "lab-files"
+          ? Promise.reject(new Error("storage"))
+          : Promise.resolve(),
+    });
+    const result = await run(`Bearer ${tokenIssuedAt(NOW)}`);
+    assertEquals([result.status, result.body.error], [500, "files_failed"]);
+    assertEquals(calls.includes("delete kisi1"), false);
   },
 );
 
@@ -84,7 +120,7 @@ Deno.test(
   "fotoğraf silinemezse kullanıcı silinmez (yarım silme yok)",
   async () => {
     const { calls, run } = setup({
-      removePhotos: () => Promise.reject(new Error("storage")),
+      removeFiles: () => Promise.reject(new Error("storage")),
     });
     const result = await run(`Bearer ${tokenIssuedAt(NOW)}`);
     assertEquals([result.status, result.body.error], [500, "photos_failed"]);

@@ -62,6 +62,14 @@ export class LabFileSync {
     });
   }
 
+  /** Rıza geri alınırken sahibin bütün tahlil dosyalarını siler; hata fırlatır. */
+  async removeAll(ownerId: string): Promise<void> {
+    for (const folder of await this.storage.folders(ownerId)) {
+      const paths = (await this.storage.list(`${ownerId}/${folder}`)).map((item) => item.path);
+      if (paths.length > 0) await this.storage.remove(paths);
+    }
+  }
+
   /**
    * Yetim süpürme: `activeIds` dışındaki (satırı olmayan, silinmiş ya da kuyrukta bekleyen
    * olmayan) klasörlerde 24 saatten eski dosyaları siler. Silinen dosya sayısını döner.

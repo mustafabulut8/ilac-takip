@@ -164,3 +164,20 @@ describe('LabFileSync.sweep (yetim dosyalar)', () => {
     await expect(sync.sweep('sahip', new Set())).resolves.toBe(0);
   });
 });
+
+describe('LabFileSync.removeAll (rıza geri alma; ADR-042)', () => {
+  it('sahibin bütün tahlil klasörlerini boşaltır; başkasınınkine dokunmaz', async () => {
+    const { sync, storage } = setup();
+    for (const path of ['sahip/a/p1.jpg', 'sahip/b/p2.pdf', 'baska/c/x.jpg'])
+      storage.objects.set(path, storage.now);
+    await sync.removeAll('sahip');
+    expect([...storage.objects.keys()]).toEqual(['baska/c/x.jpg']);
+  });
+
+  it('silinemezse hata fırlatır (sunucu verisi de silinmesin)', async () => {
+    const { sync, storage } = setup();
+    storage.objects.set('sahip/a/p1.jpg', storage.now);
+    storage.failRemove = true;
+    await expect(sync.removeAll('sahip')).rejects.toThrow('silinemedi');
+  });
+});

@@ -179,6 +179,17 @@ describe('LabSync: kuyruğa alma ve süpürme', () => {
     ]);
   });
 
+  it('rıza geri alınıp yeniden verilince telefondaki dosyaların eski sunucu yolları silinir (yeniden yüklensin)', async () => {
+    const old = makeLabFile('a-1', { path: 'sahip/a/a-1.jpg', thumbPath: 'sahip/a/a-1-k.jpg' });
+    const serverOnly = makeLabFile('a-2', { fileName: '', thumbFile: '', path: 'sahip/a/a-2.jpg' });
+    const { local, labSync } = setup([makeLab('a', { files: [old, serverOnly] })]);
+    await labSync.enqueueAll();
+    expect(local.items[0]?.files.map((file) => [file.id, file.path, file.thumbPath])).toEqual([
+      ['a-1', '', ''],
+      ['a-2', 'sahip/a/a-2.jpg', ''],
+    ]);
+  });
+
   it('günde en fazla bir kez süpürür; telefondaki ve kuyruktaki tahliller canlı sayılır', async () => {
     const { outbox, sweeps, labSync, advance } = setup([makeLab('a')]);
     await outbox.enqueue({ kind: 'labResultDeleted', id: 'b', at: 'x' });

@@ -1,4 +1,3 @@
-import { SupabaseConsentApi } from '../src/services/remote/SupabaseConsentApi';
 import {
   signInAs,
   testLab,
@@ -6,6 +5,7 @@ import {
   testMedication,
   TINY_JPEG,
   type TestUser,
+  consentApiFor,
 } from './clients';
 
 /**
@@ -584,7 +584,7 @@ describe('tahliller (lab_results, 5. parça; ADR-041)', () => {
 describe('rızanın geri alınması', () => {
   it('A geri alınca sunucudaki verisi ve bağlantısı silinir; B artık bir şey göremez', async () => {
     // Uygulamanın adaptörüyle ve uygulamadaki sırayla: önce fotoğraflar, sonra RPC.
-    const consent = new SupabaseConsentApi(a.db);
+    const consent = consentApiFor(a.db);
     await consent.removeOwnPhotos();
     await consent.withdraw();
     const left = await a.db.storage.from('medication-photos').list(a.id);
