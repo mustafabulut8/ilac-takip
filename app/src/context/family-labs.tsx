@@ -1,7 +1,14 @@
 import { type ReactNode, useMemo } from 'react';
 
-import { familyLabServicesFor, labFileLocator, labShareService } from '@/services';
+import type { LabResult } from '@/models';
+import {
+  familyLabServicesFor,
+  labFileLocator,
+  labShareService,
+  realtimeMedicationChanges,
+} from '@/services';
 import { canFamilyEditLab } from '@/utils/lab-library';
+import { logger } from '@/utils/logger';
 
 import { LabResultsProvider, type LabResultsServices } from './lab-results';
 
@@ -21,14 +28,25 @@ export function FamilyLabsProvider({
   online: boolean;
   children: ReactNode;
 }) {
-  const services = useMemo<LabResultsServices>(
-    () => ({
-      labs: familyLabServicesFor(patientId, caregiverId),
+  const services = useMemo<LabResultsServices>(() => {
+    const labs = familyLabServicesFor(patientId, caregiverId);
+    return {
+      labs,
       locator: labFileLocator,
       sharing: labShareService,
-    }),
-    [patientId, caregiverId],
-  );
+      // Yakını (ya da başka aile üyesi) bir tahlili ekleyince, değiştirince veya silince
+      // liste sunucudan yeniden okunur (Realtime).
+      changes: {
+        subscribe: (listener: (next: LabResult[]) => void) =>
+          realtimeMedicationChanges.subscribe(patientId, () => {
+            labs
+              .load()
+              .then((loaded) => listener(loaded.items))
+              .catch((error) => logger.warn('Yakının tahlilleri yenilenemedi:', error));
+          }),
+      },
+    };
+  }, [patientId, caregiverId]);
   return (
     <LabResultsProvider
       services={services}
