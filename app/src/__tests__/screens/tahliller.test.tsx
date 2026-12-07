@@ -163,7 +163,9 @@ describe('Tahlil ekle', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Tür Kan' }));
     await fireEvent.changeText(screen.getByLabelText('Başlık'), 'Hemogram');
     await fireEvent.changeText(screen.getByLabelText('Yer (isteğe bağlı)'), 'Aile hekimi');
-    await fireEvent.press(screen.getByRole('button', { name: 'Tarihi 1 gün geri al' }));
+    expect(screen.queryByRole('button', { name: /gün geri al/ })).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Tahlil tarihi'), '05122026');
+    expect(screen.getByDisplayValue('05.12.2026')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Kaydet' }));
 
     await waitFor(() =>
@@ -230,6 +232,9 @@ describe('Tahlil ekle', () => {
     const harness = await show(<AddLabScreen />, []);
     expect(screen.queryByLabelText('Başlık')).toBeNull();
     expect(screen.queryByRole('button', { name: /PDF/ })).toBeNull();
+    // Tarih alanı Sade'de de var; "Bugün" düğmesiyle.
+    expect(screen.getByDisplayValue('06.12.2026')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tarihi bugün yap' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Fotoğraf çek' }));
     await waitFor(() => expect(screen.getByText('Sayfalar (1)')).toBeTruthy());
     await fireEvent.press(screen.getByRole('button', { name: 'Kaydet' }));

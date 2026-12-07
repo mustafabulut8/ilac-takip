@@ -1,6 +1,6 @@
 import type { LabResultDraft } from '@/models';
 
-import { validateLabDraft, validateLabFileCount } from '../lab-result-input';
+import { validateDateInput, validateLabDraft, validateLabFileCount } from '../lab-result-input';
 
 const today = new Date(2026, 11, 6, 15, 0);
 
@@ -60,5 +60,26 @@ describe('validateLabFileCount', () => {
     expect(validateLabFileCount(1)).toBeUndefined();
     expect(validateLabFileCount(10)).toBeUndefined();
     expect(validateLabFileCount(11)).toBe('Bir tahlile en fazla 10 sayfa eklenebilir.');
+  });
+});
+
+describe('validateDateInput (yazılan tahlil tarihi)', () => {
+  it('geçerli geçmiş tarih ve bugün kabul edilir', () => {
+    expect(validateDateInput('06.12.2026', today)).toBeUndefined();
+    expect(validateDateInput('01.01.2020', today)).toBeUndefined();
+  });
+
+  it('eksik, takvimde olmayan, çok eski ve gelecekteki tarih için anlaşılır uyarı', () => {
+    expect(validateDateInput('', today)).toBe(
+      'Tarihi gün, ay ve yıl olarak yazın. Örneğin: 07.12.2026',
+    );
+    expect(validateDateInput('07.12', today)).toBe(
+      'Tarihi gün, ay ve yıl olarak yazın. Örneğin: 07.12.2026',
+    );
+    expect(validateDateInput('31.02.2026', today)).toBe(
+      'Bu tarih takvimde yok. Gün ve ayı kontrol edin.',
+    );
+    expect(validateDateInput('01.01.1899', today)).toBe('Yıl 1900 ya da sonrası olmalı.');
+    expect(validateDateInput('07.12.2026', today)).toBe('Tahlil tarihi bugünden sonra olamaz.');
   });
 });

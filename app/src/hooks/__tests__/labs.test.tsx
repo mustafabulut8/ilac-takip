@@ -118,13 +118,39 @@ describe('useLabForm (ekleme)', () => {
     expect(result.current.titleSuggestion).toBe('Kan tahlili – 6 Aralık 2026');
   });
 
-  it('tarih ileri alınamaz; geri alınabilir', async () => {
+  it('tarih yazılır: noktalar kendiliğinden, geçerliyse taslağa geçer; "Bugün" geri getirir', async () => {
     const { result } = await loaded(() => useLabForm({ kind: 'add' }));
-    await act(() => result.current.shiftDate('day', 1));
+    expect(result.current.dateText).toBe('06.12.2026');
+    await act(() => result.current.setDateText('0111'));
+    expect(result.current.dateText).toBe('01.11');
+    // Yazarken eksik tarih için uyarı çıkmaz.
+    expect(result.current.fieldErrors.takenOn).toBeUndefined();
+    await act(() => result.current.setDateText('01.11.2026'));
+    expect(result.current.draft.takenOn).toBe('2026-11-01');
+    await act(() => result.current.setToday());
+    expect(result.current.dateText).toBe('06.12.2026');
     expect(result.current.draft.takenOn).toBe('2026-12-06');
-    await act(() => result.current.shiftDate('month', -1));
-    expect(result.current.draft.takenOn).toBe('2026-11-06');
-    expect(result.current.canShiftForward).toBe(true);
+  });
+
+  it('gelecekteki veya takvimde olmayan tarih yazılınca hemen uyarır; kaydetmez', async () => {
+    const { result, harness } = await loaded(() => useLabForm({ kind: 'add' }));
+    await act(() => result.current.addPages([{ uri: 'g1', kind: 'image' }]));
+    await act(() => result.current.setDateText('07122026'));
+    expect(result.current.fieldErrors.takenOn).toBe('Tahlil tarihi bugünden sonra olamaz.');
+    await act(() => result.current.setDateText('31022026'));
+    expect(result.current.fieldErrors.takenOn).toBe(
+      'Bu tarih takvimde yok. Gün ve ayı kontrol edin.',
+    );
+    await act(() => result.current.setDateText('3102'));
+    let saved: unknown = 'x';
+    await act(async () => {
+      saved = await result.current.save();
+    });
+    expect(saved).toBeNull();
+    expect(result.current.fieldErrors.takenOn).toBe(
+      'Tarihi gün, ay ve yıl olarak yazın. Örneğin: 07.12.2026',
+    );
+    expect(harness.repository.items).toEqual([]);
   });
 
   it('sayfa eklenmeden kaydedilmez; sayfa eklenip kaydedilince tahlil oluşur', async () => {
