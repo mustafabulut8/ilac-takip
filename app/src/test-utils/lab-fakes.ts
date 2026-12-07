@@ -45,7 +45,7 @@ export class MemoryLabResults implements LabResultRepository {
     return { items: [...this.items], warnings: [] };
   }
 
-  async save(lab: LabResult) {
+  async save(lab: LabResult): Promise<LabResult | void> {
     if (this.failSave) throw new Error('yazma hatası');
     const others = this.items.filter((item) => item.id !== lab.id);
     this.items = this.items.some((item) => item.id === lab.id)

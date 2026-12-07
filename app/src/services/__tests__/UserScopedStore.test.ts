@@ -62,6 +62,7 @@ describe('AccountSession', () => {
       device: { reset: jest.fn() },
       sync: { stop: jest.fn().mockResolvedValue(undefined), setOwner: jest.fn() },
       reminders: { clearAll: jest.fn().mockResolvedValue(undefined) },
+      labCache: { clear: jest.fn() },
       lastUser: disk,
     };
     return { deps, disk, session: new AccountSession(deps) };
@@ -79,6 +80,18 @@ describe('AccountSession', () => {
     await session.activate('ayse');
     expect(deps.reminders.clearAll).toHaveBeenCalledTimes(1);
     expect(disk.data.get('activeUser')).toBe('ayse');
+  });
+
+  it('çıkışta ve hesap değişiminde tahlil önbelleği silinir; aynı kişi yeniden açınca silinmez (ADR-043)', async () => {
+    const same = setup({ activeUser: 'ayse' });
+    await same.session.activate('ayse');
+    expect(same.deps.labCache.clear).not.toHaveBeenCalled();
+
+    const { deps, session } = setup({ activeUser: 'mehmet' });
+    await session.activate('ayse');
+    expect(deps.labCache.clear).toHaveBeenCalledTimes(1);
+    await session.activate(null);
+    expect(deps.labCache.clear).toHaveBeenCalledTimes(2);
   });
 
   it('bir geçiş hata verse de sonraki geçiş çalışır', async () => {

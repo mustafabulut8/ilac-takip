@@ -8,6 +8,8 @@ export type AccountSessionDeps = {
   device: { reset(): void };
   sync: { stop(): Promise<void>; setOwner(ownerId: string | null): void };
   reminders: { clearAll(): Promise<void> };
+  /** Sunucudan indirilen tahlil dosyaları (`Paths.cache/labs/`; ADR-043). */
+  labCache: { clear(): void };
   /** Kullanıcıya özel olmayan depo (AsyncStorage). */
   lastUser: Pick<KeyValueStore, 'getItem' | 'setItem'>;
 };
@@ -15,7 +17,8 @@ export type AccountSessionDeps = {
 /**
  * Telefondaki etkin hesap (ADR-027). Oturum açılınca, kapanınca veya hesap değişince:
  * 1. eşitleme durur ve sahibi bırakılır;
- * 2. telefonda başka birinin hatırlatmaları kaldıysa hepsi kaldırılır;
+ * 2. telefonda başka birinin hatırlatmaları kaldıysa hepsi ve indirilmiş tahlil dosyaları
+ *    (önbellek) kaldırılır;
  * 3. yerel depo yeni kullanıcıya geçer, bellekteki kopya bırakılır.
  *
  * Yeni kullanıcının hatırlatmaları, listesi yüklenince kurulur (`MedicationService.load`).
@@ -39,12 +42,15 @@ export class AccountSession {
 
   private async switchTo(userId: string | null) {
     if (userId === this.active) return;
-    const { store, device, sync, reminders, lastUser } = this.deps;
+    const { store, device, sync, reminders, labCache, lastUser } = this.deps;
     await sync.stop();
     sync.setOwner(null);
 
     const last = (await lastUser.getItem(ACTIVE_USER_KEY)) || null;
-    if (last && last !== userId) await reminders.clearAll();
+    if (last && last !== userId) {
+      await reminders.clearAll();
+      labCache.clear();
+    }
 
     store.setUser(userId);
     device.reset();

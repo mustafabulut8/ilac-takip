@@ -64,7 +64,7 @@ export class LabResultService {
     this.assertFileCount(sources.length);
     const id = this.newId();
     const stamp = this.now().toISOString();
-    const lab: LabResult = {
+    const built: LabResult = {
       id,
       ...info,
       files: await this.storeFiles(id, sources, labs, true),
@@ -72,8 +72,9 @@ export class LabResultService {
       createdAt: stamp,
       updatedAt: stamp,
     };
+    let lab = built;
     try {
-      await this.repository.save(lab);
+      lab = (await this.repository.save(built)) ?? built;
     } catch (error) {
       this.files.removeLab(id);
       throw error;
@@ -212,7 +213,7 @@ export class LabResultService {
 
   private async change(labs: LabResult[], id: string, apply: (lab: LabResult) => LabResult) {
     const next = { ...apply(this.find(labs, id)), updatedAt: this.now().toISOString() };
-    await this.repository.save(next);
-    return labs.map((lab) => (lab.id === id ? next : lab));
+    const saved = (await this.repository.save(next)) ?? next;
+    return labs.map((lab) => (lab.id === id ? saved : lab));
   }
 }

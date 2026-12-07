@@ -54,6 +54,7 @@ function phone(disk = new MemoryKeyValueStore()) {
     store: scoped,
     device,
     sync,
+    labCache: { clear: jest.fn() },
     reminders,
     lastUser: disk,
   });

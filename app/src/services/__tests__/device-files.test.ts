@@ -75,8 +75,8 @@ describe('SystemFileViewer (File.preview)', () => {
 
   it('sunucudaki dosyayı önce önbelleğe indirir', async () => {
     await new SystemFileViewer().open({ ...pdf, uri: 'https://x.supabase.co/imzali?token=1' });
-    expect(mockDownloads).toEqual(['https://x.supabase.co/imzali?token=1 -> cache/tahlil/d1.pdf']);
-    expect(mockPreviews[0]?.uri).toBe('cache/tahlil/d1.pdf');
+    expect(mockDownloads).toEqual(['https://x.supabase.co/imzali?token=1 -> cache/labs/d1.pdf']);
+    expect(mockPreviews[0]?.uri).toBe('cache/labs/d1.pdf');
     expect(File.downloadFileAsync).toHaveBeenCalledWith(expect.any(String), expect.anything(), {
       idempotent: true,
     });
@@ -120,7 +120,7 @@ describe('FileSharer', () => {
       title: 'Hemogram, 1. sayfa',
       fileName: 'p1.jpg',
     });
-    expect(Sharing.shareAsync).toHaveBeenCalledWith('cache/tahlil/p1.jpg', {
+    expect(Sharing.shareAsync).toHaveBeenCalledWith('cache/labs/p1.jpg', {
       mimeType: 'image/jpeg',
       UTI: 'public.jpeg',
       dialogTitle: 'Hemogram, 1. sayfa',
@@ -139,7 +139,7 @@ describe('FileSharer', () => {
       'data:image/jpeg;base64,b64(file:///doc/labs/a/p1.jpg)',
     );
     await expect(new FileSharer().dataUriOf('https://x/p2')).resolves.toMatch(
-      /^data:image\/jpeg;base64,b64\(cache\/tahlil\//,
+      /^data:image\/jpeg;base64,b64\(cache\/labs\//,
     );
   });
 });

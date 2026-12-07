@@ -43,6 +43,7 @@ export class RemoteLabResultRepository implements LabResultRepository {
     const written = await this.rows.write(toLabRow(toSend, this.ownerId));
     if (!written) await this.throwStale(lab.id);
     await this.files?.removeStale(toSend, this.ownerId);
+    return toSend;
   }
 
   /** `at`: silinme anı; telefondaki kuyruk silmenin yapıldığı anı verir. */

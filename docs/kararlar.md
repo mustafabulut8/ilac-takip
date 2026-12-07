@@ -1082,3 +1082,28 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 
 - Kota taşması ancak değiştirilmiş istemciyle ve sınırlı miktarda mümkündür. Yetim dosyalar en geç bir gün sonra silinir.
 - Süpürme yalnızca sahip oturum açtığında çalışır. Hiç giriş yapmayan hastanın klasöründeki yetimleri hesap silme temizler (ADR-037).
+
+## ADR-043: Aile telefonunda tahlil dosyaları kalıcı tutulmaz
+
+**Tarih:** 7 Aralık 2026 · **Durum:** Kabul edildi
+
+### Bağlam
+
+- Aile üyesi yakını için tahlil ekleyebilir ve yakınının tahlillerini açabilir (ADR-041). Eklenen fotoğraf önce aile telefonuna yazılır (küçültme, küçük resim), sonra sunucuya yüklenir. Açılan veya paylaşılan sayfa da telefona indirilmek zorundadır, çünkü görüntüleyici ve paylaşma yerel dosya ister.
+- Tahlil, hastanın sağlık verisidir (KVKK, özel nitelikli kişisel veri). Aile telefonunda süresiz durması, bağlantı kaldırıldıktan veya hesap değiştikten sonra da erişilebilir kalması demektir.
+- Seçenekler: (A) yüklemeden sonra kopya silinir, açılan dosya geçici önbelleğe iner; (B) kopya aile telefonunda kalır, açılış hızlı olur.
+
+### Karar
+
+A seçildi (7 Aralık 2026).
+
+- **Ekleme:** `FamilyLabResultRepository` (Decorator) sunucu deposunu sarar. Kayıt sunucuya yazılınca tahlilin aile telefonundaki klasörü (`Paths.document/labs/<tahlil>/`) silinir; ekrandaki kayıtta telefondaki dosya adları boşaltılır, sunucu yolları kalır. Yükleme başarısızsa kopyayı `LabResultService` siler (yarım tahlil kalmaz). Bunun için `LabResultRepository.save` kaydedilen hâli dönebilir.
+- **Açma ve paylaşma:** Sayfa imzalı adresle `lab-files` kovasından `Paths.cache/labs/` altına indirilir.
+- **Önbellek temizliği (`LabFileCache`):** uygulama açılışında 24 saatten eski dosyalar; çıkışta ve hesap değişiminde (`AccountSession`) klasörün tamamı silinir. Silme hatası uygulamayı durdurmaz, kayda yazılır.
+- Hastanın kendi telefonundaki dosyalar (`Paths.document/labs/`) bu karardan etkilenmez; onlar hastanın kendi verisidir ve rızasız da tek kopyadır.
+
+### Sonuçlar
+
+- Aile her açılışta dosyayı yeniden indirir; internet gerekir ve trafik biraz artar (dosya başına en fazla 10 MB; ADR-042). Küçük resimler `expo-image` disk önbelleğinden gelir.
+- İşletim sistemi `Paths.cache`'i yer daralınca kendisi de boşaltabilir; bu yalnızca yeniden indirmeye yol açar.
+- Bağlantı kaldırılınca aile sunucudaki dosyaları göremez (RLS); telefonda en fazla 24 saatlik önbellek kalır, o da sonraki açılışta silinir.

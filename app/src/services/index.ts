@@ -22,6 +22,8 @@ import { createFamilyServices, FamilyDashboardService } from './family';
 import { HistoryService } from './HistoryService';
 import { LabFileDevice } from './LabFileDevice';
 import { LabFileLocator } from './LabFileLocator';
+import { ExpoCacheFolder } from './cached-file';
+import { LabFileCache } from './LabFileCache';
 import { LabFileSync } from './LabFileSync';
 import { LabResultService } from './LabResultService';
 import { MedicationService } from './MedicationService';
@@ -242,6 +244,9 @@ export const labResultService = new LabResultService(
   systemClock,
   { newId: () => createId(systemClock()), author: null },
 );
+/** İndirilen tahlil dosyaları; açılışta 24 saatten eskiler silinir (ADR-043). */
+const labFileCache = new LabFileCache(new ExpoCacheFolder(), systemClock);
+labFileCache.removeExpired();
 export const medicationService = new MedicationService(
   repositories,
   photoService,
@@ -293,6 +298,7 @@ export const accountSession = new AccountSession({
   device,
   sync: syncService,
   reminders: notificationService,
+  labCache: labFileCache,
   lastUser: AsyncStorage,
 });
 backgroundSync.define(async () => {

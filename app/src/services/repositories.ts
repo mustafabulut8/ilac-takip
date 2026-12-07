@@ -39,7 +39,10 @@ export interface DoseLogRepository {
  */
 export interface LabResultRepository {
   load(): Promise<Loaded<LabResult>>;
-  /** Tahlili ekler; aynı kimlikte kayıt varsa onun yerine yazar. */
-  save(lab: LabResult): Promise<void>;
+  /**
+   * Tahlili ekler; aynı kimlikte kayıt varsa onun yerine yazar. Kaydedilen hâl farklıysa
+   * (sunucu yolları doldu, aile telefonundaki kopya silindi; ADR-043) onu döner.
+   */
+  save(lab: LabResult): Promise<LabResult | void>;
   remove(id: string): Promise<void>;
 }

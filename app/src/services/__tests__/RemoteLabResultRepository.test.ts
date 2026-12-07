@@ -39,8 +39,9 @@ function setup() {
 describe('RemoteLabResultRepository (ADR-041)', () => {
   it('önce dosyalar yüklenir, sonra satır yazılır, sonra eski dosyalar temizlenir', async () => {
     const { rows, files, repository } = setup();
-    await repository.save(makeLab('a'));
+    const saved = await repository.save(makeLab('a'));
     expect(files.calls).toEqual(['yükle a', 'temizle a']);
+    expect(saved?.files[0]?.path).toBe('sahip/a/a-1.jpg');
     expect(rows.rows.get('a')).toMatchObject({
       owner_id: OWNER,
       files: [expect.objectContaining({ path: 'sahip/a/a-1.jpg' })],

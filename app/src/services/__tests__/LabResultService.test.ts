@@ -211,3 +211,42 @@ describe('LabResultService değişiklikler', () => {
     });
   });
 });
+
+describe('LabResultService: deponun kaydettiği hâl (aile tarafı; ADR-043)', () => {
+  /** Sunucu deposu gibi: kaydederken yolları doldurur, telefondaki dosya adlarını boşaltır. */
+  function uploadingSetup() {
+    const env = setup('aile');
+    const uploaded = (lab: ReturnType<typeof makeLab>) => ({
+      ...lab,
+      files: lab.files.map((file) => ({
+        ...file,
+        path: `hasta/${lab.id}/${file.fileName}`,
+        fileName: '',
+        thumbFile: '',
+      })),
+    });
+    const save = env.repository.save.bind(env.repository);
+    env.repository.save = async (lab) => {
+      await save(uploaded(lab));
+      return uploaded(lab);
+    };
+    return env;
+  }
+
+  it('ekleme: dönen tahlil ve liste deponun kaydettiği hâldir', async () => {
+    const { service } = uploadingSetup();
+    const result = await service.add([], draft, [{ uri: 'kamera://1', kind: 'image' }]);
+    expect(result.lab.files[0]).toMatchObject({ path: 'hasta/id1/id2.jpg', fileName: '' });
+    expect(result.labs).toEqual([result.lab]);
+  });
+
+  it('değişiklik: listeye deponun kaydettiği hâl yazılır', async () => {
+    const { service } = uploadingSetup();
+    const { labs } = await service.add([], draft, [{ uri: 'kamera://1', kind: 'image' }]);
+    const next = await service.update(labs, 'id1', { ...draft, title: 'Yeni' });
+    expect(next[0]).toMatchObject({
+      title: 'Yeni',
+      files: [expect.objectContaining({ fileName: '' })],
+    });
+  });
+});
