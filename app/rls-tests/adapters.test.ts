@@ -3,6 +3,7 @@ import { LabFileSync } from '../src/services/LabFileSync';
 import { RemoteLabResultRepository } from '../src/services/RemoteLabResultRepository';
 import { SupabaseLabRows } from '../src/services/remote/SupabaseLabRows';
 import { SupabaseLabStorage } from '../src/services/remote/SupabaseLabStorage';
+import { RealtimeMedicationChanges } from '../src/services/remote/RealtimeMedicationChanges';
 import { makeLab, makeLabFile } from '../src/test-utils/lab-fakes';
 import { RemoteMedicationRepository } from '../src/services/RemoteMedicationRepository';
 import { CareService } from '../src/services/CareService';
@@ -17,7 +18,14 @@ import { PhotoSync, PhotoUrls } from '../src/services/PhotoSync';
 import { SupabaseMedicationRows } from '../src/services/remote/SupabaseMedicationRows';
 import { parseMedicationRow } from '../src/validation/medication-rows';
 import { makeMedication as makeTestMedicationBase } from '../src/test-utils/fakes';
-import { signInAs, testMedication, TINY_JPEG, type TestUser, consentApiFor } from './clients';
+import {
+  signInAs,
+  testLab,
+  testMedication,
+  TINY_JPEG,
+  type TestUser,
+  consentApiFor,
+} from './clients';
 
 const makeTestMedication = (id: string) => makeTestMedicationBase({ id });
 
@@ -334,4 +342,51 @@ describe('tahliller (SupabaseLabRows + SupabaseLabStorage + LabFileSync; ADR-041
     expect((await repository.load()).items.map((item) => item.id)).not.toContain(labId);
     expect(await names()).toEqual([]);
   });
+});
+
+describe('tahlil değişiklikleri canlı gelir (Realtime; ADR-041, 7 Aralık)', () => {
+  const online = { isOnline: async () => true };
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  /** Abonelik kurulur; geri çağrı gelince çözülen söz ve bırakma fonksiyonu döner. */
+  async function listen(user: TestUser, ownerId: string) {
+    let notify = () => {};
+    const heard = new Promise<void>((resolve) => {
+      notify = resolve;
+    });
+    const stop = new RealtimeMedicationChanges(user.db).subscribe(ownerId, () => notify());
+    await wait(3000); // kanal katılımı
+    return { heard, stop };
+  }
+
+  async function within(promise: Promise<void>, ms: number) {
+    return Promise.race([promise.then(() => true), wait(ms).then(() => false)]);
+  }
+
+  it('aile silince hastanın telefonu, hasta silince aile haber alır', async () => {
+    const b = await signInAs('B', 'Test Aile', 'aile');
+    const { code } = await new CareService(new SupabaseCareApi(a.db), online).createInviteCode();
+    await new CareService(new SupabaseCareApi(b.db), online).redeem({
+      code,
+      relationLabel: 'Annem',
+    });
+    const run = Date.now().toString(36);
+    const first = testLab(`canli-1-${run}`, a.id);
+    const second = testLab(`canli-2-${run}`, a.id);
+    expect((await a.db.from('lab_results').insert([first, second])).error).toBeNull();
+    const remove = (user: TestUser, id: string) => {
+      const at = new Date(Date.now() + 1000).toISOString();
+      return user.db.from('lab_results').update({ deleted_at: at, updated_at: at }).eq('id', id);
+    };
+
+    const patient = await listen(a, a.id);
+    expect((await remove(b, first.id)).error).toBeNull();
+    expect(await within(patient.heard, 10_000)).toBe(true);
+    patient.stop();
+
+    const family = await listen(b, a.id);
+    expect((await remove(a, second.id)).error).toBeNull();
+    expect(await within(family.heard, 10_000)).toBe(true);
+    family.stop();
+  }, 60_000);
 });
