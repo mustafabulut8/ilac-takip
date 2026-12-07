@@ -13,6 +13,13 @@ function validateTakenOn(takenOn: string, today: Date): string | undefined {
   return takenOn > formatDate(today) ? 'Tahlil tarihi bugünden sonra olamaz.' : undefined;
 }
 
+function validateKinds(kinds: readonly string[]) {
+  if (kinds.length === 0) return 'Lütfen en az bir tür seçin.';
+  return kinds.every((kind) => matches(labKindSchema, kind))
+    ? undefined
+    : 'Lütfen tahlilin türünü seçin.';
+}
+
 /** Yazılan tahlil tarihi (GG.AA.YYYY) için Türkçe uyarı; geçerliyse undefined. */
 export function validateDateInput(text: string, today: Date): string | undefined {
   if (!/^\d{2}\.\d{2}\.\d{4}$/.test(text)) {
@@ -34,7 +41,7 @@ export function validateLabDraft(draft: LabResultDraft, today: Date): LabFieldEr
     title: draft.title.trim()
       ? tooLong(draft.title, LAB_TEXT_LIMITS.title, 'Başlık')
       : 'Lütfen bir başlık yazın.',
-    kind: matches(labKindSchema, draft.kind) ? undefined : 'Lütfen tahlilin türünü seçin.',
+    kinds: validateKinds(draft.kinds),
     takenOn: validateTakenOn(draft.takenOn, today),
     place: tooLong(draft.place, LAB_TEXT_LIMITS.place, 'Yer'),
     note: tooLong(draft.note, LAB_TEXT_LIMITS.note, 'Not'),

@@ -1,6 +1,13 @@
 import { useState } from 'react';
 
-import { defaultLabTitle, MAX_LAB_FILES, type LabResult, type LabResultDraft } from '@/models';
+import {
+  defaultLabTitle,
+  MAX_LAB_FILES,
+  toggleLabKind,
+  type LabKind,
+  type LabResult,
+  type LabResultDraft,
+} from '@/models';
 import type { LabSource } from '@/services';
 import { formatDate, parseDate } from '@/utils/date';
 import { formatDateInput, fromDateInput, toDateInput } from '@/utils/date-input';
@@ -14,8 +21,8 @@ type LabFormMode = { kind: 'add' } | { kind: 'edit'; id: string };
 type LabFormField = keyof LabResultDraft | 'files';
 
 function draftOf(lab: LabResult): LabResultDraft {
-  const { title, kind, takenOn, place, note } = lab;
-  return { title, kind, takenOn, place, note };
+  const { title, kinds, takenOn, place, note } = lab;
+  return { title, kinds, takenOn, place, note };
 }
 
 /**
@@ -34,7 +41,7 @@ export function useLabForm(mode: LabFormMode) {
     edited ??
     (existing
       ? draftOf(existing)
-      : { title: '', kind: 'diger', takenOn: today, place: '', note: '' });
+      : { title: '', kinds: ['diger'], takenOn: today, place: '', note: '' });
   const [pages, setPages] = useState<LabSource[]>([]);
   const form = useFormSubmit<LabFormField>();
   const [pageError, setPageError] = useState<string | undefined>();
@@ -49,6 +56,9 @@ export function useLabForm(mode: LabFormMode) {
     setEdited((current) => ({ ...(current ?? draft), [field]: value }));
     form.clearField(field);
   };
+
+  /** Tür düğmesi: çoklu seçim (kan + idrar). */
+  const toggleKind = (kind: LabKind) => setField('kinds', toggleLabKind(draft.kinds, kind));
 
   /** Tarih rakamla yazılır; geçerli olunca taslağa geçer. */
   const setDateText = (text: string) => {
@@ -99,10 +109,11 @@ export function useLabForm(mode: LabFormMode) {
   return {
     draft,
     setField,
+    toggleKind,
     dateText,
     setDateText,
     setToday,
-    titleSuggestion: day ? defaultLabTitle(draft.kind, day) : '',
+    titleSuggestion: day ? defaultLabTitle(draft.kinds, day) : '',
     pages,
     addPages,
     removePage,

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { LabFile, LabResult } from '@/models';
+import { normalizeLabKinds, type LabFile, type LabKind, type LabResult } from '@/models';
 import { formatDate } from '@/utils/date';
 import { logger } from '@/utils/logger';
 
@@ -41,10 +41,21 @@ function parseFiles(value: unknown): LabFile[] {
   });
 }
 
+/**
+ * Türler (`kinds`). 7 Aralık'tan önceki kayıtta tek tür `kind` alanındaydı; alan adları
+ * değişmez kuralı gereği o alan okunmaya devam eder. Hiç geçerli tür yoksa "Diğer".
+ */
+function kindsOf(kinds: unknown, legacy: unknown): LabKind[] {
+  const list = Array.isArray(kinds) ? kinds : [legacy];
+  const valid = normalizeLabKinds(list.filter((item) => labKindSchema.safeParse(item).success));
+  return valid.length > 0 ? valid : ['diger'];
+}
+
 const recordSchema = z.object({
   id: nonEmptyTextSchema,
   title: nonEmptyTextSchema.catch('Tahlil'),
-  kind: labKindSchema.catch('diger'),
+  kinds: z.unknown().optional(),
+  kind: z.unknown().optional(),
   takenOn: z.unknown(),
   place: z.string().catch(''),
   note: z.string().catch(''),
@@ -61,13 +72,14 @@ export function parseLabResultRecord(value: unknown): LabResult | null {
     logger.warn(`Kullanılamayan tahlil kaydı atlandı: ${describeIssues(result.error)}`);
     return null;
   }
-  const { takenOn, updatedAt, ...rest } = result.data;
+  const { takenOn, updatedAt, kinds, kind, ...rest } = result.data;
   if (rest.files.length === 0) {
     logger.warn(`Dosyası olmayan tahlil kaydı atlandı: ${rest.id}`);
     return null;
   }
   return {
     ...rest,
+    kinds: kindsOf(kinds, kind),
     // Gün okunamazsa kaydın eklendiği gün kullanılır.
     takenOn: dayTextSchema.safeParse(takenOn).data ?? formatDate(new Date(rest.createdAt)),
     updatedAt: instantSchema.safeParse(updatedAt).data ?? rest.createdAt,

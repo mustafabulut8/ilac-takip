@@ -1,4 +1,10 @@
-import { LAB_KIND_LABELS, labKindName, type LabKind, type LabResult } from '@/models/lab-result';
+import {
+  LAB_KIND_LABELS,
+  labKindName,
+  labKindsLabel,
+  type LabKind,
+  type LabResult,
+} from '@/models/lab-result';
 
 import { formatDayMonthYear, monthName, parseDate } from './date';
 
@@ -61,7 +67,8 @@ export function foldForSearch(text: string) {
 export function matchesQuery(lab: LabResult, query: string) {
   const needle = foldForSearch(query.trim());
   if (!needle) return true;
-  const haystack = [lab.title, LAB_KIND_LABELS[lab.kind], labKindName(lab.kind), lab.note];
+  const kindNames = lab.kinds.flatMap((kind) => [LAB_KIND_LABELS[kind], labKindName(kind)]);
+  const haystack = [lab.title, ...kindNames, lab.note];
   return haystack.some((text) => foldForSearch(text).includes(needle));
 }
 
@@ -69,15 +76,15 @@ export function filterLabs(labs: LabResult[], filter: LabFilter) {
   return labs.filter(
     (lab) =>
       (filter.year === null || yearOf(lab) === filter.year) &&
-      (filter.kind === null || lab.kind === filter.kind) &&
+      (filter.kind === null || lab.kinds.includes(filter.kind)) &&
       matchesQuery(lab, filter.query),
   );
 }
 
-/** Kartta ve paylaşılan PDF'te: "Kan · 20 Kasım 2026". */
-export function labMetaOf(lab: Pick<LabResult, 'kind' | 'takenOn'>) {
+/** Kartta ve paylaşılan PDF'te: "Kan, İdrar · 20 Kasım 2026". */
+export function labMetaOf(lab: Pick<LabResult, 'kinds' | 'takenOn'>) {
   const day = parseDate(lab.takenOn);
-  return `${LAB_KIND_LABELS[lab.kind]} · ${day ? formatDayMonthYear(day) : lab.takenOn}`;
+  return `${labKindsLabel(lab.kinds)} · ${day ? formatDayMonthYear(day) : lab.takenOn}`;
 }
 
 /**

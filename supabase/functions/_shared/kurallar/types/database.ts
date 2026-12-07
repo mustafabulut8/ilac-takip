@@ -342,7 +342,7 @@ export type Database = {
           deleted_at: string | null;
           files: NonNullable<Json>;
           id: string;
-          kind: string;
+          kinds: string[];
           note: string;
           owner_id: string;
           place: string;
@@ -358,7 +358,7 @@ export type Database = {
           deleted_at?: string | null;
           files?: NonNullable<Json>;
           id: string;
-          kind: string;
+          kinds: string[];
           note?: string;
           owner_id: string;
           place?: string;
@@ -373,7 +373,7 @@ export type Database = {
           deleted_at?: string | null;
           files?: NonNullable<Json>;
           id?: string;
-          kind?: string;
+          kinds?: string[];
           note?: string;
           owner_id?: string;
           place?: string;

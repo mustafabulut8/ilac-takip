@@ -87,6 +87,7 @@ export function LabAddScreen({ routes, simple, subtitle }: LabAddScreenProps) {
           errors={form.fieldErrors}
           titleSuggestion={form.titleSuggestion}
           onChange={form.setField}
+          onToggleKind={form.toggleKind}
           date={{ text: form.dateText, onChange: form.setDateText, onToday: form.setToday }}
         />
       )}

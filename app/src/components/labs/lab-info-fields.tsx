@@ -1,7 +1,13 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Colors, Spacing } from '@/constants/theme';
-import { LAB_KIND_LABELS, LAB_KINDS, LAB_TEXT_LIMITS, type LabResultDraft } from '@/models';
+import {
+  LAB_KIND_LABELS,
+  LAB_KINDS,
+  LAB_TEXT_LIMITS,
+  type LabKind,
+  type LabResultDraft,
+} from '@/models';
 
 import { AppText } from '../app-text';
 import { Chip, ChipGroup } from '../chip-group';
@@ -14,6 +20,7 @@ type LabInfoFieldsProps = {
   errors: Partial<Record<keyof LabResultDraft, string>>;
   titleSuggestion: string;
   onChange: <K extends keyof LabResultDraft>(field: K, value: LabResultDraft[K]) => void;
+  onToggleKind: (kind: LabKind) => void;
   date: { text: string; onChange: (text: string) => void; onToday: () => void };
 };
 
@@ -23,6 +30,7 @@ export function LabInfoFields({
   errors,
   titleSuggestion,
   onChange,
+  onToggleKind,
   date,
 }: LabInfoFieldsProps) {
   return (
@@ -34,19 +42,20 @@ export function LabInfoFields({
         error={errors.takenOn}
       />
       <View style={styles.group}>
-        <AppText weight="bold">Tür</AppText>
+        <AppText weight="bold">Tür (birden çok seçilebilir)</AppText>
         <ChipGroup>
           {LAB_KINDS.map((kind) => (
             <Chip
               key={kind}
               label={LAB_KIND_LABELS[kind]}
               accessibilityLabel={`Tür ${LAB_KIND_LABELS[kind]}`}
-              selected={draft.kind === kind}
-              onPress={() => onChange('kind', kind)}
+              multiple
+              selected={draft.kinds.includes(kind)}
+              onPress={() => onToggleKind(kind)}
             />
           ))}
         </ChipGroup>
-        <FieldError message={errors.kind} />
+        <FieldError message={errors.kinds} />
       </View>
       <TextField
         label="Başlık"

@@ -23,7 +23,7 @@ export type LabRow = {
   id: string;
   owner_id: string;
   title: string;
-  kind: LabResult['kind'];
+  kinds: LabResult['kinds'];
   taken_on: string;
   place: string;
   note: string;
@@ -39,7 +39,7 @@ export function toLabRow(lab: LabResult, ownerId: string): LabRow {
     id: lab.id,
     owner_id: ownerId,
     title: lab.title,
-    kind: lab.kind,
+    kinds: lab.kinds,
     taken_on: lab.takenOn,
     place: lab.place,
     note: lab.note,
@@ -63,7 +63,7 @@ export function parseLabRow(row: unknown): LabResult | null {
   return parseLabResultRecord({
     id: row.id,
     title: row.title,
-    kind: row.kind,
+    kinds: row.kinds,
     takenOn: row.taken_on,
     place: row.place,
     note: row.note,

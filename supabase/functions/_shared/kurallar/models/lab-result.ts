@@ -42,7 +42,8 @@ export type LabFile = {
 export type LabResult = {
   id: string;
   title: string;
-  kind: LabKind;
+  /** Bir ya da daha çok tür (kan + idrar); tekrarsız, `LAB_KINDS` sırasında. */
+  kinds: LabKind[];
   /** Tahlilin yapıldığı gün (YYYY-MM-DD); gruplama buna göre yapılır. */
   takenOn: string;
   place: string;
@@ -56,7 +57,7 @@ export type LabResult = {
 };
 
 /** Formdaki bilgiler (dosyalar ayrı yönetilir). */
-export type LabResultDraft = Pick<LabResult, 'title' | 'kind' | 'takenOn' | 'place' | 'note'>;
+export type LabResultDraft = Pick<LabResult, 'title' | 'kinds' | 'takenOn' | 'place' | 'note'>;
 
 const DEFAULT_TITLES: Record<LabKind, string> = {
   kan: 'Kan tahlili',
@@ -70,7 +71,32 @@ export function labKindName(kind: LabKind) {
   return DEFAULT_TITLES[kind];
 }
 
-/** Başlık boş bırakılınca önerilen başlık: "Kan tahlili – 6 Aralık 2026". */
-export function defaultLabTitle(kind: LabKind, day: Date) {
-  return `${DEFAULT_TITLES[kind]} – ${formatDayMonthYear(day)}`;
+/**
+ * Başlık boş bırakılınca önerilen başlık: "Kan tahlili – 6 Aralık 2026". Birden çok türde
+ * "Tahlil – 6 Aralık 2026".
+ */
+export function defaultLabTitle(kinds: readonly LabKind[], day: Date) {
+  const [only] = kinds;
+  const name = kinds.length === 1 && only ? DEFAULT_TITLES[only] : DEFAULT_TITLES.diger;
+  return `${name} – ${formatDayMonthYear(day)}`;
+}
+
+/** Türler tekrarsız ve `LAB_KINDS` sırasında; bilinmeyen değer atılır. */
+export function normalizeLabKinds(kinds: readonly string[]): LabKind[] {
+  return LAB_KINDS.filter((kind) => kinds.includes(kind));
+}
+
+/**
+ * Tür düğmesine dokunma: seçiliyse çıkar, değilse eklenir. Formun varsayılanı olan tek
+ * başına "Diğer", seçilen türe yerini bırakır.
+ */
+export function toggleLabKind(kinds: readonly LabKind[], kind: LabKind): LabKind[] {
+  if (kinds.includes(kind)) return kinds.filter((item) => item !== kind);
+  const base = kinds.length === 1 && kinds[0] === 'diger' ? [] : kinds;
+  return normalizeLabKinds([...base, kind]);
+}
+
+/** Kartta ve PDF'te: "Kan, İdrar". */
+export function labKindsLabel(kinds: readonly LabKind[]) {
+  return kinds.map((kind) => LAB_KIND_LABELS[kind]).join(', ');
 }

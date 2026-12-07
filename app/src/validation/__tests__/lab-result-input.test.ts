@@ -49,8 +49,8 @@ describe('validateLabDraft', () => {
     );
   });
 
-  it('tür bilinen dört türden biri olmalı', () => {
-    expect(validateLabDraft(draft({ kind: 'deger' as never }), today).kind).toBe(
+  it('türler bilinen dört türden olmalı', () => {
+    expect(validateLabDraft(draft({ kinds: ['kan', 'deger' as never] }), today).kinds).toBe(
       'Lütfen tahlilin türünü seçin.',
     );
   });

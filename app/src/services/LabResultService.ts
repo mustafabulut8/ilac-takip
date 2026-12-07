@@ -1,6 +1,7 @@
 import { AppError, ValidationError } from '@/errors';
 import {
   defaultLabTitle,
+  normalizeLabKinds,
   type LabFile,
   type LabFileKind,
   type LabResult,
@@ -145,8 +146,8 @@ export class LabResultService {
   private checkedDraft(draft: LabResultDraft): LabResultDraft {
     const day = parseDate(draft.takenOn);
     const info = {
-      title: draft.title.trim() || (day ? defaultLabTitle(draft.kind, day) : ''),
-      kind: draft.kind,
+      title: draft.title.trim() || (day ? defaultLabTitle(draft.kinds, day) : ''),
+      kinds: normalizeLabKinds(draft.kinds),
       takenOn: draft.takenOn,
       place: draft.place.trim(),
       note: draft.note.trim(),
