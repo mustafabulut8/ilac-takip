@@ -204,6 +204,15 @@ describe('Aile Paneli', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/yakin/[kisiId]', params });
   });
 
+  it('"Tahliller" yakının tahlillerini açar', async () => {
+    await render(<FamilyHomeScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Fatma Bulut: tahliller' }));
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/yakin/[kisiId]/tahliller',
+      params: { kisiId: 'fatma', ad: 'Fatma Bulut' },
+    });
+  });
+
   it('çevrimdışıyken "İlaç ekle" kapalıdır ve nedeni yazar', async () => {
     mockState.online = false;
     await render(<FamilyHomeScreen />);

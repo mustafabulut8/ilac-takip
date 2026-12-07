@@ -1,6 +1,13 @@
 import type { LabResult } from '@/models';
 
-import { filterLabs, foldForSearch, groupByYearMonth, matchesQuery, yearsOf } from '../lab-library';
+import {
+  canFamilyEditLab,
+  filterLabs,
+  foldForSearch,
+  groupByYearMonth,
+  matchesQuery,
+  yearsOf,
+} from '../lab-library';
 
 function lab(id: string, takenOn: string, extra: Partial<LabResult> = {}): LabResult {
   return {
@@ -91,5 +98,19 @@ describe('filterLabs', () => {
     );
     expect(filterLabs(labs, { year: 2026, kind: 'kan', query: 'kol' })).toEqual([]);
     expect(filterLabs(labs, { year: 2025, kind: 'kan', query: 'kol' })).toEqual([labs[2]]);
+  });
+});
+
+describe('canFamilyEditLab (aile yalnızca kendi eklediğini, internetle değiştirir; ADR-041)', () => {
+  const lab = (createdBy: string | null) => ({ createdBy });
+  it('kendi eklediği tahlil, internet varken', () => {
+    expect(canFamilyEditLab(lab('aile'), 'aile', true)).toBe(true);
+  });
+  it('hastanın ya da başka aile üyesinin eklediği tahlil değiştirilemez', () => {
+    expect(canFamilyEditLab(lab(null), 'aile', true)).toBe(false);
+    expect(canFamilyEditLab(lab('hasta'), 'aile', true)).toBe(false);
+  });
+  it('internet yoksa hiçbiri', () => {
+    expect(canFamilyEditLab(lab('aile'), 'aile', false)).toBe(false);
   });
 });

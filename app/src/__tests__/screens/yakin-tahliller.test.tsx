@@ -1,0 +1,103 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import type { ReactElement } from 'react';
+
+import type { LabResult } from '@/models';
+import { makeLab } from '@/test-utils/lab-fakes';
+import { makeLabHarness } from '@/test-utils/lab-providers';
+import { canFamilyEditLab } from '@/utils/lab-library';
+
+import FamilyLabDetailRoute from '@/app/yakin/[kisiId]/tahliller/[id]';
+import FamilyLabsScreen from '@/app/yakin/[kisiId]/tahliller';
+
+// Aile üyesinin yakın için açtığı tahlil ekranları (ADR-041, ADR-043).
+jest.mock('@/services', () => ({}));
+let mockOnline = true;
+jest.mock('@/hooks/useOnline', () => ({ useOnline: () => mockOnline }));
+jest.mock('@/hooks/useCareSubject', () => ({
+  useCareSubject: () => ({ patientId: 'fatma', name: 'Fatma Bulut' }),
+}));
+jest.mock('@/hooks/useNow', () => ({ useNow: () => new Date(2026, 11, 6, 15, 0) }));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true },
+  useLocalSearchParams: jest.fn(),
+}));
+jest.mock('react-native-safe-area-context', () => {
+  const { View } = jest.requireActual('react-native');
+  return {
+    useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+    SafeAreaView: View,
+  };
+});
+
+const mine = makeLab('a', { title: 'Hemogram', createdBy: 'aile', takenOn: '2026-11-20' });
+const patients = makeLab('b', { title: 'Tam idrar', createdBy: null, takenOn: '2026-11-02' });
+
+async function show(element: ReactElement, labs: LabResult[] = [mine, patients]) {
+  const harness = makeLabHarness(labs, {
+    canEdit: (lab) => canFamilyEditLab(lab, 'aile', mockOnline),
+  });
+  await render(element, { wrapper: harness.wrapper });
+  return harness;
+}
+
+beforeEach(() => {
+  mockOnline = true;
+  jest.clearAllMocks();
+  jest.mocked(useLocalSearchParams).mockReturnValue({ kisiId: 'fatma', id: 'a' });
+});
+
+describe('Aile: yakının tahlilleri', () => {
+  it('başlıkta yakının adı; ekle yakının ekleme ekranını, kart detayı açar', async () => {
+    await show(<FamilyLabsScreen />);
+    await waitFor(() => expect(screen.getByText('Fatma Bulut tahlilleri')).toBeTruthy());
+    await fireEvent.press(screen.getByRole('button', { name: 'Tahlil ekle' }));
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/yakin/[kisiId]/tahliller/ekle',
+      params: { kisiId: 'fatma' },
+    });
+    await fireEvent.press(screen.getByRole('button', { name: /^Hemogram/ }));
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/yakin/[kisiId]/tahliller/[id]',
+      params: { kisiId: 'fatma', id: 'a' },
+    });
+  });
+
+  it('internet yokken ekle kapalıdır ve nedeni yazar', async () => {
+    mockOnline = false;
+    await show(<FamilyLabsScreen />);
+    await waitFor(() => expect(screen.getByText('İnternet bağlantısı gerekiyor')).toBeTruthy());
+    expect(screen.getByRole('button', { name: 'Tahlil ekle' })).toBeDisabled();
+  });
+});
+
+describe('Aile: tahlil detayı', () => {
+  it('kendi eklediği tahlili düzenleyip silebilir; düzenle yakının yolunu açar', async () => {
+    await show(<FamilyLabDetailRoute />);
+    await waitFor(() => expect(screen.getByText('Hemogram')).toBeTruthy());
+    await fireEvent.press(screen.getByRole('button', { name: 'Bilgileri düzenle' }));
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/yakin/[kisiId]/tahliller/[id]/duzenle',
+      params: { kisiId: 'fatma', id: 'a' },
+    });
+    expect(screen.getByRole('button', { name: 'Tahlili sil' })).toBeTruthy();
+  });
+
+  it('hastanın eklediği tahlil yalnızca görüntülenir', async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ kisiId: 'fatma', id: 'b' });
+    await show(<FamilyLabDetailRoute />);
+    await waitFor(() => expect(screen.getByText('Tam idrar')).toBeTruthy());
+    expect(screen.queryByRole('button', { name: 'Bilgileri düzenle' })).toBeNull();
+    expect(
+      screen.getByText('Bu tahlili siz eklemediğiniz için yalnızca görüntüleyebilirsiniz.'),
+    ).toBeTruthy();
+  });
+
+  it('internet yokken kendi tahlili de değiştirilemez ve nedeni yazar', async () => {
+    mockOnline = false;
+    await show(<FamilyLabDetailRoute />);
+    await waitFor(() => expect(screen.getByText('Hemogram')).toBeTruthy());
+    expect(screen.queryByRole('button', { name: 'Tahlili sil' })).toBeNull();
+    expect(screen.getByText('İnternet bağlantısı gerekiyor')).toBeTruthy();
+  });
+});

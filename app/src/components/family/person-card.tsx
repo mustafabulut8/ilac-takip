@@ -107,6 +107,13 @@ function PersonActions({ person, online }: { person: FamilyPerson; online: boole
         onPress={() => router.push({ pathname: '/yakin/[kisiId]', params })}
         style={styles.flex}
       />
+      <SecondaryButton
+        label="Tahliller"
+        icon="labs"
+        accessibilityLabel={`${person.link.name}: tahliller`}
+        onPress={() => router.push({ pathname: '/yakin/[kisiId]/tahliller', params })}
+        style={styles.flex}
+      />
     </View>
   );
 }

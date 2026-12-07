@@ -23,6 +23,7 @@ import { HistoryService } from './HistoryService';
 import { LabFileDevice } from './LabFileDevice';
 import { LabFileLocator } from './LabFileLocator';
 import { ExpoCacheFolder } from './cached-file';
+import { FamilyLabResultRepository } from './FamilyLabResultRepository';
 import { LabFileCache } from './LabFileCache';
 import { LabFileSync } from './LabFileSync';
 import { LabResultService } from './LabResultService';
@@ -244,6 +245,20 @@ export const labResultService = new LabResultService(
   systemClock,
   { newId: () => createId(systemClock()), author: null },
 );
+/**
+ * Aile üyesinin yakını için tahliller (ADR-041, ADR-043): sunucuda, internet şartıyla.
+ * Eklenen dosya yüklenince aile telefonundaki kopyası silinir; ekleyen aile üyesidir.
+ */
+export const familyLabServicesFor = (patientId: string, caregiverId: string) =>
+  new LabResultService(
+    new FamilyLabResultRepository(
+      new RemoteLabResultRepository(labRows, patientId, systemClock, labFileSync),
+      labFiles,
+    ),
+    labFiles,
+    systemClock,
+    { newId: () => createId(systemClock()), author: caregiverId },
+  );
 /** İndirilen tahlil dosyaları; açılışta 24 saatten eskiler silinir (ADR-043). */
 const labFileCache = new LabFileCache(new ExpoCacheFolder(), systemClock);
 labFileCache.removeExpired();

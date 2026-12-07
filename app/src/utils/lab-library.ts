@@ -74,3 +74,15 @@ export function labMetaOf(lab: Pick<LabResult, 'kind' | 'takenOn'>) {
   const day = parseDate(lab.takenOn);
   return `${LAB_KIND_LABELS[lab.kind]} · ${day ? formatDayMonthYear(day) : lab.takenOn}`;
 }
+
+/**
+ * Aile üyesi tahlili değiştirebilir mi (ADR-041, 4. karar)? Yalnızca kendi eklediğini ve
+ * internet varken (ADR-025); hastanın ve başka aile üyesinin eklediğini yalnızca görür.
+ */
+export function canFamilyEditLab(
+  lab: Pick<LabResult, 'createdBy'>,
+  caregiverId: string,
+  online: boolean,
+) {
+  return online && lab.createdBy === caregiverId;
+}

@@ -11,6 +11,7 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 - **Eklendi:** Standart modda "Dosya yükle (PDF)": PDF ve resim dosyaları sayfa olarak eklenebiliyor. PDF, telefonun kendi görüntüleyicisinde açılıyor (iOS'ta QuickLook, Android'de PDF okuyucu).
 - **Eklendi:** "Paylaş": tek dosyalı tahlil olduğu gibi, birden çok fotoğraflı tahlil başlık ve tarihle tek PDF olarak paylaşılıyor; tam ekranda "Bu sayfayı paylaş".
 - **Eklendi:** Sağlık verisi rızası varsa tahliller sunucuya da gönderiliyor (internetsiz eklenen tahlil kuyrukta bekliyor; rıza sonradan verilirse telefondaki tahliller bir kez gönderiliyor). Ailenin eklediği tahlil hastanın telefonuna iniyor; sayfalar gerektiğinde sunucudan açılıyor. Tahlil silinince veya yükleme yarıda kalınca sunucudaki dosyalar da siliniyor. Henüz gönderilmemiş tahlilin kartında "Gönderilmedi" yazıyor; çıkıştaki "gönderilmemiş kayıt" sayısına tahliller de giriyor.
+- **Eklendi:** Aile Paneli'nde her yakının kartında "Tahliller" düğmesi: aile üyesi yakınının tahlillerini görür, yakını için tahlil ekler; yalnızca kendi eklediğini düzenler ve siler. Ekleme ve değiştirme internet ister. Eklenen dosya yüklenince aile telefonundaki kopyası silinir; açılan sayfalar geçici olarak indirilir ve açılışta (24 saatten eskiler), çıkışta ve hesap değişiminde silinir (ADR-043).
 - **Not:** Uygulama tahlil değerlerini okumaz ve yorumlamaz (ADR-028).
 
 ### Açılış düzeltmesi (`fix/ayar-yukleme`, v0.6.1)

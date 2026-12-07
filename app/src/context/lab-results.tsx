@@ -75,9 +75,15 @@ const everyone = () => true;
 export function LabResultsProvider({
   children,
   services = DEFAULT_SERVICES,
+  canEdit,
 }: {
   children: ReactNode;
   services?: LabResultsServices;
+  /**
+   * Servislerden ayrı verilen düzenleme kuralı: internet durumu gibi sık değişen bilgiye
+   * bağlıdır ve değişince tahliller yeniden okunmamalıdır (aile; ADR-041).
+   */
+  canEdit?: (lab: LabResult) => boolean;
 }) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [labs, setLabsState] = useState<LabResult[]>([]);
@@ -141,7 +147,7 @@ export function LabResultsProvider({
         moveFile: async (id, fileId, offset) =>
           setLabs(await services.labs.moveFile(latest.current, id, fileId, offset)),
         remove: async (id) => setLabs(await services.labs.remove(latest.current, id)),
-        canEdit: services.canEdit ?? everyone,
+        canEdit: canEdit ?? services.canEdit ?? everyone,
         uriOf: (lab, file, which) => services.locator.uriOf(lab, file, which),
         openFile: async (lab, file) => services.sharing.open(lab, file, await pageUri(lab, file)),
         shareFile: async (lab, file) =>

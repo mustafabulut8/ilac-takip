@@ -12,6 +12,7 @@ export default function FamilyMemberLayout() {
         <Stack.Screen name="ilac-ekle" options={{ gestureEnabled: false }} />
         <Stack.Screen name="ilac-duzenle/[id]" options={{ gestureEnabled: false }} />
         <Stack.Screen name="rapor" />
+        <Stack.Screen name="tahliller" />
       </Stack>
     </FamilyMemberProvider>
   );
