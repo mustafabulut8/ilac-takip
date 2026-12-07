@@ -149,8 +149,9 @@ export class SyncService {
   }
 
   /**
-   * Rıza verildikten sonraki ilk yükleme: telefondaki bütün ilaçlar ve doz onayları
-   * kuyruğa girer. Dozlar sıfır miktarla gider; ilacın stoğu zaten düşmüş hâliyle gönderilir.
+   * Rıza verildikten sonraki ilk yükleme: telefondaki bütün ilaçlar, doz onayları ve
+   * tahliller kuyruğa girer; telefonda kopyası olan dosyalar yeniden yüklenir. Dozlar sıfır
+   * miktarla gider; ilacın stoğu zaten düşmüş hâliyle gönderilir.
    */
   async uploadAll() {
     const [medications, doseLogs] = await Promise.all([
@@ -158,6 +159,11 @@ export class SyncService {
       this.deps.localDoseLogs.load(),
     ]);
     for (const medication of medications.items) {
+      // Rıza önce geri alındıysa sunucudaki fotoğraf silinmiştir; eski yol boşaltılır ki
+      // telefondaki fotoğraf yeniden yüklensin.
+      if (medication.photoFile && medication.photoPath) {
+        await this.deps.local.update({ ...medication, photoPath: '' });
+      }
       await this.deps.outbox.enqueue({ kind: 'medication', id: medication.id });
     }
     for (const log of doseLogs.items) {

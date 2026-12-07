@@ -15,6 +15,8 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 - **Eklendi:** Sağlık verisi rızası geri alınınca sunucudaki tahliller ve dosyaları da siliniyor; dosyalar silinemezse hiçbir şey silinmiyor ve yeniden denenebiliyor. Rıza yeniden verilince telefondaki tahlil dosyaları baştan yükleniyor. Hesap silinince tahlil dosyaları sunucudan ve telefondan da siliniyor.
 - **Not:** Uygulama tahlil değerlerini okumaz ve yorumlamaz (ADR-028).
 
+- **Düzeltildi:** Sağlık verisi rızası geri alınıp yeniden verilince ilaç fotoğrafları sunucuya yeniden gönderilmiyordu; aile panelinde fotoğraf görünmüyordu. Artık telefondaki fotoğraf yeniden yükleniyor.
+
 ### Açılış düzeltmesi (`fix/ayar-yukleme`, v0.6.1)
 
 - **Düzeltildi:** Uygulama bazı durumlarda açılışta "Cannot read property 'secondReminder' of undefined" ile çöküyordu. Ayar deposu ve ortak doğrulama şemaları sabitleri artık modül yüklenirken değil ilk kullanımda okuyor; bozuk stok eşiği her zaman doğru varsayılana (5) dönüyor.
