@@ -57,6 +57,21 @@ export interface PhotoStorageApi {
   signedUrl(path: string, expiresInSeconds: number): Promise<string>;
 }
 
+/** Kovadaki bir dosya: tam yol ve yüklenme anı (bilinmiyorsa null). */
+export type StoredObject = { path: string; createdAt: string | null };
+
+/** Sunucudaki `lab-files` kovası (gerçeği: `remote/SupabaseLabStorage`; ADR-041, ADR-042). */
+export interface LabStorageApi {
+  /** Telefondaki dosyayı (`localUri`) verilen yola yükler; varsa üzerine yazar. */
+  upload(path: string, localUri: string, contentType: string): Promise<void>;
+  remove(paths: string[]): Promise<void>;
+  /** `sahip/tahlil` klasöründeki dosyalar. */
+  list(folder: string): Promise<StoredObject[]>;
+  /** Sahibin klasöründeki tahlil klasörlerinin adları (tahlil kimlikleri). */
+  folders(ownerId: string): Promise<string[]>;
+  signedUrl(path: string, expiresInSeconds: number): Promise<string>;
+}
+
 /** Telefon durumu satırı (`device_status`). */
 export type DeviceStatusRow = {
   owner_id: string;
