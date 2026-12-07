@@ -125,6 +125,18 @@ describe('Tahlillerim (standart sekme)', () => {
   });
 });
 
+describe('Tahlillerim: gönderilmemiş tahlil (ADR-041)', () => {
+  it('kuyrukta bekleyen tahlilin kartında "Gönderilmedi" yazar; diğerinde yazmaz', async () => {
+    const harness = makeLabHarness([hemogram, urine], { unsent: ['b'] });
+    await render(<LabsTab />, { wrapper: harness.wrapper });
+    await waitFor(() => expect(screen.getByText('Gönderilmedi')).toBeTruthy());
+    expect(screen.getAllByText('Gönderilmedi')).toHaveLength(1);
+    expect(
+      screen.getByRole('button', { name: 'Tam idrar, İdrar · 2 Mart 2025, gönderilmedi' }),
+    ).toBeTruthy();
+  });
+});
+
 describe('Tahlillerim (sade)', () => {
   it('filtre ve arama yoktur; kartlar ve ekle düğmesi vardır', async () => {
     mockRole = 'sade';

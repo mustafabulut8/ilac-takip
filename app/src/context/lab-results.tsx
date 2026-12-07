@@ -25,6 +25,8 @@ export type LabResultsServices = {
   sharing: Pick<LabShareService, 'open' | 'sharePage' | 'share'>;
   /** Eşitlemenin telefona uyguladığı değişiklikler (aileden gelen tahlil); aile tarafında yok. */
   changes?: Pick<LabSync, 'subscribe'>;
+  /** Sunucuya henüz gitmemiş tahliller ("Gönderilmedi" işareti); aile tarafında yok. */
+  pending?: Pick<LabSync, 'pendingIds' | 'subscribePending'>;
   /** Tahlili bu kişi değiştirebilir mi? Aile yalnızca kendi eklediğini (ADR-041). */
   canEdit?: (lab: LabResult) => boolean;
 };
@@ -34,6 +36,8 @@ type LabResultsContextValue = {
   labs: LabResult[];
   /** Okuma sorunları; Tahlillerim ekranında uyarı olarak gösterilir. */
   warnings: string[];
+  /** Kuyrukta bekleyen tahlillerin kimlikleri; kartta "Gönderilmedi" yazar. */
+  unsent: ReadonlySet<string>;
   add: (draft: LabResultDraft, sources: LabSource[]) => Promise<LabResult>;
   update: (id: string, draft: LabResultDraft) => Promise<void>;
   addFiles: (id: string, sources: LabSource[]) => Promise<void>;
@@ -56,7 +60,10 @@ const DEFAULT_SERVICES: LabResultsServices = {
   locator: labFileLocator,
   sharing: labShareService,
   changes: labSync,
+  pending: labSync,
 };
+
+const NONE: ReadonlySet<string> = new Set();
 
 const everyone = () => true;
 
@@ -75,6 +82,7 @@ export function LabResultsProvider({
   const [isLoaded, setIsLoaded] = useState(false);
   const [labs, setLabsState] = useState<LabResult[]>([]);
   const [warnings, setWarnings] = useState<string[]>([]);
+  const [unsent, setUnsent] = useState<ReadonlySet<string>>(NONE);
   const latest = useRef<LabResult[]>([]);
 
   const setLabs = (next: LabResult[]) => {
@@ -99,6 +107,16 @@ export function LabResultsProvider({
 
   useEffect(() => services.changes?.subscribe(setLabs), [services]);
 
+  useEffect(() => {
+    const pending = services.pending;
+    if (!pending) return;
+    pending
+      .pendingIds()
+      .then(setUnsent)
+      .catch((error) => logger.warn('Gönderilmemiş tahliller okunamadı:', error));
+    return pending.subscribePending(setUnsent);
+  }, [services]);
+
   const add = async (draft: LabResultDraft, sources: LabSource[]) => {
     const result = await services.labs.add(latest.current, draft, sources);
     setLabs(result.labs);
@@ -113,6 +131,7 @@ export function LabResultsProvider({
         isLoaded,
         labs,
         warnings,
+        unsent,
         add,
         update: async (id, draft) => setLabs(await services.labs.update(latest.current, id, draft)),
         addFiles: async (id, sources) =>

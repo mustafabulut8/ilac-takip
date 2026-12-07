@@ -3,13 +3,17 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Colors, Radius, Shadow, Spacing } from '@/constants/theme';
 import { useLabFileUri } from '@/hooks/useLabFileUri';
+import { useLabResults } from '@/hooks/useLabResults';
 import type { LabResult } from '@/models';
 import { labMetaOf } from '@/utils/lab-library';
 
 import { AppText } from '../app-text';
 import { Icon } from '../icon';
 
-/** Izgaradaki tahlil kartı: küçük resim (PDF'te belge ikonu), başlık, tür ve tarih. */
+/**
+ * Izgaradaki tahlil kartı: küçük resim (PDF'te belge ikonu), başlık, tür ve tarih. Sunucuya
+ * henüz gitmemiş tahlilde "Gönderilmedi" yazar (ADR-041).
+ */
 export function LabCard({
   lab,
   onPress,
@@ -25,11 +29,14 @@ export function LabCard({
   const meta = labMetaOf(lab);
   const pages = lab.files.length > 1 ? `${lab.files.length} sayfa` : null;
   const textSize = simple ? 'large' : 'small';
+  const unsent = useLabResults().unsent.has(lab.id) ? 'Gönderilmedi' : null;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[lab.title, meta, pages].filter(Boolean).join(', ')}
+      accessibilityLabel={[lab.title, meta, pages, unsent?.toLocaleLowerCase('tr')]
+        .filter(Boolean)
+        .join(', ')}
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <CardCover uri={thumb} isPdf={cover?.kind === 'pdf'} />
@@ -43,6 +50,11 @@ export function LabCard({
         {pages && (
           <AppText size={textSize} color={Colors.textSecondary}>
             {pages}
+          </AppText>
+        )}
+        {unsent && (
+          <AppText size={textSize} weight="bold" color={Colors.textSecondary}>
+            {unsent}
           </AppText>
         )}
       </View>

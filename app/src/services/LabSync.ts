@@ -75,6 +75,18 @@ export class LabSync {
     };
   }
 
+  /** Kuyrukta bekleyen (sunucuya henüz gitmemiş) tahliller. */
+  pendingIds() {
+    return this.deps.outbox.pendingLabIds();
+  }
+
+  /** Kuyruk her değiştiğinde bekleyen tahlilleri bildirir; dönen fonksiyon bırakır. */
+  subscribePending(listener: (ids: Set<string>) => void) {
+    return this.deps.outbox.onChange(() => {
+      void this.deps.outbox.pendingLabIds().then(listener);
+    });
+  }
+
   /** Girişi gönderir. Ağ ve sunucu hataları fırlatılır; giriş kuyrukta kalır. */
   async send(ownerId: string, entry: LabEntry) {
     const remote = this.deps.remoteFor(ownerId);

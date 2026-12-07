@@ -197,3 +197,17 @@ describe('LabSync: kuyruğa alma ve süpürme', () => {
     expect(sweeps.map(([owner]) => owner)).toEqual([OWNER, 'baska']);
   });
 });
+
+describe('LabSync: gönderilmemiş tahliller ("Gönderilmedi" işareti)', () => {
+  it('kuyrukta bekleyen tahlil kimliklerini verir; kuyruk değişince yenisini bildirir', async () => {
+    const { outbox, labSync } = setup();
+    const seen: string[][] = [];
+    const stop = labSync.subscribePending((ids) => seen.push([...ids]));
+    await outbox.enqueue({ kind: 'labResult', id: 'a' });
+    expect(await labSync.pendingIds()).toEqual(new Set(['a']));
+    await outbox.remove({ kind: 'labResult', id: 'a' });
+    await new Promise<void>((resolve) => setImmediate(() => resolve()));
+    expect(seen).toEqual([['a'], []]);
+    stop();
+  });
+});

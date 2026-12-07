@@ -63,6 +63,31 @@ describe('LabResultsProvider', () => {
     expect(unsubscribe).toHaveBeenCalled();
   });
 
+  it('gönderilmemiş tahlilleri açılışta okur ve kuyruk değişince günceller', async () => {
+    const services = fakeServices();
+    let listener: ((ids: Set<string>) => void) | null = null;
+    const stop = jest.fn();
+    services.pending = {
+      pendingIds: jest.fn().mockResolvedValue(new Set(['a'])),
+      subscribePending: (next) => {
+        listener = next;
+        return stop;
+      },
+    };
+    const { result, unmount } = await render(services);
+    await waitFor(() => expect(result.current.unsent).toEqual(new Set(['a'])));
+    await act(async () => listener?.(new Set()));
+    expect(result.current.unsent).toEqual(new Set());
+    await unmount();
+    expect(stop).toHaveBeenCalled();
+  });
+
+  it('kuyruk yoksa (aile tarafı) hiçbir tahlil gönderilmemiş sayılmaz', async () => {
+    const { result } = await render(fakeServices());
+    await waitFor(() => expect(result.current.isLoaded).toBe(true));
+    expect(result.current.unsent).toEqual(new Set());
+  });
+
   it('açılışta tahlilleri ve uyarıları okur', async () => {
     const services = fakeServices();
     const { result } = await render(services);

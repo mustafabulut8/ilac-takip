@@ -15,7 +15,13 @@ export function makeLabHarness(
   {
     now = () => new Date(2026, 11, 6, 15, 0),
     canEdit,
-  }: { now?: () => Date; canEdit?: (lab: LabResult) => boolean } = {},
+    unsent = [],
+  }: {
+    now?: () => Date;
+    canEdit?: (lab: LabResult) => boolean;
+    /** Kuyrukta bekleyen tahliller ("Gönderilmedi"). */
+    unsent?: string[];
+  } = {},
 ) {
   const repository = new MemoryLabResults();
   repository.items = labs;
@@ -31,6 +37,10 @@ export function makeLabHarness(
     labs: service,
     locator: { uriOf: async (lab, file, which) => `file:///${lab.id}/${file.id}-${which}` },
     canEdit,
+    pending: {
+      pendingIds: async () => new Set(unsent),
+      subscribePending: () => () => undefined,
+    },
   };
   const wrapper = ({ children }: { children: ReactNode }) => (
     <LabResultsProvider services={services}>{children}</LabResultsProvider>

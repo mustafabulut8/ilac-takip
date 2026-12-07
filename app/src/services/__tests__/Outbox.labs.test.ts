@@ -53,6 +53,20 @@ describe('Outbox: tahliller (ADR-041)', () => {
   });
 });
 
+describe('Outbox.onChange ("Gönderilmedi" işareti için)', () => {
+  it('ekleme ve çıkarmadan sonra haber verir; dinleme bırakılabilir', async () => {
+    const { outbox } = setup();
+    const listener = jest.fn();
+    const stop = outbox.onChange(listener);
+    await outbox.enqueue({ kind: 'labResult', id: 'a' });
+    await outbox.remove({ kind: 'labResult', id: 'a' });
+    expect(listener).toHaveBeenCalledTimes(2);
+    stop();
+    await outbox.enqueue({ kind: 'labResult', id: 'b' });
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('OfflineFirstLabResultRepository (önce telefon, sonra kuyruk)', () => {
   it('kaydetme ve silme telefona yazılır ve kuyruğa girer', async () => {
     const { outbox, local, labs } = setup();

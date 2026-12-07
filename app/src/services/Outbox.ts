@@ -89,6 +89,8 @@ export class Outbox {
   private queue: Promise<unknown> = Promise.resolve();
   /** Kuyruğa giriş yazılınca haber alanlar (eşitleme hemen tetiklenir). */
   private readonly listeners = new Set<() => void>();
+  /** Kuyruk her değiştiğinde (ekleme ve çıkarma) haber alanlar. */
+  private readonly changeListeners = new Set<() => void>();
 
   constructor(store: KeyValueStore) {
     this.store = store;
@@ -120,6 +122,14 @@ export class Outbox {
     );
   }
 
+  /** Kuyruk değişince (giriş eklendi ya da gönderildi) çağrılır; dönen fonksiyon bırakır. */
+  onChange(listener: () => void) {
+    this.changeListeners.add(listener);
+    return () => {
+      this.changeListeners.delete(listener);
+    };
+  }
+
   async hasPendingMedication(id: string) {
     return (await this.entries()).some((entry) => keyOf(entry) === `medication:${id}`);
   }
@@ -133,6 +143,7 @@ export class Outbox {
   private change(next: (entries: OutboxEntry[]) => OutboxEntry[]): Promise<void> {
     const run = this.queue.then(async () => {
       await this.store.setItem(KEY, JSON.stringify(next(await this.read())));
+      for (const listener of this.changeListeners) listener();
     });
     this.queue = run.catch(() => undefined);
     return run;
