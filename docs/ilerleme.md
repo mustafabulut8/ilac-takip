@@ -15,6 +15,7 @@
 - **Bilinen kısıt:** imzalı adresle bir kez istenen dosya, kovadan silinse de CDN önbelleğinden adresin süresi dolana kadar (en fazla 1 saat) dönebilir (ADR-041).
 - **Dokümanlar:** ADR-041 yazıldı, ADR-007'ye dört sekme notu eklendi. UML 01a, 01b, 06, 07 güncellendi; yeni sınıf diyagramı 02h (Tahlillerim). `moduler-yapi.md` kanca tablosuna tahlil kancaları eklendi.
 - **Testler:** Jest 1224, Deno 17, RLS 72 (gerçek projeye karşı).
+- **Elle denemeden sonra (7 Aralık akşam):** aile silince hastanın telefonunda kalan tahlil düzeltildi (Realtime, iki yön gerçek sunucuda test edildi); arama tür adında ve notta da yapılıyor; tarih rakamla yazılan tek alan ("Bugün" düğmesi, Sade'de büyük yazı); aile yakının bütün tahlillerini düzenleyip silebiliyor (kova politikası dahil); bir tahlilin birden çok türü olabiliyor. Migration `20261207120000_lab_family_edit_and_kinds.sql` uygulandı. Testler: Jest 1242, RLS 74.
 - **Sırada:** telefonda elle deneme (Sade, Standart, aile; internetsiz ekleme; PDF görüntüleme), sonra `main`'e birleştirme ve `v0.7-tur5` etiketi. Kullanıcı onayı bekleniyor.
 
 ## Bugün Tamamlananlar (5 Aralık)

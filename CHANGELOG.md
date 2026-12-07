@@ -16,6 +16,7 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 - **Not:** Uygulama tahlil değerlerini okumaz ve yorumlamaz (ADR-028).
 - **Bilinen kısıt:** Silinen bir tahlil sayfası, daha önce açıldıysa en fazla 1 saat daha aynı adresten açılabilir (sunucu önbelleği; ADR-041).
 
+- **Değişti:** Bir tahlilin birden çok türü olabiliyor (örneğin kan + idrar); tür düğmeleri çoklu seçimli. Tür süzgecinde tahlil, türlerinin her birinde çıkıyor; kartta "Kan, İdrar" yazıyor. Eski kayıtlar tek türlü olarak korunuyor.
 - **Değişti:** Aile üyesi yakınının bütün tahlillerini (yakının kendi eklediği dahil) internet varken düzenleyip silebiliyor. Başkasının eklediği tahlili silerken "Bu tahlili Fatma Bulut ekledi. Silinsin mi?" diye soruluyor.
 - **Değişti:** Tahlil tarihi artık tek alana rakamla yazılıyor; noktalar kendiliğinden ekleniyor (07.12.2026), varsayılan bugün, yanında "Bugün" düğmesi. Gün/ay düğmeleri kaldırıldı. Eksik, takvimde olmayan veya gelecekteki tarihte anlaşılır uyarı çıkıyor. Sade modda da aynı alan, büyük yazıyla.
 - **Düzeltildi:** Tahlillerim'de "kan" yazınca türü Kan olan tahliller bulunmuyordu. Arama artık başlıkta, türün adında ("Kan tahlili") ve notta, kelime içinde de yapılıyor.

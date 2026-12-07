@@ -18,7 +18,7 @@ classDiagram
     <<type>>
     +id string
     +title string
-    +kind LabKind
+    +kinds LabKind[]
     +takenOn string
     +place string
     +note string
