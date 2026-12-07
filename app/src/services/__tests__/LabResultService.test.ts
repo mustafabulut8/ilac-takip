@@ -20,7 +20,7 @@ function setup(author: string | null = null) {
 
 const draft: LabResultDraft = {
   title: ' Hemogram ',
-  kind: 'kan',
+  kinds: ['kan'],
   takenOn: '2026-12-05',
   place: ' Şehir Hastanesi ',
   note: '',
@@ -37,7 +37,7 @@ describe('LabResultService.add', () => {
     expect(result.lab).toEqual({
       id: 'id1',
       title: 'Hemogram',
-      kind: 'kan',
+      kinds: ['kan'],
       takenOn: '2026-12-05',
       place: 'Şehir Hastanesi',
       note: '',
@@ -61,7 +61,7 @@ describe('LabResultService.add', () => {
 
   it('başlık boşsa türden ve tarihten önerilir', async () => {
     const { service } = setup();
-    const { lab } = await service.add([], { ...draft, title: '  ', kind: 'idrar' }, [
+    const { lab } = await service.add([], { ...draft, title: '  ', kinds: ['idrar'] }, [
       { uri: 'a', kind: 'image' },
     ]);
     expect(lab.title).toBe('İdrar tahlili – 5 Aralık 2026');

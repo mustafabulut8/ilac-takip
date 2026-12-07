@@ -56,7 +56,7 @@ function labWithBytes(id: string, ...sizes: number[]): LabResult {
   return {
     id,
     title: id,
-    kind: 'diger',
+    kinds: ['diger'],
     takenOn: '2026-12-01',
     place: '',
     note: '',

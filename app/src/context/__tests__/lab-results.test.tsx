@@ -11,7 +11,7 @@ jest.mock('@/services', () => ({}));
 
 const draft: LabResultDraft = {
   title: 'Hemogram',
-  kind: 'kan',
+  kinds: ['kan'],
   takenOn: '2026-12-01',
   place: '',
   note: '',

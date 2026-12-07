@@ -59,15 +59,15 @@ const params = jest.mocked(useLocalSearchParams);
 
 const hemogram = makeLab('a', {
   title: 'Hemogram',
-  kind: 'kan',
+  kinds: ['kan'],
   takenOn: '2026-11-20',
   place: 'Şehir Hastanesi',
   files: [makeLabFile('p1'), makeLabFile('p2')],
 });
-const urine = makeLab('b', { title: 'Tam idrar', kind: 'idrar', takenOn: '2025-03-02' });
+const urine = makeLab('b', { title: 'Tam idrar', kinds: ['idrar'], takenOn: '2025-03-02' });
 const xray = makeLab('c', {
   title: 'Röntgen',
-  kind: 'goruntuleme',
+  kinds: ['goruntuleme'],
   takenOn: '2026-10-01',
   files: [
     makeLabFile('r1'),
@@ -160,7 +160,12 @@ describe('Tahlil ekle', () => {
     await fireEvent.press(screen.getByRole('button', { name: '1. sayfayı kaldır' }));
     expect(screen.getByText('Sayfalar (1)')).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Tür Kan' }));
+    // Türler çoklu seçimlidir; varsayılan "Diğer" seçilen türe yerini bırakır.
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Tür Kan' }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Tür İdrar' }));
+    expect(screen.getByRole('checkbox', { name: 'Tür Kan' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Tür İdrar' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Tür Diğer' })).not.toBeChecked();
     await fireEvent.changeText(screen.getByLabelText('Başlık'), 'Hemogram');
     await fireEvent.changeText(screen.getByLabelText('Yer (isteğe bağlı)'), 'Aile hekimi');
     expect(screen.queryByRole('button', { name: /gün geri al/ })).toBeNull();
@@ -176,7 +181,7 @@ describe('Tahlil ekle', () => {
     );
     expect(harness.repository.items[0]).toMatchObject({
       title: 'Hemogram',
-      kind: 'kan',
+      kinds: ['kan', 'idrar'],
       takenOn: '2026-12-05',
       place: 'Aile hekimi',
     });
@@ -241,7 +246,7 @@ describe('Tahlil ekle', () => {
     await waitFor(() => expect(harness.repository.items).toHaveLength(1));
     expect(harness.repository.items[0]).toMatchObject({
       title: 'Tahlil – 6 Aralık 2026',
-      kind: 'diger',
+      kinds: ['diger'],
       takenOn: '2026-12-06',
     });
   });

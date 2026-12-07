@@ -12,7 +12,7 @@ const file = makeLabFile('f1', {
 });
 const lab = makeLab('a', {
   title: 'Hemogram',
-  kind: 'kan',
+  kinds: ['kan', 'idrar'],
   takenOn: '2026-11-20',
   place: 'Şehir',
   note: 'Not',
@@ -28,7 +28,7 @@ describe('toLabRow (ADR-041)', () => {
       id: 'a',
       owner_id: 'sahip',
       title: 'Hemogram',
-      kind: 'kan',
+      kinds: ['kan', 'idrar'],
       taken_on: '2026-11-20',
       place: 'Şehir',
       note: 'Not',

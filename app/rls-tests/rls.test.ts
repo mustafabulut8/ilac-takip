@@ -443,13 +443,20 @@ describe('tahliller (lab_results, 5. parça; ADR-041)', () => {
     expect((await labs(c).insert(testLab(id('lab-c'), a.id))).error).not.toBeNull();
   });
 
-  it("B, A'nın eklediğini değiştiremez ve silemez; kendi eklediğini değiştirir", async () => {
+  it("B, A'nın eklediğini de değiştirir (7 Aralık kuralı); C değiştiremez; satır gerçekten silinemez", async () => {
     const later = new Date(Date.now() + 1000).toISOString();
     const foreign = await labs(b)
-      .update({ title: 'B değiştirdi', updated_at: later })
+      .update({ note: 'B not ekledi', updated_at: later })
+      .eq('id', labId('lab-a'))
+      .select('note, created_by');
+    expect(foreign.error).toBeNull();
+    // Değiştiren B olsa da ekleyen A kalır.
+    expect(foreign.data).toEqual([{ note: 'B not ekledi', created_by: a.id }]);
+    const stranger = await labs(c)
+      .update({ note: 'C', updated_at: new Date(Date.now() + 1500).toISOString() })
       .eq('id', labId('lab-a'))
       .select('id');
-    expect(foreign.data ?? []).toEqual([]);
+    expect(stranger.data ?? []).toEqual([]);
     const own = await labs(b)
       .update({ title: 'B kendi tahlili', updated_at: later })
       .eq('id', labId('lab-b'))
@@ -459,6 +466,25 @@ describe('tahliller (lab_results, 5. parça; ADR-041)', () => {
     // Satır gerçekten silinemez; silme deleted_at ile yapılır.
     await labs(a).delete().eq('id', labId('lab-a'));
     expect((await labs(a).select('id').eq('id', labId('lab-a'))).data).toHaveLength(1);
+  });
+
+  it('türler: birden çok tür sabit sırada saklanır; boş, bilinmeyen ve tekrar eden reddedilir', async () => {
+    const insert = (name: string, kinds: string[]) =>
+      labs(a)
+        .insert(testLab(id(name), a.id, { kinds }))
+        .select('kinds');
+    const multi = await insert('tur-coklu', ['idrar', 'kan']);
+    expect(multi.error).toBeNull();
+    expect(multi.data).toEqual([{ kinds: ['kan', 'idrar'] }]);
+    for (const [name, kinds] of [
+      ['tur-bos', []],
+      ['tur-yabanci', ['kan', 'kemik']],
+      ['tur-tekrar', ['kan', 'kan']],
+    ] as const) {
+      expect((await insert(name, [...kinds])).error?.message).toContain('lab_results_kinds_check');
+    }
+    const later = new Date(Date.now() + 1000).toISOString();
+    await labs(a).update({ deleted_at: later, updated_at: later }).eq('id', labId('tur-coklu'));
   });
 
   it("A (sahip) B'nin eklediğini de değiştirir; sahip ve ekleyen değiştirilemez", async () => {
@@ -540,14 +566,18 @@ describe('tahliller (lab_results, 5. parça; ADR-041)', () => {
     ).not.toBeNull();
   });
 
-  it("dosyalar: B, A'nın tahlil klasörüne yükleyemez ve silemez; kendi tahlilinin klasörüne yükler", async () => {
+  it("dosyalar: B, A'nın eklediği tahlilin dosyasını yükler ve siler; bağlı olmayan C silemez", async () => {
+    const path = filePath('lab-a', 'b1');
     expect(
-      (await bucket(b).upload(filePath('lab-a', 'b1'), TINY_JPEG, { contentType: 'image/jpeg' }))
-        .error,
-    ).not.toBeNull();
-    const removed = await bucket(b).remove([filePath('lab-a', 'f1')]);
-    expect(removed.data ?? []).toEqual([]);
-    expect((await bucket(a).createSignedUrl(filePath('lab-a', 'f1'), 60)).error).toBeNull();
+      (await bucket(b).upload(path, TINY_JPEG, { contentType: 'image/jpeg', upsert: true })).error,
+    ).toBeNull();
+    // C silemez: dosya yerinde kalır.
+    expect((await bucket(c).remove([path])).data ?? []).toEqual([]);
+    expect((await bucket(a).createSignedUrl(path, 60)).error).toBeNull();
+    // B siler: kovadan gerçekten gider.
+    expect((await bucket(b).remove([path])).data).toHaveLength(1);
+    const left = await bucket(a).list(`${a.id}/${labId('lab-a')}`);
+    expect(left.data?.map((item) => item.name)).not.toContain('b1.jpg');
     expect(
       (
         await bucket(b).upload(filePath('lab-b', 'f1'), TINY_JPEG, {

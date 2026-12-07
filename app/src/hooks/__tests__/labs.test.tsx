@@ -14,9 +14,9 @@ const NOW = new Date(2026, 11, 6, 15, 0);
 jest.mock('../useNow', () => ({ useNow: () => new Date(2026, 11, 6, 15, 0) }));
 
 const labs = [
-  makeLab('a', { title: 'Hemogram', kind: 'kan', takenOn: '2026-11-20' }),
-  makeLab('b', { title: 'Tam idrar', kind: 'idrar', takenOn: '2026-12-02' }),
-  makeLab('c', { title: 'Akciğer grafisi', kind: 'goruntuleme', takenOn: '2025-04-01' }),
+  makeLab('a', { title: 'Hemogram', kinds: ['kan'], takenOn: '2026-11-20' }),
+  makeLab('b', { title: 'Tam idrar', kinds: ['idrar'], takenOn: '2026-12-02' }),
+  makeLab('c', { title: 'Akciğer grafisi', kinds: ['goruntuleme'], takenOn: '2025-04-01' }),
 ];
 
 async function loaded<T>(hook: () => T, harness = makeLabHarness(labs)) {
@@ -108,13 +108,13 @@ describe('useLabForm (ekleme)', () => {
     const { result } = await loaded(() => useLabForm({ kind: 'add' }));
     expect(result.current.draft).toEqual({
       title: '',
-      kind: 'diger',
+      kinds: ['diger'],
       takenOn: '2026-12-06',
       place: '',
       note: '',
     });
     expect(result.current.titleSuggestion).toBe('Tahlil – 6 Aralık 2026');
-    await act(() => result.current.setField('kind', 'kan'));
+    await act(() => result.current.toggleKind('kan'));
     expect(result.current.titleSuggestion).toBe('Kan tahlili – 6 Aralık 2026');
   });
 

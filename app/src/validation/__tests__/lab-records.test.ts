@@ -14,7 +14,7 @@ const file = {
 const record = {
   id: 'lab1',
   title: 'Hemogram',
-  kind: 'kan',
+  kinds: ['kan'],
   takenOn: '2026-12-01',
   place: 'Şehir Hastanesi',
   note: '',
@@ -29,6 +29,20 @@ describe('parseLabResultRecord (telefondaki tahlil kaydı)', () => {
     expect(parseLabResultRecord(record)).toEqual(record);
   });
 
+  it('türler tekrarsız ve sabit sırada okunur; bilinmeyen tür atılır, hiç kalmazsa Diğer', () => {
+    expect(parseLabResultRecord({ ...record, kinds: ['idrar', 'kan', 'kan'] })?.kinds).toEqual([
+      'kan',
+      'idrar',
+    ]);
+    expect(parseLabResultRecord({ ...record, kinds: ['kemik'] })?.kinds).toEqual(['diger']);
+  });
+
+  it('tek türlü eski kayıt (kind alanı) kinds olarak okunur', () => {
+    const { kinds: _kinds, ...rest } = record;
+    expect(parseLabResultRecord({ ...rest, kind: 'idrar' })?.kinds).toEqual(['idrar']);
+    expect(parseLabResultRecord({ ...rest, kind: 'bozuk' })?.kinds).toEqual(['diger']);
+  });
+
   it('kimliği olmayan veya hiç kullanılabilir dosyası olmayan kayıt atlanır', () => {
     expect(parseLabResultRecord(null)).toBeNull();
     expect(parseLabResultRecord({ ...record, id: '' })).toBeNull();
@@ -40,7 +54,7 @@ describe('parseLabResultRecord (telefondaki tahlil kaydı)', () => {
     const parsed = parseLabResultRecord({
       ...record,
       title: '',
-      kind: 'bilinmeyen',
+      kinds: 'bilinmeyen',
       takenOn: 'dün',
       place: 3,
       note: null,
@@ -49,7 +63,7 @@ describe('parseLabResultRecord (telefondaki tahlil kaydı)', () => {
     });
     expect(parsed).toMatchObject({
       title: 'Tahlil',
-      kind: 'diger',
+      kinds: ['diger'],
       takenOn: '2026-12-01',
       place: '',
       note: '',

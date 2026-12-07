@@ -5,12 +5,26 @@ import { validateDateInput, validateLabDraft, validateLabFileCount } from '../la
 const today = new Date(2026, 11, 6, 15, 0);
 
 function draft(extra: Partial<LabResultDraft> = {}): LabResultDraft {
-  return { title: 'Hemogram', kind: 'kan', takenOn: '2026-12-06', place: '', note: '', ...extra };
+  return {
+    title: 'Hemogram',
+    kinds: ['kan'],
+    takenOn: '2026-12-06',
+    place: '',
+    note: '',
+    ...extra,
+  };
 }
 
 describe('validateLabDraft', () => {
   it('geçerli taslakta hata yok; bugün geçerli', () => {
     expect(validateLabDraft(draft(), today)).toEqual({});
+  });
+
+  it('en az bir tür seçilmeli', () => {
+    expect(validateLabDraft(draft({ kinds: [] }), today)).toEqual({
+      kinds: 'Lütfen en az bir tür seçin.',
+    });
+    expect(validateLabDraft(draft({ kinds: ['kan', 'idrar'] }), today)).toEqual({});
   });
 
   it('başlık zorunlu ve en fazla 80 karakter', () => {

@@ -5,6 +5,7 @@ import {
   foldForSearch,
   groupByYearMonth,
   labDeleteTitle,
+  labMetaOf,
   matchesQuery,
   yearsOf,
 } from '../lab-library';
@@ -13,7 +14,7 @@ function lab(id: string, takenOn: string, extra: Partial<LabResult> = {}): LabRe
   return {
     id,
     title: `Tahlil ${id}`,
-    kind: 'kan',
+    kinds: ['kan'],
     takenOn,
     place: '',
     note: '',
@@ -77,23 +78,27 @@ describe('foldForSearch ve matchesQuery (Türkçe arama)', () => {
   });
 
   it('türün Türkçe adında ve notta da, kelime içinde arar', () => {
-    const blood = lab('a', '2026-01-01', { kind: 'kan', title: 'Hemogram', note: 'Açlık şekeri' });
+    const blood = lab('a', '2026-01-01', {
+      kinds: ['kan'],
+      title: 'Hemogram',
+      note: 'Açlık şekeri',
+    });
     expect(matchesQuery(blood, 'kan')).toBe(true);
     expect(matchesQuery(blood, 'KAN TAHLİLİ')).toBe(true);
     expect(matchesQuery(blood, 'AÇLIK')).toBe(true);
     expect(matchesQuery(blood, 'şeker')).toBe(true);
     expect(matchesQuery(blood, 'mogr')).toBe(true);
     expect(matchesQuery(blood, 'idrar')).toBe(false);
-    const imaging = lab('b', '2026-01-01', { kind: 'goruntuleme', title: 'MR' });
+    const imaging = lab('b', '2026-01-01', { kinds: ['goruntuleme'], title: 'MR' });
     expect(matchesQuery(imaging, 'görüntü')).toBe(true);
   });
 });
 
 describe('filterLabs', () => {
   const labs = [
-    lab('a', '2026-01-01', { kind: 'kan', title: 'Hemogram' }),
-    lab('b', '2026-02-01', { kind: 'idrar', title: 'Tam idrar' }),
-    lab('c', '2025-02-01', { kind: 'kan', title: 'Kolesterol' }),
+    lab('a', '2026-01-01', { kinds: ['kan'], title: 'Hemogram' }),
+    lab('b', '2026-02-01', { kinds: ['kan', 'idrar'], title: 'Tam idrar' }),
+    lab('c', '2025-02-01', { kinds: ['kan'], title: 'Kolesterol' }),
   ];
 
   it('filtre yoksa hepsi', () => {
@@ -105,11 +110,26 @@ describe('filterLabs', () => {
       'a',
       'b',
     ]);
+    // Birden çok türlü tahlil, türlerinin her birinin süzgecinde çıkar.
     expect(filterLabs(labs, { year: null, kind: 'kan', query: '' }).map((item) => item.id)).toEqual(
-      ['a', 'c'],
+      ['a', 'b', 'c'],
     );
+    expect(
+      filterLabs(labs, { year: null, kind: 'idrar', query: '' }).map((item) => item.id),
+    ).toEqual(['b']);
+    expect(
+      filterLabs(labs, { year: null, kind: null, query: 'idrar tahlili' }).map((item) => item.id),
+    ).toEqual(['b']);
     expect(filterLabs(labs, { year: 2026, kind: 'kan', query: 'kol' })).toEqual([]);
     expect(filterLabs(labs, { year: 2025, kind: 'kan', query: 'kol' })).toEqual([labs[2]]);
+  });
+});
+
+describe('labMetaOf', () => {
+  it('türlerin adları ve tarih', () => {
+    expect(labMetaOf(lab('a', '2026-11-20', { kinds: ['kan', 'idrar'] }))).toBe(
+      'Kan, İdrar · 20 Kasım 2026',
+    );
   });
 });
 

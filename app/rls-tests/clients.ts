@@ -112,7 +112,7 @@ export function testLab(
     id: labId,
     owner_id: ownerId,
     title: 'RLS Test Tahlili',
-    kind: 'kan',
+    kinds: ['kan'],
     taken_on: now.slice(0, 10),
     place: '',
     note: '',

@@ -76,7 +76,7 @@ export function makeLab(id: string, overrides: Partial<LabResult> = {}): LabResu
   return {
     id,
     title: `Tahlil ${id}`,
-    kind: 'kan',
+    kinds: ['kan'],
     takenOn: '2026-12-01',
     place: '',
     note: '',

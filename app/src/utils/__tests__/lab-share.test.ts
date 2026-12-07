@@ -19,7 +19,7 @@ function lab(files: LabFile[], extra: Partial<LabResult> = {}): LabResult {
   return {
     id: 'a',
     title: 'Hemogram',
-    kind: 'kan',
+    kinds: ['kan'],
     takenOn: '2026-11-20',
     place: '',
     note: '',
