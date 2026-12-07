@@ -120,7 +120,7 @@ describe('Tahlillerim (standart sekme)', () => {
     expect(screen.queryByText('Hemogram')).toBeNull();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Bütün yıllar' }));
-    await fireEvent.changeText(screen.getByLabelText('Başlıkta ara'), 'röntgen');
+    await fireEvent.changeText(screen.getByLabelText('Ara'), 'röntgen');
     expect(screen.getByText('Aramanıza uyan tahlil yok.')).toBeTruthy();
   });
 });
@@ -142,7 +142,7 @@ describe('Tahlillerim (sade)', () => {
     mockRole = 'sade';
     await show(<LabsScreen />);
     await waitFor(() => expect(screen.getByText('Hemogram')).toBeTruthy());
-    expect(screen.queryByLabelText('Başlıkta ara')).toBeNull();
+    expect(screen.queryByLabelText('Ara')).toBeNull();
     expect(screen.getByRole('button', { name: 'Tahlil ekle' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Geri' }));
     expect(router.back).toHaveBeenCalled();

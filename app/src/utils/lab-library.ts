@@ -1,4 +1,4 @@
-import { LAB_KIND_LABELS, type LabKind, type LabResult } from '@/models/lab-result';
+import { LAB_KIND_LABELS, labKindName, type LabKind, type LabResult } from '@/models/lab-result';
 
 import { formatDayMonthYear, monthName, parseDate } from './date';
 
@@ -48,16 +48,21 @@ const ASCII: Record<string, string> = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 
 /** Aramada karşılaştırma biçimi: Türkçe küçük harf, aksansız ("İDRAR" → "idrar"). */
 export function foldForSearch(text: string) {
   return text
-    .toLocaleLowerCase('tr-TR')
+    .toLocaleLowerCase('tr')
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/[çğıöşü]/g, (letter) => ASCII[letter] ?? letter);
 }
 
-/** Başlıkta arar; boş arama her tahlili kabul eder. */
+/**
+ * Başlıkta, türün Türkçe adında ("Kan tahlili") ve notta, kelime içinde de arar; boş arama
+ * her tahlili kabul eder.
+ */
 export function matchesQuery(lab: LabResult, query: string) {
   const needle = foldForSearch(query.trim());
-  return !needle || foldForSearch(lab.title).includes(needle);
+  if (!needle) return true;
+  const haystack = [lab.title, LAB_KIND_LABELS[lab.kind], labKindName(lab.kind), lab.note];
+  return haystack.some((text) => foldForSearch(text).includes(needle));
 }
 
 export function filterLabs(labs: LabResult[], filter: LabFilter) {

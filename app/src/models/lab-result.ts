@@ -64,6 +64,11 @@ const DEFAULT_TITLES: Record<LabKind, string> = {
   diger: 'Tahlil',
 };
 
+/** Türün aramada da kullanılan adı: "Kan tahlili", "Görüntüleme". */
+export function labKindName(kind: LabKind) {
+  return DEFAULT_TITLES[kind];
+}
+
 /** Başlık boş bırakılınca önerilen başlık: "Kan tahlili – 6 Aralık 2026". */
 export function defaultLabTitle(kind: LabKind, day: Date) {
   return `${DEFAULT_TITLES[kind]} – ${formatDayMonthYear(day)}`;

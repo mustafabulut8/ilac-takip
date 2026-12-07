@@ -17,13 +17,13 @@ type LabFiltersProps = {
   onQuery: (query: string) => void;
 };
 
-/** Başlıkta arama, yıl ve tür çipleri. "Tümü" filtreyi kaldırır. */
+/** Arama (başlık, tür, not), yıl ve tür çipleri. "Tümü" filtreyi kaldırır. */
 export function LabFilters({ years, year, onYear, kind, onKind, query, onQuery }: LabFiltersProps) {
   return (
     <View style={styles.filters}>
       <TextField
-        label="Başlıkta ara"
-        placeholder="Örn. hemogram"
+        label="Ara"
+        placeholder="Başlık, tür veya not"
         value={query}
         onChangeText={onQuery}
         inputProps={{ maxLength: 80, returnKeyType: 'search', autoCorrect: false }}
