@@ -1066,8 +1066,8 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 - **Yalnızca dosya ve kullanıcının yazdığı bilgi:** başlık, tür (kan, idrar, görüntüleme, diğer), tarih, yer, not ve 1–10 sayfa (fotoğraf veya PDF). Değer, birim veya "normal aralık" alanı yoktur; OCR ve yapay zekâ yoktur. Liste ekranında "Uygulama tahlil sonuçlarınızı okumaz ve yorumlamaz" notu her zaman yazar. dependency-cruiser tahlil koduna metin okuma kütüphanesi girmesini engeller.
 - **Telefon önce yazar (ADR-022):** tahliller kullanıcıya özel `labResults` anahtarında, dosyalar `Paths.document/labs/<tahlil>/` altındadır (kayıtta dosya adı, yol değil). Fotoğraf 2048 piksele küçültülür ve 320 piksellik küçük resmi üretilir (ADR-042).
 - **Rıza varsa sunucuya da gider:** `OfflineFirstLabResultRepository` değişikliği kuyruğa (`labResult`, `labResultDeleted`) ekler. `LabSync` önce dosyaları özel `lab-files` kovasına, sonra satırı `lab_results` tablosuna yazar; aileden gelen değişiklikleri imleçle (`server_updated_at`) alır. Son yazan kazanır (`StaleLabWriteError`). Gönderilemeyen tahlil (örneğin kota) kuyrukta kalır, ilaç ve doz eşitlemesini durdurmaz. Gönderilmemiş tahlilin kartında "Gönderilmedi" yazar.
-- **Roller:** Standart dördüncü sekmeden, Sade ana ekrandaki düğmeden açar; Sade yalnızca fotoğraf ekler (PDF yok). Aile üyesi Aile Paneli'ndeki "Tahliller" düğmesiyle yakınının bütün tahlillerini görür, yakını için ekler; yalnızca kendi eklediğini değiştirir ve siler. Aile tarafında kuyruk yoktur; ekleme ve değiştirme internet ister (ADR-025). Aile telefonunda dosya kalıcı tutulmaz (ADR-043).
-- **Erişim (RLS):** satırlar ve dosyalar yalnızca sahibe ve bağlı aileye görünür. Yazmak için sahibin geçerli rızası gerekir; silmede rıza aranmaz. Aile, hastanın eklediği tahlilin klasörüne yazamaz ve silemez (`can_change_lab_folder`). Migration: `20261206150000_lab_results.sql`.
+- **Roller:** Standart dördüncü sekmeden, Sade ana ekrandaki düğmeden açar; Sade yalnızca fotoğraf ekler (PDF yok). Aile üyesi Aile Paneli'ndeki "Tahliller" düğmesiyle yakınının bütün tahlillerini görür, yakını için ekler; yakınının bütün tahlillerini değiştirir ve siler (7 Aralık güncellemesi, aşağıda). Aile tarafında kuyruk yoktur; ekleme ve değiştirme internet ister (ADR-025). Aile telefonunda dosya kalıcı tutulmaz (ADR-043).
+- **Erişim (RLS):** satırlar ve dosyalar yalnızca sahibe ve bağlı aileye görünür. Yazmak için sahibin geçerli rızası gerekir; silmede rıza aranmaz. Migration: `20261206150000_lab_results.sql`.
 - **Açma ve paylaşma:** fotoğraf tam ekranda yakınlaştırılarak okunur; PDF telefonun kendi görüntüleyicisinde açılır (`File.preview`; iOS'ta QuickLook, Android'de PDF okuyucu). Birden çok fotoğraflı tahlil başlık ve tarihle tek PDF olarak paylaşılır.
 - **Silme:** rıza geri alınınca ve hesap silinince sunucudaki tahlil dosyaları da silinir; dosyalar silinemezse veri de silinmez (ADR-042). Rıza yeniden verilince telefondaki dosyalar baştan yüklenir.
 
@@ -1077,6 +1077,14 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 - Aileden gelen tahlilin dosyası hastanın telefonuna inmez; açılınca imzalı adresle sunucudan gelir ve internet ister.
 - **Bilinen kısıt, CDN önbelleği:** Supabase, imzalı adresle bir kez istenen dosyayı CDN'de önbelleğe alır. Dosya kovadan silinse de o adres süresi dolana kadar (uygulamada en fazla 1 saat) dosyayı döndürebilir; hiç istenmemiş adresler hemen `400` döner. Hesap silme testi bunu gerçek sunucuda gösterdi. İmzalı adres yalnızca o telefonda ve oturumda bilinir; ürün aşamasında süre kısaltılabilir.
 - Kota istemcinin bildirdiği boyuta dayanır (ADR-042, bilinen kısıt).
+
+### Güncelleme (7 Aralık 2026): elle denemeden sonra
+
+- **Aile bütün tahlilleri değiştirir ve siler.** İlk kuralda aile yalnızca kendi eklediğini değiştirebiliyordu. Telefonda elle denemeden sonra kural değiştirildi; ilaçlarda da aile, yakınının bütün ilaçlarını düzenleyebiliyor (ADR-025). Aile artık bağlı olduğu kişinin bütün tahlillerini değiştirip silebilir; internet şartı kalır. Başkasının eklediği tahlili silerken onay penceresi kimin eklediğini söyler: "Bu tahlili Fatma Bulut ekledi. Silinsin mi?" (başka bir aile üyesininkinde "başka bir aile üyesi"). RLS: satırda ve `lab-files` klasöründe "ekleyen aile" şartı kaldırıldı (`can_change_lab_folder` artık yalnızca bağlılığa bakar). Yazmak için yine kişinin rızası gerekir.
+- **Değişiklikler canlı gelir.** Aile bir tahlili silince hastanın telefonu bunu ancak açılışta veya öne gelince öğreniyordu. `lab_results` Realtime yayınına eklendi; hastanın telefonu değişiklikte eşitler, aile listesi sunucudan yeniden okunur.
+- **Birden çok tür.** Bir tahlil hem kan hem idrar olabilir: `kind` tek değerden `kinds text[]` dizisine döndü (1–4 tür, tekrarsız, sabit sırada). Var olan kayıtlar tek öğeli diziye taşınır; telefondaki eski kayıtlar da okunurken çevrilir.
+- **Tarih alanı ve arama.** Tarih tek alana rakamla yazılır (07.12.2026), "Bugün" düğmesi vardır; arama başlıkta, türlerin adında ve notta yapılır.
+- Migration: `20261207120000_lab_family_edit_and_kinds.sql`.
 
 ## ADR-042: Tahlil dosyalarının boyutu, kotası ve temizliği
 

@@ -81,13 +81,15 @@ export function labMetaOf(lab: Pick<LabResult, 'kind' | 'takenOn'>) {
 }
 
 /**
- * Aile üyesi tahlili değiştirebilir mi (ADR-041, 4. karar)? Yalnızca kendi eklediğini ve
- * internet varken (ADR-025); hastanın ve başka aile üyesinin eklediğini yalnızca görür.
+ * Aile üyesi tahlili silerken sorulan soru (ADR-041, kural 7 Aralık'ta değişti): aile,
+ * bağlı olduğu kişinin bütün tahlillerini değiştirip silebilir; başkasının eklediğini
+ * silerken kimin eklediği söylenir.
  */
-export function canFamilyEditLab(
+export function labDeleteTitle(
   lab: Pick<LabResult, 'createdBy'>,
-  caregiverId: string,
-  online: boolean,
+  people: { selfId: string; patientId: string; patientName: string },
 ) {
-  return online && lab.createdBy === caregiverId;
+  if (lab.createdBy === people.selfId) return 'Tahlil silinsin mi?';
+  const author = lab.createdBy === people.patientId ? people.patientName : 'başka bir aile üyesi';
+  return `Bu tahlili ${author} ekledi. Silinsin mi?`;
 }

@@ -7,7 +7,7 @@ import { useOnline } from '@/hooks/useOnline';
 
 /**
  * Aile üyesinin yakını için tahlil ekranları (ADR-041, ADR-043). Veri yakının sunucudaki
- * tahlilleridir; ekleme ve değiştirme internet ister, aile yalnızca kendi eklediğini değiştirir.
+ * tahlilleridir; ekleme, değiştirme ve silme internet ister; aile yakının bütün tahlillerini değiştirebilir.
  */
 export default function FamilyLabsLayout() {
   const { kisiId } = useLocalSearchParams<{ kisiId: string }>();

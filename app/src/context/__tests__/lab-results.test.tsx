@@ -141,7 +141,7 @@ describe('LabResultsProvider', () => {
     expect(result.current.canEdit(lab)).toBe(true);
   });
 
-  it('düzenleme kuralı verilirse ona uyulur (aile yalnızca kendi eklediğini)', async () => {
+  it('düzenleme kuralı verilirse ona uyulur (aile: internet varken)', async () => {
     const services = {
       ...fakeServices(),
       canEdit: (lab: { createdBy: string | null }) => lab.createdBy === 'ben',

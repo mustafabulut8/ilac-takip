@@ -28,12 +28,20 @@ type LabDetailScreenProps = {
   id: string;
   routes: LabRoutes;
   simple?: boolean;
-  /** Düzenlenemeyen tahlilde açıklama (aile: "Bu tahlili … ekledi"). */
+  /** Düzenlenemeyen tahlilde açıklama (aile: internet yok). */
   readOnlyNote?: string;
+  /** Silme onayının başlığı (aile: "Bu tahlili Fatma ekledi. Silinsin mi?"). */
+  deleteTitleOf?: (lab: LabResult) => string;
 };
 
 /** Tahlil detayı: bilgiler, sayfalar, sayfa ekleme, düzenle ve sil (ADR-041). */
-export function LabDetailScreen({ id, routes, simple, readOnlyNote }: LabDetailScreenProps) {
+export function LabDetailScreen({
+  id,
+  routes,
+  simple,
+  readOnlyNote,
+  deleteTitleOf,
+}: LabDetailScreenProps) {
   const detail = useLabDetail(id);
   const files = useLabFileActions(id);
   const insets = useSafeAreaInsets();
@@ -102,18 +110,42 @@ export function LabDetailScreen({ id, routes, simple, readOnlyNote }: LabDetailS
           onDelete={() => setConfirming(true)}
         />
       </ScrollView>
-      <ConfirmDialog
+      <DeleteLabDialog
+        lab={lab}
         visible={confirming}
-        icon="trash"
-        title="Tahlil silinsin mi?"
-        message={`"${lab.title}" ve ${lab.files.length} sayfası silinecek. Bu işlem geri alınamaz.`}
-        confirmLabel="Sil"
+        title={deleteTitleOf?.(lab)}
         busy={detail.busy}
-        error={confirming ? detail.error : null}
+        error={detail.error}
         onConfirm={remove}
         onCancel={() => setConfirming(false)}
       />
     </View>
+  );
+}
+
+type DeleteLabDialogProps = {
+  lab: LabResult;
+  visible: boolean;
+  /** Verilmezse olağan soru. */
+  title?: string;
+  busy: boolean;
+  error: string | null;
+  onConfirm: () => void;
+  onCancel: () => void;
+};
+
+/** Silme onayı; aile başkasının eklediğini silerken başlıkta ekleyenin adı yazar. */
+function DeleteLabDialog({ lab, visible, title, error, ...actions }: DeleteLabDialogProps) {
+  return (
+    <ConfirmDialog
+      visible={visible}
+      icon="trash"
+      title={title ?? 'Tahlil silinsin mi?'}
+      message={`"${lab.title}" ve ${lab.files.length} sayfası silinecek. Bu işlem geri alınamaz.`}
+      confirmLabel="Sil"
+      error={visible ? error : null}
+      {...actions}
+    />
   );
 }
 

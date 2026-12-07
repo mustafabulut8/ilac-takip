@@ -27,7 +27,7 @@ export type LabResultsServices = {
   changes?: Pick<LabSync, 'subscribe'>;
   /** Sunucuya henüz gitmemiş tahliller ("Gönderilmedi" işareti); aile tarafında yok. */
   pending?: Pick<LabSync, 'pendingIds' | 'subscribePending'>;
-  /** Tahlili bu kişi değiştirebilir mi? Aile yalnızca kendi eklediğini (ADR-041). */
+  /** Tahlili bu kişi değiştirebilir mi? Aile yalnızca internet varken (ADR-041). */
   canEdit?: (lab: LabResult) => boolean;
 };
 

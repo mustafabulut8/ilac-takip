@@ -7,7 +7,6 @@ import {
   labShareService,
   realtimeMedicationChanges,
 } from '@/services';
-import { canFamilyEditLab } from '@/utils/lab-library';
 import { logger } from '@/utils/logger';
 
 import { LabResultsProvider, type LabResultsServices } from './lab-results';
@@ -15,7 +14,8 @@ import { LabResultsProvider, type LabResultsServices } from './lab-results';
 /**
  * Aile üyesinin yakını için tahliller (ADR-041, ADR-043): mevcut `LabResultsProvider`
  * yakının sunucudaki tahlilleriyle kurulur. Kuyruk ve "Gönderilmedi" yoktur; değişiklik
- * doğrudan sunucuya gider. Aile yalnızca kendi eklediğini, internet varken değiştirir.
+ * doğrudan sunucuya gider. Aile, yakının bütün tahlillerini internet varken değiştirir ve
+ * siler (ADR-041, 7 Aralık güncellemesi).
  */
 export function FamilyLabsProvider({
   patientId,
@@ -48,9 +48,7 @@ export function FamilyLabsProvider({
     };
   }, [patientId, caregiverId]);
   return (
-    <LabResultsProvider
-      services={services}
-      canEdit={(lab) => canFamilyEditLab(lab, caregiverId, online)}>
+    <LabResultsProvider services={services} canEdit={() => online}>
       {children}
     </LabResultsProvider>
   );
