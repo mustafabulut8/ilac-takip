@@ -1,10 +1,16 @@
 import { SupabaseCareApi } from '../src/services/remote/SupabaseCareApi';
 import { SupabaseMedicationRows } from '../src/services/remote/SupabaseMedicationRows';
 import { CareService } from '../src/services/CareService';
+import { LabFileSync } from '../src/services/LabFileSync';
+import { RemoteLabResultRepository } from '../src/services/RemoteLabResultRepository';
+import { SupabaseLabRows } from '../src/services/remote/SupabaseLabRows';
+import { SupabaseLabStorage } from '../src/services/remote/SupabaseLabStorage';
+import { makeLab, makeLabFile } from '../src/test-utils/lab-fakes';
 import {
   newClient,
   signInAs,
   testMedication,
+  TINY_JPEG,
   type Db,
   type TestUser,
   consentApiFor,
@@ -71,6 +77,47 @@ describe('hesap silme (Edge Function hesabi-sil)', () => {
       password: p.password,
     });
     expect(again.data.user).toBeNull();
+  });
+
+  it('hasta: tahlil dosyaları da lab-files kovasından silinir (ADR-042)', async () => {
+    const p = await throwawayAccount('standart');
+    expect((await p.db.rpc('grant_health_consent', { p_text_version: 'test' })).error).toBeNull();
+    const storage = new SupabaseLabStorage(
+      p.db,
+      async () => TINY_JPEG.buffer.slice(0) as ArrayBuffer,
+    );
+    const files = new LabFileSync(
+      storage,
+      { uriOf: (lab, name) => `file:///${lab}/${name}` },
+      () => new Date(),
+    );
+    const labs = new RemoteLabResultRepository(
+      new SupabaseLabRows(p.db),
+      p.id,
+      () => new Date(),
+      files,
+    );
+    const now = new Date().toISOString();
+    const lab = makeLab(`sil-tahlil-${Date.now()}`, {
+      files: [makeLabFile('p1', { sizeBytes: TINY_JPEG.byteLength })],
+      takenOn: now.slice(0, 10),
+      createdAt: now,
+      updatedAt: now,
+    });
+    const saved = await labs.save(lab);
+    const page = saved?.files[0]?.path ?? '';
+    expect(page).toBe(`${p.id}/${lab.id}/p1.jpg`);
+    // Kullanıcı silinince klasörü kimse listeleyemez; imzalı adres kullanıcıdan bağımsızdır.
+    // Silmeden önce istenen adres CDN önbelleğinden süresi dolana kadar dönebilir (ADR-041,
+    // bilinen kısıt); bu yüzden denetim, önce hiç istenmemiş adreslerle yapılır.
+    const pageUrl = await storage.signedUrl(page, 300);
+    const thumbUrl = await storage.signedUrl(`${p.id}/${lab.id}/p1-k.jpg`, 300);
+    expect(await storage.list(`${p.id}/${lab.id}`)).toHaveLength(2);
+
+    expect(await deleteAccount(p.db)).toBeNull();
+
+    expect((await fetch(pageUrl)).status).toBe(400);
+    expect((await fetch(thumbUrl)).status).toBe(400);
   });
 
   it('aile üyesi: yakınına eklediği ilaç kalır, ekleyen bilgisi boşalır', async () => {
