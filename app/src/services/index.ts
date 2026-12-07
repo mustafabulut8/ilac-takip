@@ -22,14 +22,21 @@ import { createFamilyServices, FamilyDashboardService } from './family';
 import { HistoryService } from './HistoryService';
 import { LabFileDevice } from './LabFileDevice';
 import { LabFileLocator } from './LabFileLocator';
+import { LabFileSync } from './LabFileSync';
 import { LabResultService } from './LabResultService';
 import { MedicationService } from './MedicationService';
 import { PdfExporter } from './PdfExporter';
 import { SystemFileViewer } from './SystemFileViewer';
 import { FileSharer } from './FileSharer';
 import { LabShareService } from './LabShareService';
+import { LabSync } from './LabSync';
 import { NotificationService } from './NotificationService';
-import { OfflineFirstDoseLogRepository, OfflineFirstMedicationRepository, Outbox } from './Outbox';
+import {
+  OfflineFirstDoseLogRepository,
+  OfflineFirstLabResultRepository,
+  OfflineFirstMedicationRepository,
+  Outbox,
+} from './Outbox';
 import { PhotoService } from './PhotoService';
 import { PhotoSync, PhotoUrls } from './PhotoSync';
 import { systemClock } from './ports';
@@ -42,6 +49,7 @@ import { ReminderSettingsService } from './ReminderSettingsService';
 import { DoseAnnouncer } from './DoseAnnouncer';
 import { SpeechService } from './SpeechService';
 import { LocalMedicationRepository } from './local/LocalMedicationRepository';
+import { RemoteLabResultRepository } from './RemoteLabResultRepository';
 import { RemoteMedicationRepository } from './RemoteMedicationRepository';
 import { backgroundSync } from './remote/BackgroundSync';
 import { ExpoNetworkStatus } from './remote/ExpoNetworkStatus';
@@ -53,6 +61,8 @@ import { SupabaseConsentApi } from './remote/SupabaseConsentApi';
 import { SupabaseDeviceStatus } from './remote/SupabaseDeviceStatus';
 import { SupabaseDoseLogRows } from './remote/SupabaseDoseLogRows';
 import { SupabasePhotoStorage } from './remote/SupabasePhotoStorage';
+import { SupabaseLabRows } from './remote/SupabaseLabRows';
+import { SupabaseLabStorage } from './remote/SupabaseLabStorage';
 import { SupabaseAccountDeletion } from './remote/SupabaseAccountDeletion';
 import { SupabaseMedicationRows } from './remote/SupabaseMedicationRows';
 import type { DoseLogRepository, MedicationRepository } from './repositories';
@@ -68,6 +78,7 @@ export type { DaySummary, HistoryDay } from './HistoryService';
 export type { LabFileLocator } from './LabFileLocator';
 export type { LabResultService, LabSource } from './LabResultService';
 export type { LabShareService } from './LabShareService';
+export type { LabSync } from './LabSync';
 export type { MedicationChanges, MedicationService } from './MedicationService';
 export type { NotificationPermissionStatus } from './NotificationService';
 export type { SyncService } from './SyncService';
@@ -114,6 +125,23 @@ export const reminderSettings = new ReminderSettingsService(
 export const doseAnnouncer = new DoseAnnouncer(new SpeechService(), () =>
   reminderSettingsStore.load(),
 );
+/** Tahlil dosyaları telefonda (ADR-041) ve sunucuda özel `lab-files` kovasında. */
+const labFiles = new LabFileDevice();
+const labStorage = new SupabaseLabStorage(supabase, (uri) => new File(uri).arrayBuffer());
+const labRows = new SupabaseLabRows(supabase);
+const labFileSync = new LabFileSync(labStorage, labFiles, systemClock);
+const localLabs = new LocalLabResultRepository(userStore, systemClock);
+/** Tahlillerin eşitlemesi; aileden gelen tahliller dinleyicilere (ekran durumu) bildirilir. */
+export const labSync = new LabSync({
+  local: localLabs,
+  remoteFor: (ownerId) => new RemoteLabResultRepository(labRows, ownerId, systemClock, labFileSync),
+  rows: labRows,
+  files: labFileSync,
+  device: labFiles,
+  outbox,
+  store: userStore,
+  now: systemClock,
+});
 export const syncService = new SyncService({
   local: local.medications,
   localDoseLogs: local.doseLogs,
@@ -123,6 +151,7 @@ export const syncService = new SyncService({
   outbox,
   store: userStore,
   reminders: notificationService,
+  labs: labSync,
 });
 const syncEnabled = () => syncService.isEnabled();
 const repositories: { medications: MedicationRepository; doseLogs: DoseLogRepository } = {
@@ -201,13 +230,14 @@ export const doseService = new DoseService(
 );
 // Uygulama açıkken gelen bildirim de gösterilsin. Uygulama açılırken bir kez çalışır.
 notificationService.configure();
-/** Tahlil dosyaları telefonda (ADR-041). */
-const labFiles = new LabFileDevice();
-/** Sayfanın gösterilecek adresi: telefondaki dosya, yoksa sunucudaki imzalı adres. */
-export const labFileLocator = new LabFileLocator(labFiles, photoUrls);
-/** Hastanın kendi tahlilleri: telefonda, kullanıcıya özel `labResults` anahtarında. */
+/** Sayfanın gösterilecek adresi: telefondaki dosya, yoksa `lab-files` kovasındaki imzalı adres. */
+export const labFileLocator = new LabFileLocator(labFiles, new PhotoUrls(labStorage, systemClock));
+/**
+ * Hastanın kendi tahlilleri: önce telefona (`labResults` anahtarı), rıza varsa kuyrukla
+ * sunucuya (ADR-041).
+ */
 export const labResultService = new LabResultService(
-  new LocalLabResultRepository(userStore, systemClock),
+  new OfflineFirstLabResultRepository(localLabs, outbox, syncEnabled, systemClock),
   labFiles,
   systemClock,
   { newId: () => createId(systemClock()), author: null },

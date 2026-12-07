@@ -10,6 +10,7 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 - **Eklendi:** Tahlil detayı: sayfaları sıralama ve kaldırma, sayfa ekleme, bilgileri düzenleme, silme (onaylı). Sayfaya dokununca tam ekranda yakınlaştırılarak okunuyor.
 - **Eklendi:** Standart modda "Dosya yükle (PDF)": PDF ve resim dosyaları sayfa olarak eklenebiliyor. PDF, telefonun kendi görüntüleyicisinde açılıyor (iOS'ta QuickLook, Android'de PDF okuyucu).
 - **Eklendi:** "Paylaş": tek dosyalı tahlil olduğu gibi, birden çok fotoğraflı tahlil başlık ve tarihle tek PDF olarak paylaşılıyor; tam ekranda "Bu sayfayı paylaş".
+- **Eklendi:** Sağlık verisi rızası varsa tahliller sunucuya da gönderiliyor (internetsiz eklenen tahlil kuyrukta bekliyor; rıza sonradan verilirse telefondaki tahliller bir kez gönderiliyor). Ailenin eklediği tahlil hastanın telefonuna iniyor; sayfalar gerektiğinde sunucudan açılıyor. Tahlil silinince veya yükleme yarıda kalınca sunucudaki dosyalar da siliniyor.
 - **Not:** Uygulama tahlil değerlerini okumaz ve yorumlamaz (ADR-028).
 
 ### Açılış düzeltmesi (`fix/ayar-yukleme`, v0.6.1)

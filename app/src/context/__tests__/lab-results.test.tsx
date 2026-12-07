@@ -45,6 +45,24 @@ function render(services: LabResultsServices) {
 }
 
 describe('LabResultsProvider', () => {
+  it('eşitlemeden gelen liste (aileden gelen tahlil) duruma yazılır; çıkınca dinleme biter', async () => {
+    const services = fakeServices();
+    let listener: ((labs: ReturnType<typeof makeLab>[]) => void) | null = null;
+    const unsubscribe = jest.fn();
+    services.changes = {
+      subscribe: (next) => {
+        listener = next;
+        return unsubscribe;
+      },
+    };
+    const { result, unmount } = await render(services);
+    await waitFor(() => expect(result.current.isLoaded).toBe(true));
+    await act(async () => listener?.([makeLab('a'), makeLab('aile')]));
+    expect(result.current.labs.map((lab) => lab.id)).toEqual(['a', 'aile']);
+    await unmount();
+    expect(unsubscribe).toHaveBeenCalled();
+  });
+
   it('açılışta tahlilleri ve uyarıları okur', async () => {
     const services = fakeServices();
     const { result } = await render(services);

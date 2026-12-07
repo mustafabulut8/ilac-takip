@@ -1,4 +1,9 @@
-import { StaleWriteError } from '../src/errors';
+import { StaleLabWriteError, StaleWriteError } from '../src/errors';
+import { LabFileSync } from '../src/services/LabFileSync';
+import { RemoteLabResultRepository } from '../src/services/RemoteLabResultRepository';
+import { SupabaseLabRows } from '../src/services/remote/SupabaseLabRows';
+import { SupabaseLabStorage } from '../src/services/remote/SupabaseLabStorage';
+import { makeLab, makeLabFile } from '../src/test-utils/lab-fakes';
 import { RemoteMedicationRepository } from '../src/services/RemoteMedicationRepository';
 import { CareService } from '../src/services/CareService';
 import { DoseCalculator } from '../src/services/DoseCalculator';
@@ -281,5 +286,53 @@ describe('ilaç fotoğrafı (SupabasePhotoStorage + PhotoSync)', () => {
     await sync.cleanUp(a.id, medId, null);
     const after = await a.db.storage.from('medication-photos').list(a.id, { search: medId });
     expect(after.data).toEqual([]);
+  });
+});
+
+describe('tahliller (SupabaseLabRows + SupabaseLabStorage + LabFileSync; ADR-041, ADR-042)', () => {
+  const readBytes = async () => TINY_JPEG.buffer.slice(0) as ArrayBuffer;
+
+  it('önce dosya, sonra satır; artık dosya temizlenir, eski sürüm atlanır, silinince klasör boşalır', async () => {
+    const storage = new SupabaseLabStorage(a.db, readBytes);
+    const rows = new SupabaseLabRows(a.db);
+    const files = new LabFileSync(
+      storage,
+      { uriOf: (lab, name) => `file:///${lab}/${name}` },
+      () => new Date(),
+    );
+    const repository = new RemoteLabResultRepository(rows, a.id, () => new Date(), files);
+    const labId = `rls-test-tahlil-${Date.now().toString(36)}`;
+    const now = new Date().toISOString();
+    const page = makeLabFile('p1', { sizeBytes: TINY_JPEG.byteLength });
+    const lab = makeLab(labId, {
+      files: [page],
+      takenOn: now.slice(0, 10),
+      createdAt: now,
+      updatedAt: now,
+    });
+    const folder = `${a.id}/${labId}`;
+    const names = async () => (await storage.list(folder)).map((item) => item.path).sort();
+
+    // Yarım kalmış önceki denemenin kalıntısı: satır yazılınca silinmeli.
+    await storage.upload(`${folder}/artik.jpg`, 'file:///artik.jpg', 'image/jpeg');
+    await repository.save(lab);
+    expect(await names()).toEqual([`${folder}/p1-k.jpg`, `${folder}/p1.jpg`]);
+    expect(await storage.folders(a.id)).toContain(labId);
+
+    const [saved] = (await repository.load()).items.filter((item) => item.id === labId);
+    expect(saved?.files[0]).toMatchObject({ path: `${folder}/p1.jpg`, fileName: '' });
+    const changed = (await rows.changedSince(a.id, null)) as { id: string }[];
+    expect(changed.map((row) => row.id)).toContain(labId);
+
+    const old = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const error = await repository
+      .save({ ...saved!, title: 'Eski', updatedAt: old })
+      .catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(StaleLabWriteError);
+    expect((error as StaleLabWriteError).current?.title).toBe(lab.title);
+
+    await repository.remove(labId);
+    expect((await repository.load()).items.map((item) => item.id)).not.toContain(labId);
+    expect(await names()).toEqual([]);
   });
 });

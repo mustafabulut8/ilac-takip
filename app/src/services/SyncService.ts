@@ -6,8 +6,9 @@ import { isRecord, safeJsonParse } from '@/utils/json';
 import { logger } from '@/utils/logger';
 import { parseMedicationRow } from '@/validation/medication-rows';
 
+import type { LabSync } from './LabSync';
 import type { KeyValueStore } from './local/LocalDeviceStore';
-import type { Outbox, OutboxEntry } from './Outbox';
+import { isLabEntry, type LabEntry, type Outbox, type OutboxEntry } from './Outbox';
 import type { ReminderScheduler } from './ports';
 import type { DeliveredItem, SyncApi } from './remote-ports';
 import type { DoseLogRepository, MedicationRepository } from './repositories';
@@ -24,6 +25,8 @@ export type SyncDependencies = {
   outbox: Outbox;
   store: KeyValueStore;
   reminders: ReminderScheduler;
+  /** Tahlillerin eşitlemesi (ADR-041); verilmezse tahlil girişleri kuyrukta bekler. */
+  labs?: Pick<LabSync, 'send' | 'pull' | 'sweepIfDue' | 'enqueueAll'>;
 };
 
 type Listener = (medications: Medication[]) => void;
@@ -160,6 +163,7 @@ export class SyncService {
     for (const log of doseLogs.items) {
       await this.deps.outbox.enqueue({ kind: 'dose', log, amount: 0 });
     }
+    await this.deps.labs?.enqueueAll();
     await this.run();
   }
 
@@ -194,6 +198,34 @@ export class SyncService {
     } catch (error) {
       logger.warn('Eşitleme tamamlanamadı; bir sonraki denemede sürecek:', error);
     }
+    if (this.enabled) await this.syncLabs(ownerId);
+  }
+
+  /** Tahlil alma ve süpürme; hatası ilaç eşitlemesini etkilemez. */
+  private async syncLabs(ownerId: string) {
+    const labs = this.deps.labs;
+    if (!labs) return;
+    try {
+      await labs.pull(ownerId);
+      await labs.sweepIfDue(ownerId);
+    } catch (error) {
+      logger.warn('Tahliller eşitlenemedi; bir sonraki denemede sürecek:', error);
+    }
+  }
+
+  /**
+   * Tahlil girişini gönderir ve kuyruktan çıkarır. Hata ilaç ve doz girişlerini durdurmaz
+   * (ör. kota): giriş kuyrukta kalır, sonraki eşitlemede yeniden denenir.
+   */
+  private async sendLab(ownerId: string, entry: LabEntry) {
+    const labs = this.deps.labs;
+    if (!labs) return;
+    try {
+      await labs.send(ownerId, entry);
+      await this.deps.outbox.remove(entry);
+    } catch (error) {
+      logger.warn('Tahlil gönderilemedi; kuyrukta kalıyor:', error);
+    }
   }
 
   /** Telefonda değişen ilaçların eski hâllerini döner (hatırlatmaları kaldırılacak). */
@@ -202,6 +234,10 @@ export class SyncService {
     const changed: Medication[] = [];
     for (const entry of await this.deps.outbox.entries()) {
       if (!this.enabled) break;
+      if (isLabEntry(entry)) {
+        await this.sendLab(ownerId, entry);
+        continue;
+      }
       try {
         await this.send(remote, entry);
       } catch (error) {

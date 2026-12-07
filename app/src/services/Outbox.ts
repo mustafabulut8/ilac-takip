@@ -1,12 +1,12 @@
 import { z } from 'zod';
 
-import type { DoseLog, Medication } from '@/models';
+import type { DoseLog, LabResult, Medication } from '@/models';
 import { safeJsonParse } from '@/utils/json';
 import { logger } from '@/utils/logger';
 
 import type { KeyValueStore } from './local/LocalDeviceStore';
 import type { Clock } from './ports';
-import type { DoseLogRepository, MedicationRepository } from './repositories';
+import type { DoseLogRepository, LabResultRepository, MedicationRepository } from './repositories';
 
 /**
  * Sunucuya gönderilmeyi bekleyen değişiklikler (giden kutusu, `outbox` anahtarı).
@@ -21,7 +21,16 @@ export type OutboxEntry =
   | { kind: 'medicationDeleted'; id: string; at: string }
   | { kind: 'dose'; log: DoseLog; amount: number }
   /** "Geri al": sunucudaki kayıt silinir, `amount` stoğa geri eklenir (ADR-030). */
-  | { kind: 'doseUndone'; log: DoseLog; amount: number };
+  | { kind: 'doseUndone'; log: DoseLog; amount: number }
+  /** Tahlil için de yalnızca kimlik; gönderirken telefondaki son hâli okunur (ADR-041). */
+  | { kind: 'labResult'; id: string }
+  | { kind: 'labResultDeleted'; id: string; at: string };
+
+export type LabEntry = Extract<OutboxEntry, { kind: 'labResult' | 'labResultDeleted' }>;
+
+export function isLabEntry(entry: OutboxEntry): entry is LabEntry {
+  return entry.kind === 'labResult' || entry.kind === 'labResultDeleted';
+}
 
 const KEY = 'outbox';
 
@@ -39,13 +48,22 @@ const entrySchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('medicationDeleted'), id: z.string(), at: z.string() }),
   z.object({ kind: z.literal('dose'), log: logSchema, amount: z.number() }),
   z.object({ kind: z.literal('doseUndone'), log: logSchema, amount: z.number() }),
+  z.object({ kind: z.literal('labResult'), id: z.string() }),
+  z.object({ kind: z.literal('labResultDeleted'), id: z.string(), at: z.string() }),
 ]);
 
-/** Aynı kaydı anlatan iki giriş (ilaç için kimlik, doz için doz kimliği). */
+/** Aynı kaydı anlatan iki giriş (ilaç ve tahlil için kimlik, doz için doz kimliği). */
 function keyOf(entry: OutboxEntry) {
-  return entry.kind === 'dose' || entry.kind === 'doseUndone'
-    ? `dose:${entry.log.id}`
-    : `medication:${entry.id}`;
+  switch (entry.kind) {
+    case 'dose':
+    case 'doseUndone':
+      return `dose:${entry.log.id}`;
+    case 'labResult':
+    case 'labResultDeleted':
+      return `lab:${entry.id}`;
+    default:
+      return `medication:${entry.id}`;
+  }
 }
 
 /**
@@ -104,6 +122,12 @@ export class Outbox {
 
   async hasPendingMedication(id: string) {
     return (await this.entries()).some((entry) => keyOf(entry) === `medication:${id}`);
+  }
+
+  /** Kuyrukta bekleyen tahlillerin kimlikleri (silmeler dahil). */
+  async pendingLabIds(): Promise<Set<string>> {
+    const ids = (await this.entries()).flatMap((entry) => (isLabEntry(entry) ? [entry.id] : []));
+    return new Set(ids);
   }
 
   private change(next: (entries: OutboxEntry[]) => OutboxEntry[]): Promise<void> {
@@ -210,5 +234,36 @@ export class OfflineFirstDoseLogRepository implements DoseLogRepository {
     if (!this.enabled()) return;
     const amount = Math.max(medication.stock - (before?.stock ?? medication.stock), 0);
     await this.outbox.enqueue({ kind: 'doseUndone', log, amount });
+  }
+}
+
+/** Tahlili telefona yazar, sonra kuyruğa ekler (Decorator; ADR-041). */
+export class OfflineFirstLabResultRepository implements LabResultRepository {
+  private readonly local: LabResultRepository;
+  private readonly outbox: Outbox;
+  private readonly enabled: SyncEnabled;
+  private readonly now: Clock;
+
+  constructor(local: LabResultRepository, outbox: Outbox, enabled: SyncEnabled, now: Clock) {
+    this.local = local;
+    this.outbox = outbox;
+    this.enabled = enabled;
+    this.now = now;
+  }
+
+  load() {
+    return this.local.load();
+  }
+
+  async save(lab: LabResult) {
+    await this.local.save(lab);
+    if (this.enabled()) await this.outbox.enqueue({ kind: 'labResult', id: lab.id });
+  }
+
+  async remove(id: string) {
+    await this.local.remove(id);
+    if (this.enabled()) {
+      await this.outbox.enqueue({ kind: 'labResultDeleted', id, at: this.now().toISOString() });
+    }
   }
 }

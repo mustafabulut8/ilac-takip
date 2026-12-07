@@ -1,4 +1,5 @@
 import type { DoseLog, FamilyAlertNotice } from '@/models';
+import type { LabRow } from '@/validation/lab-rows';
 import type { MedicationRow } from '@/validation/medication-rows';
 
 /**
@@ -55,6 +56,23 @@ export interface PhotoStorageApi {
   removeExcept(ownerId: string, medicationId: string, keepPath: string | null): Promise<void>;
   /** Özel kovadaki fotoğraf için süreli imzalı adres. */
   signedUrl(path: string, expiresInSeconds: number): Promise<string>;
+}
+
+/**
+ * Sunucudaki `lab_results` tablosu (gerçeği: `remote/SupabaseLabRows`, testte `FakeLabRows`).
+ * Satırlar ham döner; denetim `validation/lab-rows.ts`'dedir (ADR-041).
+ */
+export interface LabRowsApi {
+  /** Kişinin silinmemiş tahlilleri. */
+  list(ownerId: string): Promise<unknown[]>;
+  /** Ekler veya günceller; tetikleyici eski sürümü atladıysa `false`. */
+  write(row: LabRow): Promise<boolean>;
+  /** Yumuşak silme (`deleted_at`); atlandıysa veya satır yoksa `false`. */
+  softDelete(id: string, at: string): Promise<boolean>;
+  /** Tek satır (silinmiş olsa da); görünmüyorsa `null`. */
+  fetch(id: string): Promise<unknown>;
+  /** `cursor`'dan sonra değişen tahliller, silinenler dahil, eskiden yeniye (ilaçtaki gibi). */
+  changedSince(ownerId: string, cursor: string | null): Promise<unknown[]>;
 }
 
 /** Kovadaki bir dosya: tam yol ve yüklenme anı (bilinmiyorsa null). */

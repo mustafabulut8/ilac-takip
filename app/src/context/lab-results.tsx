@@ -6,10 +6,12 @@ import {
   labFileLocator,
   labResultService,
   labShareService,
+  labSync,
   type LabFileLocator,
   type LabResultService,
   type LabShareService,
   type LabSource,
+  type LabSync,
 } from '@/services';
 import { logger } from '@/utils/logger';
 
@@ -21,6 +23,8 @@ export type LabResultsServices = {
   >;
   locator: Pick<LabFileLocator, 'uriOf'>;
   sharing: Pick<LabShareService, 'open' | 'sharePage' | 'share'>;
+  /** Eşitlemenin telefona uyguladığı değişiklikler (aileden gelen tahlil); aile tarafında yok. */
+  changes?: Pick<LabSync, 'subscribe'>;
   /** Tahlili bu kişi değiştirebilir mi? Aile yalnızca kendi eklediğini (ADR-041). */
   canEdit?: (lab: LabResult) => boolean;
 };
@@ -51,6 +55,7 @@ const DEFAULT_SERVICES: LabResultsServices = {
   labs: labResultService,
   locator: labFileLocator,
   sharing: labShareService,
+  changes: labSync,
 };
 
 const everyone = () => true;
@@ -91,6 +96,8 @@ export function LabResultsProvider({
       })
       .finally(() => setIsLoaded(true));
   }, [services]);
+
+  useEffect(() => services.changes?.subscribe(setLabs), [services]);
 
   const add = async (draft: LabResultDraft, sources: LabSource[]) => {
     const result = await services.labs.add(latest.current, draft, sources);
