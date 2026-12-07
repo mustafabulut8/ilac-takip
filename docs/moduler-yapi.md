@@ -160,6 +160,10 @@ Bağımlılık yönü tek yönlüdür: üst katman alttakini bilir, alttaki üst
 | `useTestNotification`                              | `NotificationService.scheduleTest`                                             | Ayarlar (`__DEV__`)                       |
 | `useNotificationPermission`                        | `NotificationService` izin metotları                                           | Bugün, Ayarlar                            |
 | `useDoseNotificationTaps`                          | `NotificationService.subscribeToDoseTaps`                                      | `_layout.tsx`                             |
+| `useLabResults`, `useLabLibrary`                   | context → `LabResultService`; yıl/ay gruplama, süzme (`utils/lab-library`)     | Tahlillerim, `LabCard`                    |
+| `useLabForm`, `useLabPagePicker`                   | `LabResultService.add/update` (doğrulama serviste); kamera, galeri, dosya      | Tahlil ekleme ve düzenleme                |
+| `useLabDetail`                                     | `LabResultService.moveFile/removeFile/remove`                                  | Tahlil detayı                             |
+| `useLabFileUri`, `useLabFileActions`               | `LabFileLocator.uriOf` (telefon, yoksa imzalı adres), paylaşma ve PDF          | Sayfa görüntüleme, paylaş                 |
 
 Gerekçe: Ekranlar yalnızca görünümle ilgilenir. Bir servis değişirse (örneğin Supabase'e geçişte) sadece kanca güncellenir. Bildirim kütüphanesi değişirse yalnızca `NotificationService` etkilenir. Bildirimin genel ayarı (`notificationService.configure()`) da ekranda değil, bağımlılıkların kurulduğu `services/index.ts`'de yapılır.
 

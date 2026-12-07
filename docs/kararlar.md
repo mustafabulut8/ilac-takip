@@ -217,6 +217,10 @@ Alt menü: Bugün, İlaçlarım, Geçmiş. Ayarlar profil ikonundan açılır.
 
 Expo Router'da tek `Stack` yerine sekmeli düzen gerekir.
 
+### Güncelleme (6 Aralık 2026, 5. parça)
+
+Standart modda dördüncü sekme "Tahlillerim" eklendi (Bugün, İlaçlarım, Geçmiş, Tahlillerim; ADR-041, 3. karar). Dört sekmenin dokunma alanı en az 48pt ve yazısı en az 16pt'dir; bunu dokunma alanı testi denetler. Sade modda sekme yoktur; Tahlillerim ana ekranın altındaki ince çerçeveli ikincil düğmeyle açılır, "Aldım"la yarışmaz.
+
 ## ADR-008: Uygulama tavsiye vermez
 
 **Tarih:** 22 Kasım 2026 · **Durum:** Kabul edildi
@@ -1046,6 +1050,33 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 
 - Hasta atladıktan sonra "Geri al"a basarsa, görev o arada çalıştıysa kart panelde kalır; aile "Gördüm" ile kapatır. Çok erken uyarısında da durum aynıdır.
 - Yeni türü okuyamayan eski uygulama sürümü bu satırı atlar ve kayda yazar (`parseFamilyAlertRow`); çökme olmaz.
+
+## ADR-041: Tahlillerim: veri, erişim ve çevrimdışı çalışma
+
+**Tarih:** 6 Aralık 2026 · **Durum:** Kabul edildi (7 Aralık 2026'da uygulandı)
+
+### Bağlam
+
+- Yaşlı kullanıcılar tahlil sonuçlarını kâğıtta saklıyor; doktora giderken bulamıyor, aileyle paylaşamıyor. Yol haritasının 5. parçası bunu telefonda toplamaktır (`docs/tur5-plan.md`).
+- Tahlil sağlık verisidir. Uygulama tavsiye vermez ve değer yorumlamaz (ADR-008, ADR-028); yanlış okunan bir değer yaşlıyı yanıltabilir.
+- Rızası olmayan kullanıcı da uygulamayı tam kullanabilmelidir (ADR-021). Hastane bekleme salonunda internet olmayabilir.
+
+### Karar
+
+- **Yalnızca dosya ve kullanıcının yazdığı bilgi:** başlık, tür (kan, idrar, görüntüleme, diğer), tarih, yer, not ve 1–10 sayfa (fotoğraf veya PDF). Değer, birim veya "normal aralık" alanı yoktur; OCR ve yapay zekâ yoktur. Liste ekranında "Uygulama tahlil sonuçlarınızı okumaz ve yorumlamaz" notu her zaman yazar. dependency-cruiser tahlil koduna metin okuma kütüphanesi girmesini engeller.
+- **Telefon önce yazar (ADR-022):** tahliller kullanıcıya özel `labResults` anahtarında, dosyalar `Paths.document/labs/<tahlil>/` altındadır (kayıtta dosya adı, yol değil). Fotoğraf 2048 piksele küçültülür ve 320 piksellik küçük resmi üretilir (ADR-042).
+- **Rıza varsa sunucuya da gider:** `OfflineFirstLabResultRepository` değişikliği kuyruğa (`labResult`, `labResultDeleted`) ekler. `LabSync` önce dosyaları özel `lab-files` kovasına, sonra satırı `lab_results` tablosuna yazar; aileden gelen değişiklikleri imleçle (`server_updated_at`) alır. Son yazan kazanır (`StaleLabWriteError`). Gönderilemeyen tahlil (örneğin kota) kuyrukta kalır, ilaç ve doz eşitlemesini durdurmaz. Gönderilmemiş tahlilin kartında "Gönderilmedi" yazar.
+- **Roller:** Standart dördüncü sekmeden, Sade ana ekrandaki düğmeden açar; Sade yalnızca fotoğraf ekler (PDF yok). Aile üyesi Aile Paneli'ndeki "Tahliller" düğmesiyle yakınının bütün tahlillerini görür, yakını için ekler; yalnızca kendi eklediğini değiştirir ve siler. Aile tarafında kuyruk yoktur; ekleme ve değiştirme internet ister (ADR-025). Aile telefonunda dosya kalıcı tutulmaz (ADR-043).
+- **Erişim (RLS):** satırlar ve dosyalar yalnızca sahibe ve bağlı aileye görünür. Yazmak için sahibin geçerli rızası gerekir; silmede rıza aranmaz. Aile, hastanın eklediği tahlilin klasörüne yazamaz ve silemez (`can_change_lab_folder`). Migration: `20261206150000_lab_results.sql`.
+- **Açma ve paylaşma:** fotoğraf tam ekranda yakınlaştırılarak okunur; PDF telefonun kendi görüntüleyicisinde açılır (`File.preview`; iOS'ta QuickLook, Android'de PDF okuyucu). Birden çok fotoğraflı tahlil başlık ve tarihle tek PDF olarak paylaşılır.
+- **Silme:** rıza geri alınınca ve hesap silinince sunucudaki tahlil dosyaları da silinir; dosyalar silinemezse veri de silinmez (ADR-042). Rıza yeniden verilince telefondaki dosyalar baştan yüklenir.
+
+### Sonuçlar
+
+- Rızasız kullanıcı tahlillerini yalnızca kendi telefonunda saklar; telefon kaybolursa tahliller de gider. Rıza ekranı bunu söyler.
+- Aileden gelen tahlilin dosyası hastanın telefonuna inmez; açılınca imzalı adresle sunucudan gelir ve internet ister.
+- **Bilinen kısıt, CDN önbelleği:** Supabase, imzalı adresle bir kez istenen dosyayı CDN'de önbelleğe alır. Dosya kovadan silinse de o adres süresi dolana kadar (uygulamada en fazla 1 saat) dosyayı döndürebilir; hiç istenmemiş adresler hemen `400` döner. Hesap silme testi bunu gerçek sunucuda gösterdi. İmzalı adres yalnızca o telefonda ve oturumda bilinir; ürün aşamasında süre kısaltılabilir.
+- Kota istemcinin bildirdiği boyuta dayanır (ADR-042, bilinen kısıt).
 
 ## ADR-042: Tahlil dosyalarının boyutu, kotası ve temizliği
 

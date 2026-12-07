@@ -14,6 +14,7 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 - **Eklendi:** Aile Paneli'nde her yakının kartında "Tahliller" düğmesi: aile üyesi yakınının tahlillerini görür, yakını için tahlil ekler; yalnızca kendi eklediğini düzenler ve siler. Ekleme ve değiştirme internet ister. Eklenen dosya yüklenince aile telefonundaki kopyası silinir; açılan sayfalar geçici olarak indirilir ve açılışta (24 saatten eskiler), çıkışta ve hesap değişiminde silinir (ADR-043).
 - **Eklendi:** Sağlık verisi rızası geri alınınca sunucudaki tahliller ve dosyaları da siliniyor; dosyalar silinemezse hiçbir şey silinmiyor ve yeniden denenebiliyor. Rıza yeniden verilince telefondaki tahlil dosyaları baştan yükleniyor. Hesap silinince tahlil dosyaları sunucudan ve telefondan da siliniyor.
 - **Not:** Uygulama tahlil değerlerini okumaz ve yorumlamaz (ADR-028).
+- **Bilinen kısıt:** Silinen bir tahlil sayfası, daha önce açıldıysa en fazla 1 saat daha aynı adresten açılabilir (sunucu önbelleği; ADR-041).
 
 - **Düzeltildi:** Sağlık verisi rızası geri alınıp yeniden verilince ilaç fotoğrafları sunucuya yeniden gönderilmiyordu; aile panelinde fotoğraf görünmüyordu. Artık telefondaki fotoğraf yeniden yükleniyor.
 

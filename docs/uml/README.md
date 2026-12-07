@@ -4,8 +4,8 @@ Bu klasördeki diyagramlar bitirme raporunun 7. bölümü (UML) için hazırland
 
 - Her diyagram ayrı bir `.md` dosyasında: üstte Türkçe açıklama, altında Mermaid kodu.
 - Sınıf, arayüz, metot ve tablo adları koddan ve `supabase/migrations/` dosyalarından alındı; koddaki gibi İngilizce bırakıldı.
-- **Planlanan öğeler** (yol haritasının 4–5. parçaları; 3. parça 5 Aralık 2026 itibarıyla kodda) kesik çizgili ve gri kutularla, «planlanan» etiketiyle gösterildi. Bunlar kodda henüz olmadığı için Türkçe açıklayıcı adlar taşıyor; koddaki adları yazılınca belli olacak.
-- Çok büyük diyagramlar anlamlı parçalara bölündü (kullanım durumu iki, sınıf diyagramı yedi parça).
+- **Planlanan öğeler** (yol haritasının 4. parçası; 3. parça 5 Aralık, 5. parça Tahlillerim 7 Aralık 2026 itibarıyla kodda) kesik çizgili ve gri kutularla, «planlanan» etiketiyle gösterildi. Bunlar kodda henüz olmadığı için Türkçe açıklayıcı adlar taşıyor; koddaki adları yazılınca belli olacak.
+- Çok büyük diyagramlar anlamlı parçalara bölündü (kullanım durumu iki, sınıf diyagramı sekiz parça).
 
 ## Diyagram listesi
 
@@ -20,6 +20,7 @@ Bu klasördeki diyagramlar bitirme raporunun 7. bölümü (UML) için hazırland
 | 2e  | Sınıf: hesap, oturum, rıza ve eşleştirme                  | [02e-sinif-hesap-riza.md](02e-sinif-hesap-riza.md)                             | [SVG](cikti/02e-sinif-hesap-riza.svg), [PNG](cikti/02e-sinif-hesap-riza.png)                             |
 | 2f  | Sınıf: Aile paneli, fotoğraf ve telefon durumu            | [02f-sinif-aile-fotograf.md](02f-sinif-aile-fotograf.md)                       | [SVG](cikti/02f-sinif-aile-fotograf.svg), [PNG](cikti/02f-sinif-aile-fotograf.png)                       |
 | 2g  | Bileşim kökü (`services/index.ts`)                        | [02g-composition-root.md](02g-composition-root.md)                             | [SVG](cikti/02g-composition-root.svg), [PNG](cikti/02g-composition-root.png)                             |
+| 2h  | Sınıf: Tahlillerim (depolar, dosya eşitleme, önbellek)    | [02h-sinif-tahliller.md](02h-sinif-tahliller.md)                               | [SVG](cikti/02h-sinif-tahliller.svg), [PNG](cikti/02h-sinif-tahliller.png)                               |
 | 3a  | Sıralama: doz onayı (çevrimdışı önce)                     | [03a-sira-doz-onayi.md](03a-sira-doz-onayi.md)                                 | [SVG](cikti/03a-sira-doz-onayi.svg), [PNG](cikti/03a-sira-doz-onayi.png)                                 |
 | 3b  | Sıralama: davet kodu ile eşleşme                          | [03b-sira-davet-kodu.md](03b-sira-davet-kodu.md)                               | [SVG](cikti/03b-sira-davet-kodu.svg), [PNG](cikti/03b-sira-davet-kodu.png)                               |
 | 3c  | Sıralama: aile ilaç ekliyor, yaşlının telefonuna ulaşıyor | [03c-sira-aile-ilac-ekleme.md](03c-sira-aile-ilac-ekleme.md)                   | [SVG](cikti/03c-sira-aile-ilac-ekleme.svg), [PNG](cikti/03c-sira-aile-ilac-ekleme.png)                   |

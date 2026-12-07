@@ -1,6 +1,21 @@
 # İlerleme
 
-**Son güncelleme:** 6 Aralık 2026
+**Son güncelleme:** 7 Aralık 2026
+
+## Bugün Tamamlananlar (7 Aralık)
+
+### 5. parça: Tahlillerim (dal `feature/tur5-tahliller`, plan `docs/tur5-plan.md`, ADR-041…043)
+
+- **Telefonda tahlil (ADR-041):** başlık, tür, tarih, yer, not ve 1–10 sayfa (fotoğraf veya PDF). Standart'ta dördüncü sekme, Sade'de ana ekranın altındaki düğme (yalnızca fotoğraf). Değer okunmuyor ve yorumlanmıyor (ADR-028); dependency-cruiser tahlil koduna yapay zekâ ve OCR modülü girmesini engelliyor (kalıp aile tarafını da kapsayacak biçimde genişletildi).
+- **Sunucu (ADR-041, ADR-042):** `lab_results` tablosu ve özel `lab-files` kovası; RLS, kişi başına 200 tahlil / 100 MB kota, dosya başına 10 MB. Önce dosya, sonra satır; yarım yükleme ve silinen sayfa kovadan da siliniyor; günde bir yetim süpürmesi.
+- **Çevrimdışı:** kuyrukta `labResult` ve `labResultDeleted`; gönderilemeyen tahlil ilaç eşitlemesini durdurmuyor, kartında "Gönderilmedi" yazıyor.
+- **Aile (ADR-043):** Aile Paneli'nde "Tahliller"; yakının tahlillerini görme, yakını için ekleme, yalnızca kendi eklediğini internet varken değiştirme. Yüklenen dosyanın aile telefonundaki kopyası siliniyor; açılan sayfalar `Paths.cache/labs/`'a iniyor; açılışta 24 saatten eskiler, çıkışta ve hesap değişiminde hepsi siliniyor.
+- **Rıza ve hesap silme:** rıza geri alınınca tahlil dosyaları da siliniyor; `hesabi-sil` `lab-files` klasörlerini de boşaltıyor (7 Aralık'ta yayımlandı, gerçek projede testle doğrulandı).
+- **Bulunan hata:** rıza geri alınıp yeniden verilince ilaç fotoğrafı yeniden yüklenmiyordu (eski `photoPath` kalıyordu). Önce kırmızı test, sonra düzeltme.
+- **Bilinen kısıt:** imzalı adresle bir kez istenen dosya, kovadan silinse de CDN önbelleğinden adresin süresi dolana kadar (en fazla 1 saat) dönebilir (ADR-041).
+- **Dokümanlar:** ADR-041 yazıldı, ADR-007'ye dört sekme notu eklendi. UML 01a, 01b, 06, 07 güncellendi; yeni sınıf diyagramı 02h (Tahlillerim). `moduler-yapi.md` kanca tablosuna tahlil kancaları eklendi.
+- **Testler:** Jest 1224, Deno 17, RLS 72 (gerçek projeye karşı).
+- **Sırada:** telefonda elle deneme (Sade, Standart, aile; internetsiz ekleme; PDF görüntüleme), sonra `main`'e birleştirme ve `v0.7-tur5` etiketi. Kullanıcı onayı bekleniyor.
 
 ## Bugün Tamamlananlar (5 Aralık)
 
@@ -213,7 +228,7 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 
 1. Eski sürümdeki ilaçlarla aç: ilaçlar, stok ve geçmiş aynı mı?
 2. Sihirbazla tablet (yarım), şurup ve belirli günlü/süreli birer ilaç ekle; fotoğraf çekince 2. adıma geçiyor mu?
-3. Bildirim gelince dokun, onayla: stok yarım düşüyor mu, sıradaki ilaç doğru mu? *(6 Aralık, gerçek iPhone: bildirim geldi ve doz onaylandı; yarım stok ayrıca denenmedi.)*
+3. Bildirim gelince dokun, onayla: stok yarım düşüyor mu, sıradaki ilaç doğru mu? _(6 Aralık, gerçek iPhone: bildirim geldi ve doz onaylandı; yarım stok ayrıca denenmedi.)_
 4. "10 dakika sonra hatırlat"a bas, uygulamayı kapat; bildirim gelince doğru doz açılıyor mu? Onayladıktan sonra ikinci bildirim gelmemeli.
 5. İlacın saatini değiştir: Geçmiş'teki önceki günler aynı kalmalı.
 6. İlaç sil: onay soruyor ve bildirimi susuyor mu?
