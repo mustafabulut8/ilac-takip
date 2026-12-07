@@ -75,6 +75,18 @@ describe('foldForSearch ve matchesQuery (Türkçe arama)', () => {
     expect(matchesQuery(item, 'tahlıl')).toBe(true);
     expect(matchesQuery(item, 'hastane')).toBe(false);
   });
+
+  it('türün Türkçe adında ve notta da, kelime içinde arar', () => {
+    const blood = lab('a', '2026-01-01', { kind: 'kan', title: 'Hemogram', note: 'Açlık şekeri' });
+    expect(matchesQuery(blood, 'kan')).toBe(true);
+    expect(matchesQuery(blood, 'KAN TAHLİLİ')).toBe(true);
+    expect(matchesQuery(blood, 'AÇLIK')).toBe(true);
+    expect(matchesQuery(blood, 'şeker')).toBe(true);
+    expect(matchesQuery(blood, 'mogr')).toBe(true);
+    expect(matchesQuery(blood, 'idrar')).toBe(false);
+    const imaging = lab('b', '2026-01-01', { kind: 'goruntuleme', title: 'MR' });
+    expect(matchesQuery(imaging, 'görüntü')).toBe(true);
+  });
 });
 
 describe('filterLabs', () => {
