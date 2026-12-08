@@ -210,7 +210,6 @@ describe('useMedicationWizard: düzenleme', () => {
 
   it('ilaç başına hatırlatma: varsayılan Genel ayar; değişince yalnızca o kaydedilir (ADR-045)', async () => {
     const { result, services } = await setup(aspirin);
-    expect(result.current.isEditing).toBe(true);
     expect(result.current.draft.reminder).toBe('general');
     await act(async () => result.current.update({ reminder: 'off' }));
     await act(async () => {

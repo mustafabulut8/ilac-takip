@@ -43,7 +43,7 @@ export function reminderWarningOf(remindersUntil: string | null, relationLabel: 
 }
 
 /**
- * Yakın hatırlatmaları kapattıysa aileye gösterilen uyarı (ADR-045). Genel ayar kapalıysa
+ * Yakın hatırlatmaları kapattıysa aileye hastanın adıyla gösterilen uyarı (ADR-045). Genel ayar kapalıysa
  * bütün ilaçlar, değilse hatırlatması kapalı ilaçların adı yazılır. Kaçırılan doz
  * bildirimi sunucuda çalıştığı için sürer. Genel ayar bilinmiyorsa (`null`) yalnızca
  * ilaçlara bakılır.
@@ -51,13 +51,13 @@ export function reminderWarningOf(remindersUntil: string | null, relationLabel: 
 export function reminderOffWarningOf(
   alert: ReminderAlert | null,
   medications: Pick<Medication, 'name' | 'reminder'>[],
-  relationLabel: string,
+  patientName: string,
 ) {
   if (alert === 'off') {
-    return `${relationLabel} ilaç hatırlatmalarını kapattı. Kaçırılan dozları size yine bildiririz.`;
+    return `${patientName} ilaç hatırlatmalarını kapattı. Kaçırılan dozları size yine bildiririz.`;
   }
   const muted = medications.filter((medication) => medication.reminder === 'off');
   if (muted.length === 0) return null;
   const names = muted.map((medication) => medication.name).join(', ');
-  return `${relationLabel} şu ilaçların hatırlatmasını kapattı: ${names}.`;
+  return `${patientName} şu ilaçların hatırlatmasını kapattı: ${names}.`;
 }

@@ -7,17 +7,14 @@ import { makeMedication } from '@/test-utils/fakes';
 import { SummaryStep } from '../summary-step';
 
 jest.mock('@/hooks/useMedicationWizard', () => ({}));
-const mockSubject = { value: null as { patientId: string; name: string } | null };
-jest.mock('@/hooks/useCareSubject', () => ({ useCareSubject: () => mockSubject.value }));
 jest.mock('@/hooks/useMedicationPhoto', () => ({ useMedicationPhoto: () => null }));
 
-function renderStep(isEditing: boolean, reminder: MedicationReminder = 'general') {
+function renderStep(reminder: MedicationReminder = 'general') {
   const draft = draftFromMedication(makeMedication({ mealTiming: 'full', reminder }));
   const update = jest.fn();
   const wizard = {
     draft,
     update,
-    isEditing,
     isComplete: true,
     editStep: jest.fn(),
   } as unknown as MedicationWizard;
@@ -27,12 +24,8 @@ function renderStep(isEditing: boolean, reminder: MedicationReminder = 'general'
 const checked = (name: RegExp) => screen.getByRole('radio', { name }).props.accessibilityState;
 
 describe('SummaryStep: "Bu ilaç için" hatırlatma (ADR-045)', () => {
-  beforeEach(() => {
-    mockSubject.value = null;
-  });
-
-  it('düzenlemede üç seçenek; varsayılan Genel ayar; seçilen taslağa yazılır', async () => {
-    const { update, view } = renderStep(true);
+  it('üç seçenek; varsayılan Genel ayar; seçilen taslağa yazılır', async () => {
+    const { update, view } = renderStep();
     await view;
     expect(screen.getByText('Bu ilaç için')).toBeTruthy();
     expect(checked(/^Genel ayar/)).toEqual({ checked: true });
@@ -43,12 +36,12 @@ describe('SummaryStep: "Bu ilaç için" hatırlatma (ADR-045)', () => {
   });
 
   it('kayıtlı seçim işaretli gelir', async () => {
-    await renderStep(true, 'silent').view;
+    await renderStep('silent').view;
     expect(checked(/^Sessiz/)).toEqual({ checked: true });
   });
 
   it('yeni ilaç eklerken de görünür; varsayılan Genel ayar', async () => {
-    const { update, view } = renderStep(false);
+    const { update, view } = renderStep();
     await view;
     expect(screen.getByText('Bu ilaç için')).toBeTruthy();
     expect(checked(/^Genel ayar/)).toEqual({ checked: true });
@@ -56,9 +49,8 @@ describe('SummaryStep: "Bu ilaç için" hatırlatma (ADR-045)', () => {
     expect(update).toHaveBeenCalledWith({ reminder: 'silent' });
   });
 
-  it('aile yakının ilacını düzenlerken de görünür ve değiştirebilir', async () => {
-    mockSubject.value = { patientId: 'fatma', name: 'Fatma Bulut' };
-    const { update, view } = renderStep(true, 'off');
+  it('aile de aynı adımı kullanır: kayıtlı seçim işaretli, değiştirilebilir', async () => {
+    const { update, view } = renderStep('off');
     await view;
     expect(checked(/^Hatırlatma yok/)).toEqual({ checked: true });
     await fireEvent.press(screen.getByRole('radio', { name: /^Genel ayar/ }));

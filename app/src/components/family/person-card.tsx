@@ -128,7 +128,7 @@ function SummaryBody({ person, now }: { person: FamilyPerson; now: Date }) {
   const off = reminderOffWarningOf(
     summary.reminderAlert ?? null,
     summary.medications,
-    person.link.relationLabel,
+    person.link.name,
   );
   return (
     <>

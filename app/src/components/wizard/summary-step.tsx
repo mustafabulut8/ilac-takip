@@ -8,7 +8,6 @@ import { Icon, type IconName } from '@/components/icon';
 import { Pill } from '@/components/pill';
 import { SecondaryButton } from '@/components/secondary-button';
 import { Colors, Spacing } from '@/constants/theme';
-import { useCareSubject } from '@/hooks/useCareSubject';
 import type { MedicationWizard, WizardStepId } from '@/hooks/useMedicationWizard';
 import {
   doseTextOf,
@@ -26,8 +25,6 @@ import { StepTitle } from './step-title';
 
 export function SummaryStep({ wizard }: { wizard: MedicationWizard }) {
   const { draft, editStep, isComplete } = wizard;
-  // Aile yakının telefonundaki uyarıyı değiştirmez; yalnızca kişi kendi ilacında seçer.
-  const ownMedication = useCareSubject() === null;
   const form = getMedicationForm(draft.form);
 
   const row = (step: WizardStepId, icon: IconName, title: string, value: ReactNode) => (
@@ -91,12 +88,10 @@ export function SummaryStep({ wizard }: { wizard: MedicationWizard }) {
         draft.mealTiming ? MEAL_TIMING_LABELS[draft.mealTiming] : 'Seçilmedi',
       )}
       {row('stock', 'box', 'Kutu mevcudu ve uyarı', stockText)}
-      {wizard.isEditing && ownMedication && (
-        <MedicationReminderCard
-          value={draft.reminder}
-          onChange={(reminder) => wizard.update({ reminder })}
-        />
-      )}
+      <MedicationReminderCard
+        value={draft.reminder}
+        onChange={(reminder) => wizard.update({ reminder })}
+      />
     </>
   );
 }
@@ -120,7 +115,10 @@ const REMINDER_OPTIONS: { value: MedicationReminder; label: string; detail: stri
   { value: 'off', label: 'Hatırlatma yok', detail: 'Bu ilaç için bildirim gelmez' },
 ];
 
-/** İlaç başına hatırlatma (ADR-045); kaçırılan doz aileye yine bildirilir. */
+/**
+ * İlaç başına hatırlatma (ADR-045): eklerken ve düzenlerken; aile de yakını için seçer.
+ * Kaçırılan doz aileye yine bildirilir.
+ */
 function MedicationReminderCard({
   value,
   onChange,
