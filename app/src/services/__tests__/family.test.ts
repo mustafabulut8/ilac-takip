@@ -160,7 +160,9 @@ describe('createFamilyServices: aile yakını için ilaç ekler', () => {
 describe('FamilyDashboardService', () => {
   function dashboard() {
     const { rows, doseRows } = setup();
-    const status = { remindersUntil: jest.fn().mockResolvedValue(null) };
+    const status = {
+      read: jest.fn().mockResolvedValue({ remindersUntil: null, reminderAlert: null }),
+    };
     const service = new FamilyDashboardService(
       rows,
       doseRows,
@@ -209,9 +211,15 @@ describe('FamilyDashboardService', () => {
 
   it('yakının telefonundaki hatırlatmaların ne zamana kadar kurulu olduğunu verir', async () => {
     const { status, service } = dashboard();
-    status.remindersUntil.mockResolvedValue('2026-11-28T09:00:00.000Z');
-    expect((await service.summaryOf(PATIENT)).remindersUntil).toBe('2026-11-28T09:00:00.000Z');
-    expect(status.remindersUntil).toHaveBeenCalledWith(PATIENT);
+    status.read.mockResolvedValue({
+      remindersUntil: '2026-11-28T09:00:00.000Z',
+      reminderAlert: 'off',
+    });
+    const summary = await service.summaryOf(PATIENT);
+    expect(summary.remindersUntil).toBe('2026-11-28T09:00:00.000Z');
+    // Telefondaki genel uyarı ayarı da panele gelir (ADR-045).
+    expect(summary.reminderAlert).toBe('off');
+    expect(status.read).toHaveBeenCalledWith(PATIENT);
   });
 
   it('son okunan veriden saat ilerleyince durum yeniden hesaplanır; sunucuya yeniden sorulmaz', async () => {
@@ -231,7 +239,9 @@ describe('FamilyDashboardService', () => {
 
   it('telefon durumu okunamazsa panel yine açılır (uyarı yok)', async () => {
     const { status, service } = dashboard();
-    status.remindersUntil.mockRejectedValue(new Error('ağ'));
-    expect((await service.summaryOf(PATIENT)).remindersUntil).toBeNull();
+    status.read.mockRejectedValue(new Error('ağ'));
+    const summary = await service.summaryOf(PATIENT);
+    expect(summary.remindersUntil).toBeNull();
+    expect(summary.reminderAlert).toBeNull();
   });
 });

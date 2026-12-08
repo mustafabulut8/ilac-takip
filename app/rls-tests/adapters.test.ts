@@ -209,8 +209,11 @@ describe('Aile Paneli (SupabaseDoseLogRows + FamilyDashboardService + createFami
       await reporter.report(until);
       const stored = (await dashboard.summaryOf(a.id)).remindersUntil;
       expect(Date.parse(stored ?? '')).toBe(until.getTime());
-      await reporter.report(null);
-      expect((await dashboard.summaryOf(a.id)).remindersUntil).toBeNull();
+      await reporter.report(null, 'off');
+      const summary = await dashboard.summaryOf(a.id);
+      expect(summary.remindersUntil).toBeNull();
+      // Genel uyarı ayarı da aileye gelir (ADR-045).
+      expect(summary.reminderAlert).toBe('off');
 
       // A'nın telefonu eşitleyip teslim aldığını yazar.
       const changed = (await own.changedSince(a.id, null)) as {

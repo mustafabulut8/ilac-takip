@@ -225,9 +225,10 @@ describe('NotificationService planlama', () => {
       }),
     ]);
     // 60 / 2 = 30 gün: 16 Kasım–15 Aralık.
-    expect(listener).toHaveBeenCalledWith(new Date(2026, 11, 15, 20, 0));
+    // Ayar bilinmiyorsa (aile telefonu) genel uyarı da boş.
+    expect(listener).toHaveBeenCalledWith(new Date(2026, 11, 15, 20, 0), null);
     await service.sync([makeMedication()]);
-    expect(listener).toHaveBeenLastCalledWith(null);
+    expect(listener).toHaveBeenLastCalledWith(null, null);
   });
 
   it('test bildirimi test- önekiyle 60 saniye sonraya kurulur', async () => {
@@ -465,6 +466,14 @@ describe('NotificationService bildirim sesi (ADR-039, ADR-045)', () => {
   const notification = (data: Record<string, unknown>) =>
     ({ request: { content: { data } } }) as unknown as Notifications.Notification;
   const aspirin = makeMedication({ times: ['08:00'] });
+
+  it('kapsam dinleyicisi telefonun genel uyarı ayarını da verir (aile paneli, ADR-045)', async () => {
+    const service = new NotificationService(fakeApi(), 'ios', FIXED_NOW, context({ alert: 'off' }));
+    const listener = jest.fn();
+    service.onCoverage(listener);
+    await service.sync([aspirin]);
+    expect(listener).toHaveBeenCalledWith(null, 'off');
+  });
 
   it('doz hatırlatması seçilen dilin sesini çalar; standart seste telefonun sesi', async () => {
     const cases = [

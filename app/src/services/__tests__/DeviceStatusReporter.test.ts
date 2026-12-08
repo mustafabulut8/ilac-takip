@@ -41,4 +41,20 @@ describe('DeviceStatusReporter (reminders_until)', () => {
     await reporter.report(null);
     expect(api.write).toHaveBeenCalledTimes(2);
   });
+
+  it('genel uyarı ayarını da yazar; ayar değişince yeniden gönderir (ADR-045)', async () => {
+    const { api, reporter } = setup();
+    await reporter.report(null, 'voice');
+    await reporter.report(null, 'voice');
+    await reporter.report(null, 'off');
+    expect(api.write).toHaveBeenCalledTimes(2);
+    expect(api.write.mock.calls[0]?.[0]).toMatchObject({ reminder_mode: 'voice' });
+    expect(api.write.mock.calls[1]?.[0]).toMatchObject({ reminder_mode: 'off' });
+  });
+
+  it('ayar bilinmiyorsa sunucudaki değere dokunmaz (sütun gönderilmez)', async () => {
+    const { api, reporter } = setup();
+    await reporter.report(null, null);
+    expect(api.write.mock.calls[0]?.[0]).not.toHaveProperty('reminder_mode');
+  });
 });

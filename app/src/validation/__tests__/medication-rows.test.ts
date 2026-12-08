@@ -34,4 +34,17 @@ describe('ilaç satırı eşlemesi (sunucu ↔ telefon)', () => {
     expect(parseMedicationRow(null)).toBeNull();
     expect(parseMedicationRow({ id: 'a' })).toBeNull();
   });
+
+  it('ilaç başına hatırlatma sunucuya yazılır ve geri okunur (ADR-045)', () => {
+    const row = toMedicationRow(makeMedication({ reminder: 'off' }), 'sahip');
+    expect(row.reminder).toBe('off');
+    expect(parseMedicationRow(row)?.reminder).toBe('off');
+  });
+
+  it('bilinmeyen ya da eksik hatırlatma değeri "general" okunur', () => {
+    const row = toMedicationRow(makeMedication(), 'sahip');
+    expect(parseMedicationRow({ ...row, reminder: 'yuksek' })?.reminder).toBe('general');
+    const { reminder: _reminder, ...withoutColumn } = row;
+    expect(parseMedicationRow(withoutColumn)?.reminder).toBe('general');
+  });
 });

@@ -192,6 +192,35 @@ describe('ilaçlar', () => {
     expect(data).toEqual({ created_by: b.id, delivered_at: null });
   });
 
+  it("ilaç başına hatırlatma: B, A'nın ilacında değiştirir; geçersiz değer reddedilir (ADR-045)", async () => {
+    const changed = await b.db
+      .from('medications')
+      .update({ reminder: 'off' })
+      .eq('id', medId('a'))
+      .select('reminder')
+      .single();
+    expect(changed.error).toBeNull();
+    expect(changed.data?.reminder).toBe('off');
+    const invalid = await a.db
+      .from('medications')
+      .update({ reminder: 'yuksek' })
+      .eq('id', medId('a'))
+      .select('id');
+    expect(invalid.error?.code).toBe('23514');
+    expect(
+      (
+        await c.db
+          .from('medications')
+          .update({ reminder: 'silent' })
+          .eq('id', medId('a'))
+          .select('id')
+      ).data,
+    ).toEqual([]);
+    expect(
+      (await a.db.from('medications').update({ reminder: 'general' }).eq('id', medId('a'))).error,
+    ).toBeNull();
+  });
+
   it("B, A'nın ilaçlarını okur; C göremez ve ekleyemez", async () => {
     const own = await b.db.from('medications').select('id').eq('owner_id', a.id);
     expect(own.data?.map((row) => row.id)).toEqual(
@@ -386,6 +415,28 @@ describe('telefon durumu', () => {
     expect((await c.db.from('device_status').select('owner_id').eq('owner_id', a.id)).data).toEqual(
       [],
     );
+  });
+
+  it('genel uyarı ayarı (reminder_mode): A yazar, B okur ama değiştiremez; geçersiz değer reddedilir', async () => {
+    expect(
+      (await a.db.from('device_status').upsert({ owner_id: a.id, reminder_mode: 'off' })).error,
+    ).toBeNull();
+    const seen = await b.db
+      .from('device_status')
+      .select('reminder_mode')
+      .eq('owner_id', a.id)
+      .single();
+    expect(seen.data?.reminder_mode).toBe('off');
+    const write = await b.db
+      .from('device_status')
+      .update({ reminder_mode: 'sound' })
+      .eq('owner_id', a.id)
+      .select('owner_id');
+    expect(write.data ?? []).toEqual([]);
+    const invalid = await a.db
+      .from('device_status')
+      .upsert({ owner_id: a.id, reminder_mode: 'yuksek' });
+    expect(invalid.error?.code).toBe('23514');
   });
 });
 
