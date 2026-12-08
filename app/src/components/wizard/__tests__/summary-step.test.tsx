@@ -47,12 +47,21 @@ describe('SummaryStep: "Bu ilaç için" hatırlatma (ADR-045)', () => {
     expect(checked(/^Sessiz/)).toEqual({ checked: true });
   });
 
-  it('yeni ilaçta ve aile yakının ilacını düzenlerken gösterilmez', async () => {
-    await renderStep(false).view;
-    expect(screen.queryByText('Bu ilaç için')).toBeNull();
+  it('yeni ilaç eklerken de görünür; varsayılan Genel ayar', async () => {
+    const { update, view } = renderStep(false);
+    await view;
+    expect(screen.getByText('Bu ilaç için')).toBeTruthy();
+    expect(checked(/^Genel ayar/)).toEqual({ checked: true });
+    await fireEvent.press(screen.getByRole('radio', { name: /^Sessiz/ }));
+    expect(update).toHaveBeenCalledWith({ reminder: 'silent' });
+  });
 
+  it('aile yakının ilacını düzenlerken de görünür ve değiştirebilir', async () => {
     mockSubject.value = { patientId: 'fatma', name: 'Fatma Bulut' };
-    await renderStep(true).view;
-    expect(screen.queryByText('Bu ilaç için')).toBeNull();
+    const { update, view } = renderStep(true, 'off');
+    await view;
+    expect(checked(/^Hatırlatma yok/)).toEqual({ checked: true });
+    await fireEvent.press(screen.getByRole('radio', { name: /^Genel ayar/ }));
+    expect(update).toHaveBeenCalledWith({ reminder: 'general' });
   });
 });

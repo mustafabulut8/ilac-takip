@@ -223,16 +223,17 @@ describe('useMedicationWizard: düzenleme', () => {
 });
 
 describe('useMedicationWizard: ilaç başına hatırlatma', () => {
-  it('yeni ilaç Genel ayarla kaydedilir; ekleme ekranı düzenleme sayılmaz', async () => {
+  it('yeni ilaç varsayılan Genel ayarla; seçilirse seçilen ayarla kaydedilir', async () => {
     const { result, services } = await setup();
-    expect(result.current.isEditing).toBe(false);
+    expect(result.current.draft.reminder).toBe('general');
     await fillNew(result);
+    await act(async () => result.current.update({ reminder: 'silent' }));
     await act(async () => {
       await result.current.save();
     });
     expect(services.medications.add).toHaveBeenCalledWith(
       [],
-      expect.objectContaining({ reminder: 'general' }),
+      expect.objectContaining({ reminder: 'silent' }),
     );
   });
 });

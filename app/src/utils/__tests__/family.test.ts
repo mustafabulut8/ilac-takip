@@ -59,15 +59,15 @@ describe('reminderOffWarningOf (hatırlatmalar kapalı, ADR-045)', () => {
   const parol = makeMedication({ id: 'p', name: 'Parol' });
 
   it('genel ayar kapalıysa aileye söyler; kaçırılan doz bildirimi sürer', () => {
-    expect(reminderOffWarningOf('off', [aspirin], 'Annem')).toBe(
-      'Annem ilaç hatırlatmalarını kapattı. Kaçırılan dozları size yine bildiririz.',
+    expect(reminderOffWarningOf('off', [aspirin], 'Fatma Bulut')).toBe(
+      'Fatma Bulut ilaç hatırlatmalarını kapattı. Kaçırılan dozları size yine bildiririz.',
     );
   });
 
   it('yalnızca bazı ilaçlarda kapalıysa ilaçların adını yazar', () => {
-    expect(reminderOffWarningOf('voice', [{ ...aspirin, reminder: 'off' }, parol], 'Babam')).toBe(
-      'Babam şu ilaçların hatırlatmasını kapattı: Aspirin.',
-    );
+    expect(
+      reminderOffWarningOf('voice', [{ ...aspirin, reminder: 'off' }, parol], 'Ali Bulut'),
+    ).toBe('Ali Bulut şu ilaçların hatırlatmasını kapattı: Aspirin.');
     expect(
       reminderOffWarningOf(
         null,
@@ -75,15 +75,15 @@ describe('reminderOffWarningOf (hatırlatmalar kapalı, ADR-045)', () => {
           { ...aspirin, reminder: 'off' },
           { ...parol, reminder: 'off' },
         ],
-        'Babam',
+        'Ali Bulut',
       ),
-    ).toBe('Babam şu ilaçların hatırlatmasını kapattı: Aspirin, Parol.');
+    ).toBe('Ali Bulut şu ilaçların hatırlatmasını kapattı: Aspirin, Parol.');
   });
 
   it('sessiz ya da açıksa veya bilinmiyorsa uyarı yok', () => {
     expect(
-      reminderOffWarningOf('silent', [{ ...aspirin, reminder: 'silent' }], 'Annem'),
+      reminderOffWarningOf('silent', [{ ...aspirin, reminder: 'silent' }], 'Fatma Bulut'),
     ).toBeNull();
-    expect(reminderOffWarningOf(null, [aspirin], 'Annem')).toBeNull();
+    expect(reminderOffWarningOf(null, [aspirin], 'Fatma Bulut')).toBeNull();
   });
 });
