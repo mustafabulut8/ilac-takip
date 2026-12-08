@@ -103,6 +103,7 @@ export type Database = {
         Row: {
           last_synced_at: string;
           owner_id: string;
+          reminder_mode: string | null;
           reminders_until: string | null;
           updated_at: string;
         };
@@ -110,12 +111,14 @@ export type Database = {
         Insert: {
           last_synced_at?: string;
           owner_id: string;
+          reminder_mode?: string | null;
           reminders_until?: string | null;
           updated_at?: string;
         };
         Update: {
           last_synced_at?: string;
           owner_id?: string;
+          reminder_mode?: string | null;
           reminders_until?: string | null;
           updated_at?: string;
         };
@@ -418,6 +421,7 @@ export type Database = {
           owner_id: string;
           past_plans: NonNullable<Json>;
           photo_path: string | null;
+          reminder: string;
           schedule: NonNullable<Json>;
           server_updated_at: string;
           start_date: string;
@@ -445,6 +449,7 @@ export type Database = {
           owner_id: string;
           past_plans?: NonNullable<Json>;
           photo_path?: string | null;
+          reminder?: string;
           schedule: NonNullable<Json>;
           server_updated_at?: string;
           start_date: string;
@@ -471,6 +476,7 @@ export type Database = {
           owner_id?: string;
           past_plans?: NonNullable<Json>;
           photo_path?: string | null;
+          reminder?: string;
           schedule?: NonNullable<Json>;
           server_updated_at?: string;
           start_date?: string;
