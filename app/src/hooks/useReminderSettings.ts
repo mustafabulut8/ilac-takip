@@ -1,18 +1,25 @@
 import { useEffect, useState } from 'react';
 
 import { userMessageOf } from '@/errors';
-import { DEFAULT_REMINDER_SETTINGS, type NotificationSound, type ReminderSettings } from '@/models';
+import {
+  defaultReminderSettings,
+  type ReminderAlert,
+  type ReminderSettings,
+  type SpeechLanguage,
+} from '@/models';
 import { reminderSettings } from '@/services';
 import { logger } from '@/utils/logger';
 
+import { useAuth } from './useAuth';
 import { useMedications } from './useMedications';
 
 /**
- * Ayarlar > Bildirimler: "İkinci hatırlatma" ve "Bildirim sesi"; değişince hatırlatmalar
- * yeniden kurulur.
+ * Ayarlar > Bildirimler (ADR-045): uyarı türü, sesli uyarının dili, açıkken okuma ve ikinci
+ * hatırlatma; "Dinle" örneği. Değişince hatırlatmalar yeniden kurulur.
  */
 export function useReminderSettings() {
   const { medications } = useMedications();
+  const { profile } = useAuth();
   const [settings, setSettings] = useState<ReminderSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,8 +34,10 @@ export function useReminderSettings() {
     };
   }, []);
 
+  const current = () => settings ?? defaultReminderSettings(profile?.role);
+
   const change = async (patch: Partial<ReminderSettings>) => {
-    const next = { ...(settings ?? DEFAULT_REMINDER_SETTINGS), ...patch };
+    const next = { ...current(), ...patch };
     setError(null);
     try {
       await reminderSettings.update(next, medications);
@@ -39,8 +48,23 @@ export function useReminderSettings() {
     }
   };
 
-  const setSecondReminder = (secondReminder: boolean) => change({ secondReminder });
-  const setSound = (sound: NotificationSound) => change({ sound });
+  const preview = async (alert: Exclude<ReminderAlert, 'off' | 'silent'>) => {
+    setError(null);
+    try {
+      await reminderSettings.preview(alert, current().language);
+    } catch (caught) {
+      logger.warn('Örnek bildirim çalınamadı:', caught);
+      setError(userMessageOf(caught, 'Örnek çalınamadı. Lütfen tekrar deneyin.'));
+    }
+  };
 
-  return { settings, setSecondReminder, setSound, error };
+  return {
+    settings,
+    setAlert: (alert: ReminderAlert) => change({ alert }),
+    setLanguage: (language: SpeechLanguage) => change({ language }),
+    setSpeakWhenOpen: (speakWhenOpen: boolean) => change({ speakWhenOpen }),
+    setSecondReminder: (secondReminder: boolean) => change({ secondReminder }),
+    preview,
+    error,
+  };
 }

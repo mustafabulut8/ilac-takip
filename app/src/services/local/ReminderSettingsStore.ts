@@ -1,8 +1,12 @@
 import { z } from 'zod';
 
 // Toplama dosyası (@/models) yerine tanım dosyası: yükleme sırasından bağımsız (v0.6.1).
-import { DEFAULT_REMINDER_SETTINGS, type ReminderSettings } from '@/models/reminder-settings';
-import { safeJsonParse } from '@/utils/json';
+import {
+  REMINDER_ALERTS,
+  SPEECH_LANGUAGES,
+  type ReminderSettings,
+} from '@/models/reminder-settings';
+import { isRecord, safeJsonParse } from '@/utils/json';
 import { logger } from '@/utils/logger';
 
 import type { KeyValueStore } from './LocalDeviceStore';
@@ -11,45 +15,74 @@ import type { KeyValueStore } from './LocalDeviceStore';
 const KEY = 'reminderSettings';
 
 /**
- * Şema ilk kullanımda kurulur: modül yüklenirken başka modülden okunan sabit o anda
+ * Şemalar ilk kullanımda kurulur: modül yüklenirken başka modülden okunan sabit o anda
  * `undefined` olabilir (döngüsel import, Metro'nun yarım güncellemesi) ve uygulama açılışta
- * çöker (v0.6.1). Yedek değerler de ayrıştırma anında okunur.
+ * çöker (v0.6.1).
  */
-let cachedSchema: ReturnType<typeof buildSchema> | null = null;
+let cachedSchemas: ReturnType<typeof buildSchemas> | null = null;
 
-function buildSchema() {
-  return z.object({
-    secondReminder: z.boolean().catch(() => DEFAULT_REMINDER_SETTINGS.secondReminder),
-    // Ses ayarından önceki kayıtlarda alan yok; Türkçe ses kullanılır (ADR-039).
-    sound: z.enum(['tr', 'en', 'default']).catch(() => DEFAULT_REMINDER_SETTINGS.sound),
-  });
+function buildSchemas() {
+  const language = z.enum(SPEECH_LANGUAGES).catch('tr');
+  const secondReminder = z.boolean().catch(true);
+  return {
+    /** ADR-045 biçimi. Bozuk alan güvenli değere döner; okuma, sesli uyarıda açık. */
+    current: z
+      .object({
+        alert: z.enum(REMINDER_ALERTS).catch('sound'),
+        language,
+        speakWhenOpen: z.boolean().optional().catch(undefined),
+        secondReminder,
+      })
+      .transform(({ speakWhenOpen, ...rest }): ReminderSettings => ({
+        ...rest,
+        speakWhenOpen: speakWhenOpen ?? rest.alert === 'voice',
+      })),
+    /**
+     * ADR-039 biçimi (`sound`): Türkçe/English sesli uyarı ve okumaydı, "Standart ses"
+     * telefonun sesiydi. Ses alanı olmayan daha eski kayıtlar Türkçe sesle çalışıyordu.
+     */
+    legacy: z
+      .object({ sound: z.enum(['tr', 'en', 'default']).catch('tr'), secondReminder })
+      .transform(({ sound, secondReminder: second }): ReminderSettings =>
+        sound === 'default'
+          ? { alert: 'sound', language: 'tr', speakWhenOpen: false, secondReminder: second }
+          : { alert: 'voice', language: sound, speakWhenOpen: true, secondReminder: second },
+      ),
+  };
 }
 
-function schema() {
-  cachedSchema ??= buildSchema();
-  return cachedSchema;
+function schemas() {
+  cachedSchemas ??= buildSchemas();
+  return cachedSchemas;
 }
 
-/** Hatırlatma ayarları telefonda; okunamazsa varsayılan (ikinci hatırlatma açık, Türkçe ses). */
+/**
+ * Hatırlatma ayarları telefonda. Kayıt yoksa (yeni kullanıcı) ya da okunamazsa rolüne göre
+ * varsayılan (`defaults`); eski kayıtlar yeni biçime çevrilir, seçim korunur (ADR-045).
+ */
 export class ReminderSettingsStore {
   private readonly store: KeyValueStore;
+  private readonly defaults: () => Promise<ReminderSettings>;
 
-  constructor(store: KeyValueStore) {
+  constructor(store: KeyValueStore, defaults: () => Promise<ReminderSettings>) {
     this.store = store;
+    this.defaults = defaults;
   }
 
   async load(): Promise<ReminderSettings> {
     try {
       const text = await this.store.getItem(KEY);
-      if (text === null) return DEFAULT_REMINDER_SETTINGS;
+      if (text === null) return await this.defaults();
       const parsed = safeJsonParse(text);
-      const result = schema().safeParse(parsed.ok ? parsed.value : null);
-      if (result.success) return result.data;
+      if (parsed.ok && isRecord(parsed.value)) {
+        const { current, legacy } = schemas();
+        return ('alert' in parsed.value ? current : legacy).parse(parsed.value);
+      }
       logger.warn('Hatırlatma ayarları okunamadı; varsayılan kullanıldı.');
     } catch (error) {
       logger.warn('Hatırlatma ayarları okunamadı; varsayılan kullanıldı.', error);
     }
-    return DEFAULT_REMINDER_SETTINGS;
+    return this.defaults();
   }
 
   save(settings: ReminderSettings) {

@@ -141,6 +141,8 @@ export function useMedicationWizard(original?: Medication) {
     setError,
     isSaving,
     isDirty: JSON.stringify(draft) !== JSON.stringify(initial),
+    /** Kayıtlı ilacı düzenliyor mu (ilaç başına hatırlatma yalnızca düzenlemede seçilir). */
+    isEditing: !!source,
     canContinue: stepError(step.id, draft) === undefined,
     /** Bütün adımlar tamam mı? (Özet adımında kaydet düğmesi için) */
     isComplete: firstInvalidStep(draft) === undefined,

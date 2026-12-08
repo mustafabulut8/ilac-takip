@@ -97,6 +97,7 @@ describe('createFamilyServices: aile yakını için ilaç ekler', () => {
       stock: 30,
       lowStockThreshold: 5,
       markedLow: false,
+      reminder: 'general',
       photoSourceUri: null,
     });
     const [medication] = added.medications;

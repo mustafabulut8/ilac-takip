@@ -49,7 +49,7 @@ describe('DoseAnnouncer (uygulama açıkken sesli okuma, ADR-039)', () => {
     expect(speaker.speak).not.toHaveBeenCalled();
   });
 
-  it('okuma açıksa normal bildirim sesinde de seçilen dilde okur (ADR-044)', async () => {
+  it('okuma açıksa normal bildirim sesinde de seçilen dilde okur (ADR-045)', async () => {
     const { announcer, speaker } = setup({ alert: 'sound', language: 'en', speakWhenOpen: true });
     await announcer.announce(target, [parol]);
     expect(speaker.speak).toHaveBeenCalledWith(expect.stringContaining('Medicine time'), 'en');

@@ -54,7 +54,7 @@ describe('reminderWarningOf (reminders_until)', () => {
   });
 });
 
-describe('reminderOffWarningOf (hatırlatmalar kapalı, ADR-044)', () => {
+describe('reminderOffWarningOf (hatırlatmalar kapalı, ADR-045)', () => {
   const aspirin = makeMedication({ id: 'a', name: 'Aspirin' });
   const parol = makeMedication({ id: 'p', name: 'Parol' });
 

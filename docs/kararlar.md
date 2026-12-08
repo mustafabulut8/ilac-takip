@@ -1168,3 +1168,40 @@ A seçildi (7 Aralık 2026).
 - Tarih kuralı tek yerde değişir; yeni bir tarih ekranı `DateField` ile başlar.
 - Raporda uzak tarihe gitmek tek yazımla olur; yarım veya takvimde olmayan tarihte "PDF oluştur" pasiftir.
 - "Bugün" düğmesinin sesli etiketi alanın adından kurulur ("Bitiş tarihini bugün yap"); bu yüzden etiket "… tarihi" ile biter (tip denetimi zorlar).
+
+## ADR-045: Bildirim tercihleri: uyarı türü ve ilaç başına ayar
+
+**Tarih:** 8 Aralık 2026 · **Durum:** Kabul edildi (telefon tarafı uygulandı; sunucu tarafı migration push edilince bağlanacak). ADR-039'daki "Bildirim sesi" seçiminin yerini alır.
+
+### Bağlam
+
+- ADR-039 tek soru sordu: "Bildirim sesi" (Türkçe, English, Standart). Ses, açıkken okuma ve dil aynı seçime bağlıydı. Sessiz bildirim ve hatırlatmayı kapatma seçeneği yoktu.
+- Bazı ilaçlar (örneğin gerektiğinde alınanlar) için hatırlatma istenmiyor ya da sessiz isteniyor.
+- Hatırlatmayı kapatan hastanın ailesi bunu bilmeli.
+
+### Karar
+
+- **Genel soru:** "İlaç vaktinde nasıl uyarılmak istersiniz?" Dört büyük kart var: Sesli uyarı ("İlaç vakti"), Normal bildirim sesi, Sessiz (yalnızca mesaj), Hatırlatma istemiyorum. Sesli ve normal seste "Dinle" düğmesi örnek bir bildirim gönderir (`onizleme-*`). Gerçek bildirim sesi yalnızca bildirimle çalınabildiği için önizleme de bildirimdir. Türkçe/English seçimi yalnızca Sesli uyarı seçiliyken görünür.
+- **Ayrı anahtarlar:** "Uygulama açıkken sesli okuma" ve "30 dk sonra ikinci hatırlatma".
+- **Varsayılan:** Sade modda Sesli uyarı ve açıkken okuma; diğer rollerde Normal bildirim sesi. Kayıt yoksa rol profil önbelleğinden okunur.
+- **Eski seçim korunur:** Türkçe ve English seçenekleri Sesli uyarıya o dille ve açıkken okuma açık olarak taşınır. Standart ses Normal bildirim sesine taşınır, okuma kapalı kalır. Ses alanı olmayan eski kayıt Türkçe sesli uyarı olur.
+- **İlaç başına ayar:** `Medication.reminder`, değerleri `general`, `silent` ve `off`. İlaç düzenlemenin özet adımında "Bu ilaç için" kartıyla seçilir. Yeni ilaçta ve aile düzenlerken gösterilmez. Etkin uyarıyı `doseAlertOf` belirler: genel kapalıysa hiçbir ilaç uyarmaz; ilaç ayarı genel ayarı yalnızca daraltır.
+- **Kurallar:**
+  - "Tekrar almayın" ilaç başına ayardan etkilenmez; genel ayar kapalıysa o da gelmez. Genel ayar sessizse sessiz gelir, değilse telefonun sesiyle gelir.
+  - Hatırlatması kapalı ilaçlar `ReminderPlanner`'ın 60 bildirimlik bütçesine girmez.
+  - Kullanıcı ertelemeyi kendisi istediği için hatırlatması kapalı ilaçta erteleme normal sesle gelir.
+  - Açıkken okuma, sessiz ve kapalı ilaçta yapılmaz.
+- **Onay:** "Hatırlatma istemiyorum" seçilince "İlaç vaktinde uyarı almazsınız. Kaçırılan dozlar yine ailenize bildirilir." uyarısı çıkar. Standart'ta telefonun onay penceresi açılır. Sade'de onay ekranın içinde gösterilir: kırmızı çerçeve, büyük yazı ve iki büyük düğme.
+- **Android:** sessiz için ayrı kanal açılır (`ilac-hatirlatma-sessiz`; ses ve titreşim yok). Normal ses eski `ilac-hatirlatma` kanalını kullanmaya devam eder.
+- **Aile paneli:** genel ayar kapalıysa "Annem ilaç hatırlatmalarını kapattı. Kaçırılan dozları size yine bildiririz." yazar. Hatırlatması kapalı ilaçlar adlarıyla yazılır.
+- **Sunucu:** migration `20261208120000_reminder_preferences.sql` iki sütun ekler:
+  - `medications.reminder` (varsayılan `general`). Tetikleyici `medications_keep_reminder`, aile üyesinin bu sütunu değiştirmesini engeller.
+  - `device_status.reminder_mode`.
+
+  Migration push edilip tipler yeniden üretilene kadar telefon bu sütunları yazmaz. Bu süre boyunca sunucudan gelen satır telefondaki ilaç ayarını ezmez ve aile paneli yalnızca bilinen ilaç ayarlarına bakar.
+
+### Sonuçlar
+
+- Kaçırılan doz bildirimi sunucuda çalıştığı için hatırlatmalar kapalıyken de aileye gider.
+- Yeni Android kanalı ve önizleme için yeni geliştirme derlemesi gerekmez; kanal açılışta kurulur.
+- Aile, hastanın uyarı tercihini değiştiremez. Bu kural yalnızca arayüzde değil, sunucuda da uygulanır.

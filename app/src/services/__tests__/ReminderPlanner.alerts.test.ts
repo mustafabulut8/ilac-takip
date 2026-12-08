@@ -3,7 +3,7 @@ import { makeMedication } from '@/test-utils/fakes';
 
 import { ReminderPlanner } from '../ReminderPlanner';
 
-/** Genel uyarı ve ilaç başına ayar (ADR-044). */
+/** Genel uyarı ve ilaç başına ayar (ADR-045). */
 const NOW = new Date(2026, 10, 16, 6, 30);
 const planner = new ReminderPlanner();
 
@@ -20,7 +20,7 @@ const takenEarly: DoseLog = {
 const alertsById = (reminders: ReturnType<ReminderPlanner['plan']>) =>
   Object.fromEntries(reminders.map((reminder) => [reminder.identifier, reminder.content.alert]));
 
-describe('ReminderPlanner: uyarı türü (ADR-044)', () => {
+describe('ReminderPlanner: uyarı türü (ADR-045)', () => {
   it('"Hatırlatma istemiyorum": hiçbir bildirim kurulmaz, "Tekrar almayın" da', () => {
     const reminders = planner.plan([aspirin, parol], NOW, {
       doseLogs: [takenEarly],

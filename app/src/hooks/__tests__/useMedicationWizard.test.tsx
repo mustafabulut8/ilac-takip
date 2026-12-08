@@ -208,7 +208,7 @@ describe('useMedicationWizard: düzenleme', () => {
     expect(services.medications.update).toHaveBeenCalledWith([aspirin], 'ilac1', { stock: 25 });
   });
 
-  it('ilaç başına hatırlatma: varsayılan Genel ayar; değişince yalnızca o kaydedilir (ADR-044)', async () => {
+  it('ilaç başına hatırlatma: varsayılan Genel ayar; değişince yalnızca o kaydedilir (ADR-045)', async () => {
     const { result, services } = await setup(aspirin);
     expect(result.current.isEditing).toBe(true);
     expect(result.current.draft.reminder).toBe('general');

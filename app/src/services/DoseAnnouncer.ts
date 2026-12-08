@@ -1,4 +1,4 @@
-import type { Medication, ReminderSettings, SpeechLanguage } from '@/models';
+import { doseAlertOf, type Medication, type ReminderSettings, type SpeechLanguage } from '@/models';
 import { doseAnnouncement, doseSpeech } from '@/utils/dose-announcement';
 import { logger } from '@/utils/logger';
 
@@ -11,9 +11,9 @@ export interface Speaker {
 }
 
 /**
- * Dozu seçilen bildirim dilinde sesli okur (ADR-039). İki yol: uygulama açıkken gelen
- * bildirim ("Standart ses" seçiliyse okumaz) ve "Dinle" düğmesi ("Standart ses"te Türkçe
- * okur). Okuma yardımcıdır; hata fırlatmaz.
+ * Dozu seçilen dilde sesli okur (ADR-039, ADR-045). İki yol: uygulama açıkken gelen
+ * bildirim ("Uygulama açıkken sesli okuma" açıksa; ilaç ya da genel ayar sessiz veya
+ * kapalıysa okumaz) ve "Dinle" düğmesi (her zaman, kayıtlı dilde). Hata fırlatmaz.
  */
 export class DoseAnnouncer {
   private readonly speaker: Speaker;
@@ -31,9 +31,13 @@ export class DoseAnnouncer {
     const medication = medications.find((item) => item.id === target.medicationId);
     if (!medication) return;
     try {
-      const { sound } = await this.settings();
-      if (sound === 'default') return;
-      this.speaker.speak(doseAnnouncement(medication, target.time, sound), sound);
+      const settings = await this.settings();
+      const alert = doseAlertOf(settings, medication.reminder);
+      if (!settings.speakWhenOpen || alert === 'silent' || alert === 'off') return;
+      this.speaker.speak(
+        doseAnnouncement(medication, target.time, settings.language),
+        settings.language,
+      );
     } catch (error) {
       logger.warn('Doz sesli okunamadı:', error);
     }
@@ -54,8 +58,7 @@ export class DoseAnnouncer {
 
   private async languageForReading(): Promise<SpeechLanguage> {
     try {
-      const { sound } = await this.settings();
-      return sound === 'default' ? 'tr' : sound;
+      return (await this.settings()).language;
     } catch (error) {
       logger.warn('Bildirim dili okunamadı; Türkçe okunuyor:', error);
       return 'tr';

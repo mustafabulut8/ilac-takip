@@ -1,5 +1,6 @@
 // Otomatik üretildi (npm run paylas); elle değiştirmeyin. Kaynak: app/src/models/medication.ts
 import type { MedicationFormKind } from './forms/index.ts';
+import type { MedicationReminder } from './reminder-settings.ts';
 import type { MealTiming, PastPlan, DosePlan } from './schedule.ts';
 
 /** Telefonda `medications` anahtarında saklanan kayıt. Alan adları değiştirilmemeli. */
@@ -38,6 +39,9 @@ export type Medication = DosePlan & {
   /** Fotoğrafın sunucudaki yolu (`<sahip>/<dosya>.jpg`); yüklenmemişse boş. */
   photoPath: string;
 
+  /** İlaç başına hatırlatma (ADR-045): genel ayar, sessiz ya da yok. Eski kayıtta "general". */
+  reminder: MedicationReminder;
+
   /**
    * Yalnızca arşivdeki (silinmiş) ilaçta: silinme anı (ISO). `medications` anahtarındaki
    * kayıtlarda hiç yoktur; Geçmiş'te ve raporda ilacın yanında "(silindi)" yazdırır.
@@ -61,6 +65,7 @@ export type NewMedication = Pick<
   | 'stock'
   | 'lowStockThreshold'
   | 'markedLow'
+  | 'reminder'
 > & {
   /** Fotoğraf isteğe bağlıdır. */
   photoSourceUri: string | null;

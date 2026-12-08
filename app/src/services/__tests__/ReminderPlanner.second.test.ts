@@ -29,6 +29,7 @@ describe('ReminderPlanner: ikinci hatırlatma (ADR-031)', () => {
       title: 'Hatırlatma: Aspirin',
       body: '08:00 dozunuz henüz alınmadı. Onaylamak için dokunun.',
       data: { medicationId: 'ilac1', time: '08:00', date: '2026-11-16' },
+      alert: 'sound',
       kind: 'dose',
     });
   });

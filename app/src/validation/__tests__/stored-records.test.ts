@@ -33,6 +33,7 @@ describe('parseMedicationRecord', () => {
       pastPlans: [],
       updatedAt: new Date(0).toISOString(),
       photoPath: '',
+      reminder: 'general',
     });
   });
 

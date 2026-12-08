@@ -23,6 +23,7 @@ import { SecondaryButton } from '../secondary-button';
 import { SettingsRow } from '../settings-row';
 import { TextLink } from '../text-link';
 import { TimeStepper } from '../time-stepper';
+import { ToggleRow } from '../toggle-row';
 import { VeryEarlyPrompt } from '../very-early-prompt';
 import { WeekDays } from '../week-days';
 import { LabCard } from '../labs/lab-card';
@@ -82,6 +83,17 @@ const CASES: [string, () => ReactElement][] = [
     () => <TimeStepper hour={8} minute={0} onHourChange={noop} onMinuteChange={noop} />,
   ],
   ['Hafta günleri', () => <WeekDays days={week.days} selectedDate="2026-11-18" onSelect={noop} />],
+  [
+    'Açma/kapama satırı',
+    () => (
+      <ToggleRow
+        label="30 dk sonra ikinci hatırlatma"
+        description="Bir kez daha hatırlatırız."
+        value
+        onChange={noop}
+      />
+    ),
+  ],
   ['Çok erken sorusu', () => <VeryEarlyPrompt time="20:00" onYes={noop} onNo={noop} />],
   [
     'Tarih alanı',

@@ -11,6 +11,11 @@
 - **Testler:** Jest 1260.
 - **Sırada:** telefonda yeni paketle deneme (Metro'yu yeniden başlat; Release derlemesi kullanılıyorsa yeniden derle).
 
+### Bildirim tercihleri (ADR-045, aynı dal)
+
+- **Telefon tarafı tamam:** dört seçenekli genel uyarı, Dinle önizlemesi, dil yalnızca sesli uyarıda, iki anahtar, rol varsayılanı, eski seçimin taşınması, ilaç başına "Genel ayar / Sessiz / Hatırlatma yok", "Hatırlatma istemiyorum" onayı (Sade'de ekranda büyük), Android sessiz kanalı, kapalı ilaçlar 60'lık bütçeye girmiyor, aile paneli uyarısı.
+- **Bekleyen (kullanıcı onayı):** migration `20261208120000_reminder_preferences.sql` push edilmedi. Push'tan sonra: `npm run tipler`; `toMedicationRow`/`parseMedicationRow`'a `reminder`, `DeviceStatusReporter`'a `reminder_mode`, `FamilyDashboardService.snapshotOf`'a okuma; RLS testleri (aile `reminder`'ı değiştiremez, `reminder_mode` sahip yazar/aile okur).
+
 ## Bugün Tamamlananlar (7 Aralık)
 
 ### 5. parça: Tahlillerim (dal `feature/tur5-tahliller`, plan `docs/tur5-plan.md`, ADR-041…043)

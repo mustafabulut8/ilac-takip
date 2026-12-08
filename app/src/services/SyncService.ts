@@ -43,6 +43,15 @@ function localPhotoFor(local: Medication | null, current: Medication) {
   const sameOrOwnUpload = !local.photoPath || local.photoPath === current.photoPath;
   return sameOrOwnUpload ? local.photoFile : '';
 }
+/** Sütunu olmayan satır (migration öncesi şema) telefondaki ilaç ayarını ezmez (ADR-045). */
+function withLocalReminder(
+  row: Record<string, unknown>,
+  incoming: Medication,
+  local: Medication | null,
+): Medication {
+  return local && !('reminder' in row) ? { ...incoming, reminder: local.reminder } : incoming;
+}
+
 const stateSchema = z.object({ ownerId: z.string(), cursor: z.string().nullable() });
 
 /**
@@ -295,7 +304,7 @@ export class SyncService {
     if (local && incoming && Date.parse(incoming.updatedAt) < Date.parse(local.updatedAt)) {
       return null;
     }
-    return this.applyLocally(row.id, incoming);
+    return this.applyLocally(row.id, incoming && withLocalReminder(row, incoming, local));
   }
 
   /**

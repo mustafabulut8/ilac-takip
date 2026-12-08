@@ -29,6 +29,8 @@ const legacyLog = {
 /** Göçün eklediği alanlar; eski alanların hiçbiri değişmez. */
 const migratedMedication = {
   ...legacyMedication,
+  // İlaç başına hatırlatma (ADR-045); eski kayıtta genel ayar.
+  reminder: 'general',
   form: 'tablet',
   amount: 1,
   unit: 'adet',
@@ -81,7 +83,9 @@ describe('cihaz repository’leri: okuma ve göç', () => {
     // Göç diske yazılır; anahtarlar aynı, sadece sürüm anahtarı eklenir.
     expect(store.keys().sort()).toEqual(['doseLogs', 'medications', 'schemaVersion']);
     expect(store.data.get('schemaVersion')).toBe(String(CURRENT_SCHEMA_VERSION));
-    expect(JSON.parse(store.data.get('medications')!)).toEqual([migratedMedication]);
+    // İlaç ayarı diske yazılmaz; okunurken eksikse genel ayar sayılır (ADR-045).
+    const { reminder: _reminder, ...onDisk } = migratedMedication;
+    expect(JSON.parse(store.data.get('medications')!)).toEqual([onDisk]);
     expect(JSON.parse(store.data.get('doseLogs')!)).toEqual([legacyLog]);
   });
 

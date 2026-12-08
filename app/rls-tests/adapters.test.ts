@@ -172,6 +172,7 @@ describe('Aile Paneli (SupabaseDoseLogRows + FamilyDashboardService + createFami
       const family = createFamilyServices({ rows: familyRows, doseRows, photos, now }, a.id);
       const added = await family.medications.add([], {
         name: 'Aile Test İlacı',
+        reminder: 'general',
         dose: '1 tablet',
         amount: 1,
         unit: 'adet',

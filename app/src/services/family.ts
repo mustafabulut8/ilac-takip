@@ -1,4 +1,4 @@
-import type { Dose, DoseLog, Medication } from '@/models';
+import type { Dose, DoseLog, Medication, ReminderAlert } from '@/models';
 import { addDays, formatDate } from '@/utils/date';
 import { isRecord } from '@/utils/json';
 import { parseMedicationRow } from '@/validation/medication-rows';
@@ -87,6 +87,8 @@ export type FamilySnapshot = {
   doseLogs: DoseLog[];
   undeliveredIds: string[];
   remindersUntil: string | null;
+  /** Yakının genel uyarı ayarı (ADR-045); bilinmiyorsa `null`. */
+  reminderAlert: ReminderAlert | null;
   /** Verinin sunucudan okunduğu an (ISO); panelde "Son güncelleme". */
   fetchedAt: string;
 };
@@ -101,6 +103,8 @@ export type FamilySummary = {
   undeliveredIds: string[];
   /** Yakının telefonundaki hatırlatmalar ne zamana kadar kurulu; boş: bitmiyor. */
   remindersUntil: string | null;
+  /** Yakının genel uyarı ayarı (ADR-045); bilinmiyorsa `null`. */
+  reminderAlert: ReminderAlert | null;
   /** Verinin sunucudan okunduğu an (ISO). */
   fetchedAt: string;
 };
@@ -150,13 +154,16 @@ export class FamilyDashboardService {
         .filter((row) => isRecord(row) && row.delivered_at === null)
         .map((row) => String((row as { id: unknown }).id)),
       remindersUntil,
+      // Sunucuya `device_status.reminder_mode` eklenince okunacak (ADR-045, migration bekliyor).
+      reminderAlert: null,
       fetchedAt: now.toISOString(),
     };
   }
 
   /** Son okunan veriden verilen saate göre bugünün dozları ve durumları. */
   summarize(snapshot: FamilySnapshot, now: Date): FamilySummary {
-    const { medications, doseLogs, undeliveredIds, remindersUntil, fetchedAt } = snapshot;
+    const { medications, doseLogs, undeliveredIds, remindersUntil, reminderAlert, fetchedAt } =
+      snapshot;
     const doses = this.calculator.getTodayDoses(medications, doseLogs, now);
     const { taken, total } = this.calculator.progressOf(doses);
     return {
@@ -166,6 +173,7 @@ export class FamilyDashboardService {
       missed: doses.filter((dose) => dose.status === 'kacirildi'),
       undeliveredIds,
       remindersUntil,
+      reminderAlert,
       fetchedAt,
     };
   }

@@ -31,6 +31,7 @@ function medicationInput(name: string, time: string): NewMedication {
     stock: 30,
     lowStockThreshold: 5,
     markedLow: false,
+    reminder: 'general',
     photoSourceUri: null,
   };
 }

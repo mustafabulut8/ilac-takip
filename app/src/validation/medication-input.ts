@@ -106,6 +106,7 @@ export function toNewMedication(draft: MedicationDraft): NewMedication {
     stock: draft.stock,
     lowStockThreshold: draft.lowStockThreshold,
     markedLow: draft.markedLow,
+    reminder: draft.reminder,
     photoSourceUri: draft.photo,
   };
 }

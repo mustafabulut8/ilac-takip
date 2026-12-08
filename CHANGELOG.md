@@ -4,6 +4,14 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ## [Yayımlanmadı]
 
+### Bildirim tercihleri (ADR-045)
+
+- **Değişti:** Ayarlar > Bildirimler'de tek soru: "İlaç vaktinde nasıl uyarılmak istersiniz?" (Sesli uyarı, Normal bildirim sesi, Sessiz, Hatırlatma istemiyorum); sesli ve normal seste "Dinle". Türkçe/English yalnızca Sesli uyarıda. Önceki seçiminiz korunur.
+- **Eklendi:** "Uygulama açıkken sesli okuma" ve "30 dk sonra ikinci hatırlatma" anahtarları.
+- **Eklendi:** İlaç düzenlerken "Bu ilaç için: Genel ayar / Sessiz / Hatırlatma yok".
+- **Eklendi:** "Hatırlatma istemiyorum" seçilince onay; Sade modda büyük ve belirgin.
+- **Eklendi:** Aile Paneli'nde yakının kapattığı hatırlatmalar için uyarı (sunucu güncellemesinden sonra genel ayar da görünür).
+
 ### 5. parça: Tahlillerim (`feature/tur5-tahliller`)
 
 - **Eklendi:** Tahlil sonuçlarının fotoğrafları telefonda saklanıyor (yıl ve aya göre gruplu). Standart modda dördüncü sekme "Tahlillerim"; yıl, tür ve başlığa göre süzme var. Sade modda ana ekranın en altındaki "Tahlillerim" düğmesiyle açılıyor; yalnızca fotoğraf çekilip ekleniyor.

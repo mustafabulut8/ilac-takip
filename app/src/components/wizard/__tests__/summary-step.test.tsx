@@ -26,7 +26,7 @@ function renderStep(isEditing: boolean, reminder: MedicationReminder = 'general'
 
 const checked = (name: RegExp) => screen.getByRole('radio', { name }).props.accessibilityState;
 
-describe('SummaryStep: "Bu ilaç için" hatırlatma (ADR-044)', () => {
+describe('SummaryStep: "Bu ilaç için" hatırlatma (ADR-045)', () => {
   beforeEach(() => {
     mockSubject.value = null;
   });

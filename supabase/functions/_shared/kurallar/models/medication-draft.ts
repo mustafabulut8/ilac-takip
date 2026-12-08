@@ -6,6 +6,7 @@ import {
   type MedicationFormKind,
 } from './forms/index.ts';
 import type { Medication } from './medication.ts';
+import type { MedicationReminder } from './reminder-settings.ts';
 import type { Duration, MealTiming, Schedule } from './schedule.ts';
 
 /** Belirli gün sayısı seçildiğinde izin verilen aralık. */
@@ -32,6 +33,8 @@ export type MedicationDraft = {
   stock: number;
   lowStockThreshold: number | null;
   markedLow: boolean;
+  /** İlaç başına hatırlatma; yalnızca düzenlemede seçilir (ADR-045). */
+  reminder: MedicationReminder;
 };
 
 export const EMPTY_MEDICATION_DRAFT: MedicationDraft = {
@@ -49,6 +52,7 @@ export const EMPTY_MEDICATION_DRAFT: MedicationDraft = {
   stock: 30,
   lowStockThreshold: DEFAULT_LOW_STOCK_THRESHOLD,
   markedLow: false,
+  reminder: 'general',
 };
 
 /** Kayıtlı ilacı sihirbazda düzenlenebilir hale getirir. */
@@ -72,6 +76,7 @@ export function draftFromMedication(medication: Medication): MedicationDraft {
     stock: medication.stock,
     lowStockThreshold: medication.lowStockThreshold,
     markedLow: medication.markedLow,
+    reminder: medication.reminder ?? 'general',
   };
 }
 

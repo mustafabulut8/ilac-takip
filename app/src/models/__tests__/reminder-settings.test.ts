@@ -13,7 +13,7 @@ const settings = (overrides: Partial<ReminderSettings> = {}): ReminderSettings =
   ...overrides,
 });
 
-describe('Hatırlatma ayarları (ADR-044)', () => {
+describe('Hatırlatma ayarları (ADR-045)', () => {
   it('varsayılan: Sade modda sesli uyarı, Standart ve diğerlerinde normal bildirim sesi', () => {
     expect(defaultReminderSettings('sade')).toEqual({
       alert: 'voice',

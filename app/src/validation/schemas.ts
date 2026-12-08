@@ -3,6 +3,7 @@ import { z } from 'zod';
 // Tanım dosyalarından; toplama dosyası (@/models) yükleme sırasına bağımlı olmasın (v0.6.1).
 import { LAB_KINDS, type LabKind } from '@/models/lab-result';
 import { USER_ROLES, type UserRole } from '@/models/profile';
+import { MEDICATION_REMINDERS } from '@/models/reminder-settings';
 import { MEAL_TIMING_LABELS, type MealTiming } from '@/models/schedule';
 import { parseDate } from '@/utils/date';
 
@@ -26,6 +27,9 @@ export const userRoleSchema = z.lazy(() => z.enum(USER_ROLES as [UserRole, ...Us
 export const mealTimingSchema = z.lazy(() =>
   z.enum(Object.keys(MEAL_TIMING_LABELS) as [MealTiming, ...MealTiming[]]),
 );
+
+/** İlaç başına hatırlatma (ADR-045). */
+export const medicationReminderSchema = z.lazy(() => z.enum(MEDICATION_REMINDERS));
 
 export const labKindSchema = z.lazy(() => z.enum(LAB_KINDS as unknown as [LabKind, ...LabKind[]]));
 

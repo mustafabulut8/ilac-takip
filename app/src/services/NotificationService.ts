@@ -1,12 +1,12 @@
 import * as Notifications from 'expo-notifications';
 
 import { NotificationError } from '@/errors';
-import { soundFileOf, type Dose, type Medication, type NotificationSound } from '@/models';
+import type { Dose, Medication, SpeechLanguage } from '@/models';
 import { formatDate, parseDate } from '@/utils/date';
-import { logger } from '@/utils/logger';
 import { isValidTime } from '@/utils/time';
 
-import { reminderSoundOf, SOUND_CHANNELS } from './notification-sound';
+import { channelSpecs, reminderSoundOf } from './notification-sound';
+import { ReminderInputs } from './ReminderInputs';
 import type {
   Clock,
   ReminderContext,
@@ -17,7 +17,7 @@ import type {
 import {
   ReminderPlanner,
   type Reminder,
-  type PlanOptions,
+  type DeliveredAlert,
   type ReminderContent,
   type ReminderTrigger,
 } from './ReminderPlanner';
@@ -55,6 +55,8 @@ export class NotificationService implements ReminderScheduler, DoseReminders {
   private static readonly TEST_DELAY_SECONDS = 60;
   private static readonly TEST_ID_PREFIX = 'test-';
   private static readonly SNOOZE_ID_PREFIX = 'ertele-';
+  /** Ayarlar'daki "Dinle": seçilen uyarının örnek bildirimi (ADR-045). */
+  private static readonly PREVIEW_ID_PREFIX = 'onizleme-';
   static readonly SNOOZE_MINUTES = 10;
 
   private readonly api: NotificationsApi;
@@ -67,7 +69,8 @@ export class NotificationService implements ReminderScheduler, DoseReminders {
 
   private coverageListener?: (remindersUntil: Date | null) => void;
 
-  private readonly context?: ReminderContext;
+  /** Planın telefondan okunan girdileri (doz kayıtları ve ayar). */
+  private readonly inputs: ReminderInputs;
 
   /**
    * `context` verilmezse (aile telefonu, eski testler) plan doz kayıtlarını bilmez; ikinci
@@ -77,7 +80,7 @@ export class NotificationService implements ReminderScheduler, DoseReminders {
     this.api = api;
     this.platform = platform;
     this.now = now;
-    this.context = context;
+    this.inputs = new ReminderInputs(context);
   }
 
   /** Belirleyici kimlik: aynı doz yeniden ertelenirse bildirim çoğalmaz. */
@@ -95,15 +98,15 @@ export class NotificationService implements ReminderScheduler, DoseReminders {
 
   /**
    * Uygulama açıkken de bildirimin görünmesini sağlar; açılışta bir kez çağrılır. Doz
-   * bildirimi o anda sesli okunacaksa (Türkçe veya İngilizce ses) bildirim sesi çalmaz;
-   * ikisi üst üste binmesin (ADR-039).
+   * bildirimi o anda sesli okunacaksa ("Uygulama açıkken sesli okuma") bildirim sesi
+   * çalmaz; ikisi üst üste binmesin (ADR-039, ADR-045).
    */
   configure() {
     this.api.setNotificationHandler({
       handleNotification: async (notification) => {
         const spoken =
           NotificationService.arrivalOf(notification) !== null &&
-          (await this.currentSound()) !== 'default';
+          ((await this.inputs.settings())?.speakWhenOpen ?? false);
         return {
           shouldShowBanner: true,
           shouldShowList: true,
@@ -180,7 +183,7 @@ export class NotificationService implements ReminderScheduler, DoseReminders {
       await this.ensureChannel();
       const scheduled = await this.api.getAllScheduledNotificationsAsync();
       const scheduledIds = new Set(scheduled.map((request) => request.identifier));
-      const { options, sound } = await this.planInputs();
+      const { options, language } = await this.inputs.plan();
       const { reminders: expected, remindersUntil } = this.planner.planWithCoverage(
         medications,
         this.now(),
@@ -197,7 +200,9 @@ export class NotificationService implements ReminderScheduler, DoseReminders {
       await Promise.all(
         expected
           .filter(({ identifier }) => !scheduledIds.has(identifier) || !keep(identifier))
-          .map((reminder) => this.api.scheduleNotificationAsync(this.requestOf(reminder, sound))),
+          .map((reminder) =>
+            this.api.scheduleNotificationAsync(this.requestOf(reminder, language)),
+          ),
       );
       this.coverageListener?.(remindersUntil);
     } catch (error) {
@@ -219,7 +224,7 @@ export class NotificationService implements ReminderScheduler, DoseReminders {
     try {
       await this.scheduleAfter(
         NotificationService.snoozeId(medication.id, date, time),
-        this.planner.doseContent(medication, time, date),
+        this.planner.doseContent(medication, time, date, await this.inputs.alertFor(medication)),
         NotificationService.SNOOZE_MINUTES * 60,
       );
     } catch (error) {
@@ -237,9 +242,24 @@ export class NotificationService implements ReminderScheduler, DoseReminders {
   async scheduleTest({ medication, time }: Dose) {
     await this.scheduleAfter(
       `${NotificationService.TEST_ID_PREFIX}${this.now().getTime()}`,
-      this.planner.doseContent(medication, time),
+      this.planner.doseContent(medication, time, undefined, await this.inputs.alertFor(medication)),
       NotificationService.TEST_DELAY_SECONDS,
     );
+  }
+
+  /**
+   * "Dinle" (Ayarlar > Bildirimler): seçilecek uyarının sesiyle hemen gelen örnek bildirim.
+   * Gerçek bildirim sesi yalnızca bildirimle çalınabildiği için önizleme de bildirimdir.
+   */
+  async preview(alert: DeliveredAlert, language: SpeechLanguage) {
+    if (!(await this.hasPermission())) {
+      throw new NotificationError(
+        'Bildirim izni yok',
+        'Dinlemek için bildirim izni gerekiyor. Önce bildirimlere izin verin.',
+      );
+    }
+    const id = `${NotificationService.PREVIEW_ID_PREFIX}${this.now().getTime()}`;
+    await this.scheduleAfter(id, this.planner.previewContent(alert), 1, language);
   }
 
   /**
@@ -304,10 +324,10 @@ export class NotificationService implements ReminderScheduler, DoseReminders {
   /** Android 13 izin penceresi kanal olmadan çıkmaz; kanal ayarları sonradan değiştirilemez. */
   /** Planlayıcının hatırlatmasını bildirim kütüphanesinin isteğine çevirir (Adapter). */
   private requestOf(
-    { identifier, content: { kind, ...content }, trigger }: Reminder,
-    sound: NotificationSound,
+    { identifier, content: { kind: _kind, alert, ...content }, trigger }: Reminder,
+    language: SpeechLanguage,
   ): Notifications.NotificationRequestInput {
-    const audio = reminderSoundOf({ kind }, sound);
+    const audio = reminderSoundOf(alert, language);
     return {
       identifier,
       content: { ...content, sound: audio.sound },
@@ -315,11 +335,17 @@ export class NotificationService implements ReminderScheduler, DoseReminders {
     };
   }
 
-  /** Erteleme ve test: seçilen sesle, `seconds` sonra bir kez gelen bildirim. */
-  private async scheduleAfter(identifier: string, content: ReminderContent, seconds: number) {
+  /** Erteleme, test ve önizleme: bildirimin uyarısıyla, `seconds` sonra bir kez gelir. */
+  private async scheduleAfter(
+    identifier: string,
+    content: ReminderContent,
+    seconds: number,
+    language?: SpeechLanguage,
+  ) {
     await this.ensureChannel();
-    const { kind, ...rest } = content;
-    const audio = reminderSoundOf({ kind }, await this.currentSound());
+    const { kind: _kind, alert, ...rest } = content;
+    const spoken = language ?? (await this.inputs.settings())?.language ?? 'tr';
+    const audio = reminderSoundOf(alert, spoken);
     await this.api.scheduleNotificationAsync({
       identifier,
       content: { ...rest, sound: audio.sound },
@@ -354,53 +380,24 @@ export class NotificationService implements ReminderScheduler, DoseReminders {
 
   private async ensureChannel() {
     if (this.platform !== 'android') return;
-    for (const sound of ['default', 'tr', 'en'] as const) {
-      const { id, name } = SOUND_CHANNELS[sound];
-      const file = soundFileOf(sound);
+    for (const { id, name, sound, silent } of channelSpecs()) {
       await this.api.setNotificationChannelAsync(id, {
         name,
         importance: Notifications.AndroidImportance.MAX,
-        vibrationPattern: [0, 500, 250, 500],
         lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
-        ...(file && { sound: file }),
+        // Sessiz kanal: ses de titreşim de yok; mesaj yine ekranda görünür.
+        ...(silent ? { enableVibrate: false } : { vibrationPattern: [0, 500, 250, 500] }),
+        ...(sound !== undefined && { sound }),
       });
     }
   }
 
-  /** Tek seferlik bildirimler eşitlemede silinmez. */
-  /** Kayıtlar ve ayar; okunamazsa plan onlarsız kurulur (ilk hatırlatmalar yine kurulur). */
-  private async planInputs(): Promise<{
-    options: PlanOptions | undefined;
-    sound: NotificationSound;
-  }> {
-    if (!this.context) return { options: undefined, sound: 'default' };
-    try {
-      const [doseLogs, { secondReminder, sound }] = await Promise.all([
-        this.context.doseLogs(),
-        this.context.settings(),
-      ]);
-      return { options: { doseLogs, secondReminder }, sound };
-    } catch (error) {
-      logger.warn('Doz kayıtları veya ayarlar okunamadı; ikinci hatırlatma kurulmadı:', error);
-      return { options: undefined, sound: 'default' };
-    }
-  }
-
-  /** Seçilen ses; ayar bilinmiyorsa (aile telefonu, okuma hatası) standart ses. */
-  private async currentSound(): Promise<NotificationSound> {
-    if (!this.context) return 'default';
-    try {
-      return (await this.context.settings()).sound;
-    } catch (error) {
-      logger.warn('Bildirim sesi okunamadı; standart ses kullanıldı:', error);
-      return 'default';
-    }
-  }
-
+  /** Tek seferlik bildirimler (test, erteleme, önizleme) eşitlemede silinmez. */
   private isOneOff(id: string) {
     return (
       id.startsWith(NotificationService.TEST_ID_PREFIX) ||
-      id.startsWith(NotificationService.SNOOZE_ID_PREFIX)
+      id.startsWith(NotificationService.SNOOZE_ID_PREFIX) ||
+      id.startsWith(NotificationService.PREVIEW_ID_PREFIX)
     );
   }
 }

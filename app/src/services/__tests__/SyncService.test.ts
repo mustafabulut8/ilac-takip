@@ -184,7 +184,7 @@ describe('SyncService: alma (pull) ve hatırlatmalar', () => {
     expect((await localItems())[0]?.name).toBe('Yeni');
   });
 
-  it('hatırlatma ayarı olmayan sunucu satırı telefondaki ilaç ayarını ezmez (ADR-044)', async () => {
+  it('hatırlatma ayarı olmayan sunucu satırı telefondaki ilaç ayarını ezmez (ADR-045)', async () => {
     const mine = makeMedication({ reminder: 'off', updatedAt: at(0) });
     const { rows, sync, localItems } = await setup([mine]);
     const { reminder: _reminder, ...row } = toMedicationRow(

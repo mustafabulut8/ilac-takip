@@ -181,7 +181,7 @@ describe('Aile Paneli', () => {
     expect(screen.getByText(/^Annem telefonundaki hatırlatmalar yakında bitiyor/)).toBeTruthy();
   });
 
-  it('yakın hatırlatmaları kapattıysa kartında uyarı görünür (ADR-044)', async () => {
+  it('yakın hatırlatmaları kapattıysa kartında uyarı görünür (ADR-045)', async () => {
     const off = person('fatma', 'Fatma Bulut', 'Annem', {
       ...(fatma.summary as object),
       reminderAlert: 'off',

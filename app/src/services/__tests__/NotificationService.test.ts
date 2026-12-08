@@ -124,7 +124,7 @@ describe('NotificationService planlama', () => {
     const ios = fakeApi();
     await new NotificationService(android, 'android', FIXED_NOW).requestPermission();
     await new NotificationService(ios, 'ios', FIXED_NOW).requestPermission();
-    // Standart, Türkçe, İngilizce ses ve sessiz için birer kanal (ADR-039, ADR-044).
+    // Standart, Türkçe, İngilizce ses ve sessiz için birer kanal (ADR-039, ADR-045).
     expect(android.setNotificationChannelAsync).toHaveBeenCalledTimes(4);
     expect(ios.setNotificationChannelAsync).not.toHaveBeenCalled();
   });
@@ -442,7 +442,7 @@ describe('NotificationService bildirim içeriği ve plan (karakterizasyon)', () 
   });
 });
 
-describe('NotificationService bildirim sesi (ADR-039, ADR-044)', () => {
+describe('NotificationService bildirim sesi (ADR-039, ADR-045)', () => {
   const VOICE_TR: ReminderSettings = {
     alert: 'voice',
     language: 'tr',

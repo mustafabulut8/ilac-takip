@@ -8,7 +8,10 @@ const STANDART = defaultReminderSettings('standart');
 
 function setup() {
   const memory = new MemoryKeyValueStore();
-  const reminders = { sync: jest.fn().mockResolvedValue(undefined) };
+  const reminders = {
+    sync: jest.fn().mockResolvedValue(undefined),
+    preview: jest.fn().mockResolvedValue(undefined),
+  };
   const store = new ReminderSettingsStore(memory, async () => STANDART);
   const service = new ReminderSettingsService(store, reminders);
   return { memory, reminders, service };

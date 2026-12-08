@@ -55,7 +55,7 @@ jest.mock('react-native-safe-area-context', () => ({
 
 const checked = (name: RegExp) => screen.getByRole('radio', { name }).props.accessibilityState;
 
-describe('Bildirim ayarları (hasta, ADR-044)', () => {
+describe('Bildirim ayarları (hasta, ADR-045)', () => {
   beforeEach(() => {
     mockRole.role = 'standart';
     mockPermission.missing = false;

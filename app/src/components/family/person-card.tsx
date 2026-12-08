@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import type { FamilyPerson } from '@/hooks/useFamilyDashboard';
 import { doseTimingLabel, type Dose, type UserRole } from '@/models';
-import { initialsOf, reminderWarningOf } from '@/utils/family';
+import { initialsOf, reminderOffWarningOf, reminderWarningOf } from '@/utils/family';
 
 import { AppText } from '../app-text';
 import { Banner } from '../banner';
@@ -125,8 +125,14 @@ function SummaryBody({ person, now }: { person: FamilyPerson; now: Date }) {
     return <AppText color={Colors.danger}>Bilgiler alınamadı. Biraz sonra tekrar deneyin.</AppText>;
   }
   const warning = reminderWarningOf(summary.remindersUntil, person.link.relationLabel, now);
+  const off = reminderOffWarningOf(
+    summary.reminderAlert ?? null,
+    summary.medications,
+    person.link.relationLabel,
+  );
   return (
     <>
+      {off && <Banner tone="warning" icon="bell" title={off} />}
       {warning && <Banner tone="warning" icon="bell" title={warning} />}
       <Progress {...summary.progress} />
       {summary.doses.length === 0 && (

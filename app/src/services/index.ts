@@ -6,7 +6,9 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { isSupabaseConfigured } from '@/config';
+import { defaultReminderSettings } from '@/models';
 import { createId } from '@/utils/id';
+import { logger } from '@/utils/logger';
 
 import { AccountSession } from './AccountSession';
 import { AuthService } from './AuthService';
@@ -109,7 +111,18 @@ const photoStorage = new SupabasePhotoStorage(supabase, (uri) => new File(uri).a
 const photoSync = new PhotoSync(photoStorage, photoService, systemClock);
 /** Sunucudaki fotoğrafların imzalı adresleri (önbellekli). */
 export const photoUrls = new PhotoUrls(photoStorage, systemClock);
-const reminderSettingsStore = new ReminderSettingsStore(userStore);
+const profileCache = new ProfileCache(AsyncStorage);
+/** Kayıt yoksa ayar rolüne göre (Sade: sesli uyarı, diğerleri: normal ses; ADR-045). */
+const reminderSettingsStore = new ReminderSettingsStore(userStore, async () => {
+  try {
+    const userId = (await authService.getSession())?.user.id;
+    const profile = userId ? await profileCache.read(userId) : null;
+    return defaultReminderSettings(profile?.role);
+  } catch (error) {
+    logger.warn('Rol okunamadı; normal bildirim sesi varsayıldı:', error);
+    return defaultReminderSettings(null);
+  }
+});
 // Plan doz kayıtlarını telefondan okur: onaylanan dozun ikinci hatırlatması kurulmaz (ADR-031).
 export const notificationService = new NotificationService(
   Notifications,
@@ -279,7 +292,7 @@ function deviceTimeZone(): string | null {
 export const authService = new AuthService(
   supabase.auth,
   new ProfileRepository(supabase),
-  new ProfileCache(AsyncStorage),
+  profileCache,
   isSupabaseConfigured(),
   deviceTimeZone,
 );

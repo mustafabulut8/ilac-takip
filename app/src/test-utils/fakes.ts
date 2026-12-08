@@ -132,6 +132,7 @@ export function makeMedication(overrides: Partial<Medication> = {}): Medication 
     pastPlans: [],
     updatedAt: new Date(2026, 0, 1, 0, 0).toISOString(),
     photoPath: '',
+    reminder: 'general',
     ...overrides,
   };
 }

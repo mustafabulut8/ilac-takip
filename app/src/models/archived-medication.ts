@@ -37,6 +37,7 @@ function placeholderOf(medicationId: string, firstLog: DoseLog): Medication {
   return {
     id: medicationId,
     name: DELETED_MEDICATION_NAME,
+    reminder: 'general',
     // Adı zaten silindiğini söyler; "(silindi)" eklenmez.
     dose: '',
     photoFile: '',

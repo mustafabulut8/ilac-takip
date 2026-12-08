@@ -19,6 +19,7 @@ import {
   instantSchema,
   matches,
   mealTimingSchema,
+  medicationReminderSchema,
   nonEmptyTextSchema,
   timeSchema,
   weekdaySchema,
@@ -139,6 +140,7 @@ const medicationRecordSchema = z.looseObject({
   pastPlans: z.unknown().optional(),
   updatedAt: z.unknown().optional(),
   photoPath: z.string().catch(''),
+  reminder: medicationReminderSchema.catch('general'),
 });
 
 const doseLogRecordSchema = z.looseObject({

@@ -1,4 +1,11 @@
-import { isSkipped, type Dose, type DoseLog, type Medication } from '@/models';
+import {
+  doseAlertOf,
+  isSkipped,
+  type Dose,
+  type DoseLog,
+  type Medication,
+  type ReminderAlert,
+} from '@/models';
 import { addDays, atTime, formatDate, parseDate } from '@/utils/date';
 import { logger } from '@/utils/logger';
 import { isScheduledOn, lastDayOf } from '@/utils/schedule';
@@ -25,6 +32,8 @@ export type PlanOptions = {
   doseLogs: DoseLog[];
   /** Ayarlar > Bildirimler > "İkinci hatırlatma" (ADR-031). */
   secondReminder: boolean;
+  /** Genel uyarı türü (ADR-045); verilmezse normal bildirim sesi. */
+  alert?: ReminderAlert;
 };
 
 /**
@@ -50,7 +59,15 @@ export type ReminderContent = {
    * (ADR-039).
    */
   kind: 'dose' | 'info';
+  /**
+   * Bildirimin uyarısı (ADR-045): sesli, normal ses ya da sessiz. Doz hatırlatmasında
+   * genel ayar ile ilaç ayarından (`doseAlertOf`), bilgide yalnızca genel ayardan gelir.
+   */
+  alert: DeliveredAlert;
 };
+
+/** Kurulan bildirimin uyarısı; "kapalı" olan hiç kurulmaz. */
+export type DeliveredAlert = Exclude<ReminderAlert, 'off'>;
 
 /**
  * Bildirimin ne zaman geleceği. Bildirim kütüphanesinden bağımsızdır; cihaza kurarken
@@ -91,15 +108,30 @@ export class ReminderPlanner {
     return `${medicationId}-${time}`;
   }
 
-  /** Doz bildiriminin başlığı, metni ve dokunulunca açılacak doz. */
-  doseContent(medication: Medication, time: string, date?: string): ReminderContent {
+  /**
+   * Doz bildiriminin başlığı, metni ve dokunulunca açılacak doz. `alert` verilmezse
+   * (erteleme, test) gönderen taraf ilacın etkin uyarısını sonradan yazar.
+   */
+  doseContent(
+    medication: Medication,
+    time: string,
+    date?: string,
+    alert: DeliveredAlert = 'sound',
+  ): ReminderContent {
     const data: DoseNotificationData = { medicationId: medication.id, time, ...(date && { date }) };
     return {
       title: `İlaç saati: ${medication.name}`,
       body: `${time} dozunuz: ${medication.dose}. Onaylamak için dokunun.`,
       data,
       kind: 'dose',
+      alert,
     };
+  }
+
+  /** Ayarlar'daki "Dinle" için örnek bildirim (ADR-045); dokununca doz açılmaz. */
+  previewContent(alert: DeliveredAlert): ReminderContent {
+    const body = 'İlaç vaktinde bildirim böyle gelir.';
+    return { title: 'Örnek hatırlatma', body, data: {}, kind: 'dose', alert };
   }
 
   /**
@@ -122,6 +154,14 @@ export class ReminderPlanner {
     now: Date,
     options: PlanOptions = WITHOUT_LOGS,
   ): { reminders: Reminder[]; remindersUntil: Date | null } {
+    const general = options.alert ?? 'sound';
+    // "Hatırlatma istemiyorum": hiçbir bildirim, "Tekrar almayın" da (ADR-045).
+    if (general === 'off') return { reminders: [], remindersUntil: null };
+    // Hatırlatması kapalı ilaçlar plana ve 60'lık bütçeye girmez; erken alınan dozun
+    // "Tekrar almayın" bilgisi ilaç ayarından etkilenmez.
+    const reminded = medications.filter(
+      (medication) => doseAlertOf({ alert: general }, medication.reminder) !== 'off',
+    );
     const today = this.doses.getDosesOn(now, medications, options.doseLogs, now);
     // Bugün saati gelmeden kaydedilen (erken alınan veya önceden atlanan) dozlar.
     const settledEarly = today.filter(
@@ -130,26 +170,50 @@ export class ReminderPlanner {
     const settledKeys = new Set(settledEarly.map((dose) => keyOf(dose.medication.id, dose.time)));
 
     const fixed = [
-      ...medications
+      ...reminded
         .filter((medication) => medication.duration.kind === 'continuous')
         .flatMap((medication) =>
           medication.times
             .filter((time) => !settledKeys.has(keyOf(medication.id, time)))
             .flatMap((time) => this.repeatingReminders(medication, time)),
         ),
-      ...settledEarly.flatMap((dose) => this.dontRepeatReminder(dose, options.doseLogs)),
+      ...settledEarly.flatMap((dose) => this.dontRepeatReminder(dose, options.doseLogs, general)),
     ];
     const dated = [
-      ...medications
+      ...reminded
         .filter((medication) => medication.duration.kind === 'days')
         .flatMap((medication) => this.datedReminders(medication, now))
         .filter((reminder) => !this.isLoggedReminder(reminder, options.doseLogs)),
       ...settledEarly
+        .filter((dose) => reminded.includes(dose.medication))
         .filter((dose) => dose.medication.duration.kind === 'continuous')
         .flatMap((dose) => this.replacementReminders(dose.medication, dose.time, now)),
     ].sort((a, b) => (a.at?.getTime() ?? 0) - (b.at?.getTime() ?? 0));
-    const seconds = options.secondReminder ? this.secondReminders(medications, now, options) : [];
-    return this.withinBudget(fixed, dated, seconds, now);
+    const seconds = options.secondReminder ? this.secondReminders(reminded, now, options) : [];
+    return this.withinBudget(
+      this.withAlerts(fixed, medications, general),
+      this.withAlerts(dated, medications, general),
+      this.withAlerts(seconds, medications, general),
+      now,
+    );
+  }
+
+  /** Doz hatırlatmasına ilacın etkin uyarısını yazar; bilgi bildirimi kendi uyarısını taşır. */
+  private withAlerts(
+    reminders: Reminder[],
+    medications: Medication[],
+    general: DeliveredAlert,
+  ): Reminder[] {
+    return reminders.map((reminder) => {
+      const { data, kind } = reminder.content;
+      if (kind !== 'dose' || !('medicationId' in data)) return reminder;
+      const medication = medications.find((item) => item.id === data.medicationId);
+      const alert = doseAlertOf({ alert: general }, medication?.reminder);
+      return {
+        ...reminder,
+        content: { ...reminder.content, alert: alert === 'off' ? 'silent' : alert },
+      };
+    });
   }
 
   /**
@@ -189,7 +253,7 @@ export class ReminderPlanner {
   }
 
   /** Erken alınan dozun saatinde: "… dozunu 06:30'da aldınız. Tekrar almayın." */
-  private dontRepeatReminder(dose: Dose, doseLogs: DoseLog[]): Reminder[] {
+  private dontRepeatReminder(dose: Dose, doseLogs: DoseLog[], general: DeliveredAlert): Reminder[] {
     const log = doseLogs.find(
       (item) => item.id === this.doses.logIdOf(dose.medication.id, dose.date, dose.time),
     );
@@ -206,6 +270,8 @@ export class ReminderPlanner {
           body: `${name} dozunu ${taken} aldınız. Tekrar almayın.`,
           data: {},
           kind: 'info',
+          // "İlaç vakti" demez: genel ayar sessiz değilse telefonun sesi (ADR-039).
+          alert: general === 'silent' ? 'silent' : 'sound',
         },
         trigger: { kind: 'date', date: at },
         at,
@@ -246,6 +312,7 @@ export class ReminderPlanner {
         body: `${time} dozunuz henüz alınmadı. Onaylamak için dokunun.`,
         data: { medicationId: medication.id, time, date },
         kind: 'dose',
+        alert: 'sound',
       },
       trigger: { kind: 'date', date: at },
       at,
