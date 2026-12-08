@@ -71,7 +71,7 @@ app/src/
 │   ├── primary-button, secondary-button (ortak gövde: button-base), icon-button
 │   ├── option-card, chip-group, number-stepper, time-stepper
 │   ├── family/               # PersonCard, MissedAlert, RecentAlerts (Aile Paneli)
-│   ├── report/               # AdherenceReportView, DateStepper (PDF raporu)
+│   ├── report/               # AdherenceReportView (PDF raporu; tarih ortak DateField ile)
 │   ├── status-chip, progress-ring, medication-photo, needs-internet
 │   └── dose-card, dose-prompt, dose-done, medication-card, week-days, settings-row, ...
 ├── hooks/                    # useMedications, useTodayDoses, useMedicationWizard, ...
@@ -161,7 +161,7 @@ Bağımlılık yönü tek yönlüdür: üst katman alttakini bilir, alttaki üst
 | `useNotificationPermission`                        | `NotificationService` izin metotları                                           | Bugün, Ayarlar                            |
 | `useDoseNotificationTaps`                          | `NotificationService.subscribeToDoseTaps`                                      | `_layout.tsx`                             |
 | `useLabResults`, `useLabLibrary`                   | context → `LabResultService`; yıl/ay gruplama, süzme (`utils/lab-library`)     | Tahlillerim, `LabCard`                    |
-| `useLabForm`, `useLabPagePicker`                   | `LabResultService.add/update` (doğrulama serviste); kamera, galeri, dosya      | Tahlil ekleme ve düzenleme                |
+| `useLabForm`, `useLabPagePicker`                   | `LabResultService.add/update` (doğrulama serviste); kamera, galeri, dosya      | Ortak `LabForm` (bütün tahlil ekranları)  |
 | `useLabDetail`                                     | `LabResultService.moveFile/removeFile/remove`                                  | Tahlil detayı                             |
 | `useLabFileUri`, `useLabFileActions`               | `LabFileLocator.uriOf` (telefon, yoksa imzalı adres), paylaşma ve PDF          | Sayfa görüntüleme, paylaş                 |
 

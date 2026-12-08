@@ -2,14 +2,18 @@ import { router } from 'expo-router';
 
 import { useLabForm } from '@/hooks/useLabForm';
 
-import { FieldError } from '../form/field-error';
 import { FormScreen } from '../form-screen';
-import { PrimaryButton } from '../primary-button';
-import { LabInfoFields } from './lab-info-fields';
+import { LabForm } from './lab-form';
 import { LabNotFound } from './lab-not-found';
 
-/** Tahlilin bilgilerini düzenleme; sayfalar detay ekranında yönetilir. */
-export function LabEditScreen({ id }: { id: string }) {
+type LabEditScreenProps = {
+  id: string;
+  /** Sade mod: aynı form, büyük yazı ve yalnızca tarih. */
+  simple?: boolean;
+};
+
+/** Tahlilin bilgilerini düzenleme (ortak `LabForm`); sayfalar detay ekranında yönetilir. */
+export function LabEditScreen({ id, simple }: LabEditScreenProps) {
   const form = useLabForm({ kind: 'edit', id });
   if (!form.exists) return <LabNotFound />;
 
@@ -19,21 +23,7 @@ export function LabEditScreen({ id }: { id: string }) {
 
   return (
     <FormScreen title="Bilgileri düzenle">
-      <LabInfoFields
-        draft={form.draft}
-        errors={form.fieldErrors}
-        titleSuggestion={form.titleSuggestion}
-        onChange={form.setField}
-        onToggleKind={form.toggleKind}
-        date={{ text: form.dateText, onChange: form.setDateText, onToday: form.setToday }}
-      />
-      <FieldError message={form.error} />
-      <PrimaryButton
-        label={form.busy ? 'Kaydediliyor…' : 'Kaydet'}
-        icon="check"
-        disabled={form.busy}
-        onPress={save}
-      />
+      <LabForm form={form} simple={simple} onSave={save} />
     </FormScreen>
   );
 }

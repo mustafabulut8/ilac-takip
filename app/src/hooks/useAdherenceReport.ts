@@ -1,14 +1,14 @@
 import { useState } from 'react';
 
 import { userMessageOf } from '@/errors';
-import type { ReportPeriod } from '@/models';
 import { adherenceReports, familyReportData, reportExporter } from '@/services';
 import { logger } from '@/utils/logger';
 import { reportHtml } from '@/utils/report-html';
-import { periodError, presetPeriod, type ReportPreset, shiftDay } from '@/utils/report-period';
+import { presetPeriod, type ReportPreset } from '@/utils/report-period';
 
 import { useAuth } from './useAuth';
 import { useCareSubject } from './useCareSubject';
+import { useCustomPeriod } from './useCustomPeriod';
 import { useMedications } from './useMedications';
 import { useNow } from './useNow';
 
@@ -27,25 +27,22 @@ export function useAdherenceReport() {
   const own = useMedications();
   const now = useNow();
   const [choice, setChoice] = useState<ReportChoice>('month');
-  const [custom, setCustom] = useState<ReportPeriod>(() => presetPeriod('month', now));
+  const custom = useCustomPeriod(now);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const period = choice === 'custom' ? custom : presetPeriod(choice, now);
-  const invalid = choice === 'custom' ? periodError(custom, now) : null;
+  const isCustom = choice === 'custom';
+  const period = isCustom ? custom.period : presetPeriod(choice, now);
+  const canCreate = !busy && (!isCustom || custom.valid);
 
   const choose = (next: ReportChoice) => {
     setError(null);
-    // Özel seçilince o an görünen dönemden başlanır.
-    if (next === 'custom' && choice !== 'custom') setCustom(period);
+    if (next === 'custom' && !isCustom) custom.startFrom(period);
     setChoice(next);
   };
 
-  const shift = (edge: keyof ReportPeriod, unit: 'day' | 'month', amount: number) =>
-    setCustom((current) => ({ ...current, [edge]: shiftDay(current[edge], unit, amount) }));
-
   const create = async () => {
-    if (busy || invalid) return;
+    if (!canCreate) return;
     setBusy(true);
     setError(null);
     try {
@@ -67,5 +64,16 @@ export function useAdherenceReport() {
     }
   };
 
-  return { choice, choose, period, periodError: invalid, shift, create, busy, error };
+  return {
+    choice,
+    choose,
+    period,
+    /** Özel dönemin başlangıç ve bitiş alanları (`DateField`). */
+    custom: custom.fields,
+    periodError: isCustom ? custom.error : null,
+    canCreate,
+    create,
+    busy,
+    error,
+  };
 }

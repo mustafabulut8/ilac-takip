@@ -2,6 +2,7 @@ import { LAB_TEXT_LIMITS, MAX_LAB_FILES, type LabResultDraft } from '@/models';
 import { formatDate } from '@/utils/date';
 import { fromDateInput } from '@/utils/date-input';
 
+import { dateInputError } from './date-input';
 import { dayTextSchema, labKindSchema, matches } from './schemas';
 
 type LabField = keyof LabResultDraft;
@@ -22,13 +23,9 @@ function validateKinds(kinds: readonly string[]) {
 
 /** Yazılan tahlil tarihi (GG.AA.YYYY) için Türkçe uyarı; geçerliyse undefined. */
 export function validateDateInput(text: string, today: Date): string | undefined {
-  if (!/^\d{2}\.\d{2}\.\d{4}$/.test(text)) {
-    return 'Tarihi gün, ay ve yıl olarak yazın. Örneğin: 07.12.2026';
-  }
-  const day = fromDateInput(text);
-  if (!day) return 'Bu tarih takvimde yok. Gün ve ayı kontrol edin.';
-  if (day < '1900-01-01') return 'Yıl 1900 ya da sonrası olmalı.';
-  return validateTakenOn(day, today);
+  const typed = dateInputError(text);
+  if (typed) return typed;
+  return validateTakenOn(fromDateInput(text) ?? '', today);
 }
 
 function tooLong(value: string, limit: number, label: string) {

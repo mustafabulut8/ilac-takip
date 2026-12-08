@@ -23,14 +23,3 @@ export function periodError(period: ReportPeriod, now: Date): string | null {
   if (addDays(from, MAX_DAYS) <= to) return 'Rapor en fazla 1 yıllık olabilir.';
   return null;
 }
-
-/** Özel dönem adımlayıcısı: tarihi gün veya ay kadar kaydırır; ay sonu taşmaz (31 Mart − 1 ay = 28 Şubat). */
-export function shiftDay(date: string, unit: 'day' | 'month', amount: number): string {
-  const day = parseDate(date);
-  if (!day) return date;
-  if (unit === 'day') return formatDate(addDays(day, amount));
-  const lastOfTarget = new Date(day.getFullYear(), day.getMonth() + amount + 1, 0).getDate();
-  return formatDate(
-    new Date(day.getFullYear(), day.getMonth() + amount, Math.min(day.getDate(), lastOfTarget)),
-  );
-}

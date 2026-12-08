@@ -8,10 +8,10 @@ import { useCareSubject } from '@/hooks/useCareSubject';
 import { formatDayMonthYear, parseDate } from '@/utils/date';
 
 import { AppText } from '../app-text';
+import { DateField } from '../form/date-field';
 import { OptionCard } from '../option-card';
 import { PrimaryButton } from '../primary-button';
 import { ScreenHeader } from '../screen-header';
-import { DateStepper } from './date-stepper';
 
 const CHOICES: { value: ReportChoice; label: string }[] = [
   { value: 'week', label: 'Son 7 gün' },
@@ -60,18 +60,8 @@ export function AdherenceReportView() {
         </View>
         {report.choice === 'custom' && (
           <>
-            <DateStepper
-              title="Başlangıç"
-              accusative="Başlangıcı"
-              date={report.period.from}
-              onShift={(unit, amount) => report.shift('from', unit, amount)}
-            />
-            <DateStepper
-              title="Bitiş"
-              accusative="Bitişi"
-              date={report.period.to}
-              onShift={(unit, amount) => report.shift('to', unit, amount)}
-            />
+            <DateField label="Başlangıç tarihi" {...report.custom.from} />
+            <DateField label="Bitiş tarihi" {...report.custom.to} />
           </>
         )}
         {(report.periodError ?? report.error) && (
@@ -82,7 +72,7 @@ export function AdherenceReportView() {
         <PrimaryButton
           label={report.busy ? 'Rapor hazırlanıyor' : 'PDF oluştur ve paylaş'}
           icon="share"
-          disabled={report.busy || !!report.periodError}
+          disabled={!report.canCreate}
           onPress={report.create}
         />
       </ScrollView>

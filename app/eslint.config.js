@@ -62,6 +62,41 @@ module.exports = defineConfig([
     },
   },
   {
+    // Tek tarih alanı: tarih her yerde ortak DateField ile rakamla yazılır (ADR-041). Eski
+    // gün/ay düğmeli adımlayıcı, tahlile özel alan ve takvim seçicileri geri gelemez.
+    // Kuralı src/__tests__/date-field-rule.test.ts kilitler.
+    files: ['src/**/*.ts', 'src/**/*.tsx'],
+    ignores: ['**/__tests__/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '**/date-stepper',
+                '**/lab-date-field',
+                '@react-native-community/datetimepicker',
+                'react-native-date-picker',
+                'react-native-modal-datetime-picker',
+                'react-native-calendars',
+              ],
+              message: 'Tarih yalnızca ortak DateField ile yazılır (components/form/date-field).',
+            },
+          ],
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            ':matches(FunctionDeclaration, VariableDeclarator, ClassDeclaration)[id.name=/^(DateStepper|LabDateField|DatePicker|DateTimePicker|Calendar)$/]',
+          message: 'Yeni tarih bileşeni yazılmaz; ortak DateField kullanılır.',
+        },
+      ],
+    },
+  },
+  {
     // Testlerde describe blokları doğal olarak uzundur; satır sınırları uygulanmaz.
     files: ['**/__tests__/**', 'jest.setup.ts'],
     rules: {

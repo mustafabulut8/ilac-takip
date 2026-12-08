@@ -120,15 +120,15 @@ describe('useLabForm (ekleme)', () => {
 
   it('tarih yazılır: noktalar kendiliğinden, geçerliyse taslağa geçer; "Bugün" geri getirir', async () => {
     const { result } = await loaded(() => useLabForm({ kind: 'add' }));
-    expect(result.current.dateText).toBe('06.12.2026');
-    await act(() => result.current.setDateText('0111'));
-    expect(result.current.dateText).toBe('01.11');
+    expect(result.current.date.text).toBe('06.12.2026');
+    await act(() => result.current.date.onChange('0111'));
+    expect(result.current.date.text).toBe('01.11');
     // Yazarken eksik tarih için uyarı çıkmaz.
     expect(result.current.fieldErrors.takenOn).toBeUndefined();
-    await act(() => result.current.setDateText('01.11.2026'));
+    await act(() => result.current.date.onChange('01.11.2026'));
     expect(result.current.draft.takenOn).toBe('2026-11-01');
-    await act(() => result.current.setToday());
-    expect(result.current.dateText).toBe('06.12.2026');
+    await act(() => result.current.date.onToday());
+    expect(result.current.date.text).toBe('06.12.2026');
     expect(result.current.draft.takenOn).toBe('2026-12-06');
   });
 
@@ -136,13 +136,13 @@ describe('useLabForm (ekleme)', () => {
     const { result, harness } = await loaded(() => useLabForm({ kind: 'add' }));
     const before = harness.repository.items.length;
     await act(() => result.current.addPages([{ uri: 'g1', kind: 'image' }]));
-    await act(() => result.current.setDateText('07122026'));
+    await act(() => result.current.date.onChange('07122026'));
     expect(result.current.fieldErrors.takenOn).toBe('Tahlil tarihi bugünden sonra olamaz.');
-    await act(() => result.current.setDateText('31022026'));
+    await act(() => result.current.date.onChange('31022026'));
     expect(result.current.fieldErrors.takenOn).toBe(
       'Bu tarih takvimde yok. Gün ve ayı kontrol edin.',
     );
-    await act(() => result.current.setDateText('3102'));
+    await act(() => result.current.date.onChange('3102'));
     let saved: unknown = 'x';
     await act(async () => {
       saved = await result.current.save();

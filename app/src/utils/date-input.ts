@@ -1,9 +1,9 @@
 import { parseDate } from './date';
 
 /**
- * Tahlil tarihi alanı (ADR-041): kullanıcı yalnızca rakam yazar, noktalar kendiliğinden
- * eklenir ("07122026" → "07.12.2026"). Saf fonksiyonlar; doğrulama mesajları
- * `validation/lab-result-input.ts`'te.
+ * Ortak tarih alanı (`components/form/date-field.tsx`, ADR-041): kullanıcı yalnızca rakam
+ * yazar, noktalar kendiliğinden eklenir ("07122026" → "07.12.2026"). Saf fonksiyonlar;
+ * doğrulama mesajları `validation/date-input.ts`'te.
  */
 
 const INPUT_PATTERN = /^(\d{2})\.(\d{2})\.(\d{4})$/;

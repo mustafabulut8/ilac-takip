@@ -10,9 +10,9 @@ import {
 } from '@/models';
 import type { LabSource } from '@/services';
 import { formatDate, parseDate } from '@/utils/date';
-import { formatDateInput, fromDateInput, toDateInput } from '@/utils/date-input';
 import { validateDateInput } from '@/validation/lab-result-input';
 
+import { type DateFieldState, useDateText } from './useDateText';
 import { useFormSubmit } from './useFormSubmit';
 import { useLabResults } from './useLabResults';
 import { useNow } from './useNow';
@@ -45,31 +45,32 @@ export function useLabForm(mode: LabFormMode) {
   const [pages, setPages] = useState<LabSource[]>([]);
   const form = useFormSubmit<LabFormField>();
   const [pageError, setPageError] = useState<string | undefined>();
-  // Yazılan tarih; null iken taslaktaki tarih gösterilir. Uyarı tarih tamamlanınca ya da
-  // kaydetmeye basılınca çıkar.
-  const [typedDate, setTypedDate] = useState<string | null>(null);
-  const [dateChecked, setDateChecked] = useState(false);
-  const dateText = typedDate ?? toDateInput(draft.takenOn);
-  const dateError = dateChecked ? validateDateInput(dateText, now) : undefined;
 
   const setField = <K extends keyof LabResultDraft>(field: K, value: LabResultDraft[K]) => {
     setEdited((current) => ({ ...(current ?? draft), [field]: value }));
     form.clearField(field);
   };
 
-  /** Tür düğmesi: çoklu seçim (kan + idrar). */
-  const toggleKind = (kind: LabKind) => setField('kinds', toggleLabKind(draft.kinds, kind));
-
-  /** Tarih rakamla yazılır; geçerli olunca taslağa geçer. */
-  const setDateText = (text: string) => {
-    const formatted = formatDateInput(text);
-    setTypedDate(formatted);
-    setDateChecked(formatted.length === 10);
-    const day = fromDateInput(formatted);
-    if (day) setField('takenOn', day);
+  // Tarih rakamla yazılır; geçerli olunca taslağa geçer. Uyarı tarih tamamlanınca ya da
+  // kaydetmeye basılınca çıkar.
+  const dateText = useDateText(draft.takenOn, today, (day) => setField('takenOn', day));
+  const [dateChecked, setDateChecked] = useState(false);
+  const dateError = dateChecked ? validateDateInput(dateText.text, now) : undefined;
+  const date: DateFieldState = {
+    text: dateText.text,
+    onChange: (text) => {
+      dateText.onChange(text);
+      setDateChecked(text.replace(/\D/g, '').length >= 8);
+    },
+    onToday: () => {
+      dateText.onToday();
+      setDateChecked(true);
+    },
+    error: dateError ?? form.fieldErrors.takenOn,
   };
 
-  const setToday = () => setDateText(toDateInput(today));
+  /** Tür düğmesi: çoklu seçim (kan + idrar). */
+  const toggleKind = (kind: LabKind) => setField('kinds', toggleLabKind(draft.kinds, kind));
 
   const addPages = (sources: LabSource[]) => {
     const room = MAX_LAB_FILES - pages.length;
@@ -89,7 +90,7 @@ export function useLabForm(mode: LabFormMode) {
 
   /** Kaydeder; başarılıysa tahlili, değilse null döner (hatalar alanlarda gösterilir). */
   const save = async (): Promise<LabResult | null> => {
-    if (validateDateInput(dateText, now)) {
+    if (validateDateInput(dateText.text, now)) {
       setDateChecked(true);
       return null;
     }
@@ -110,9 +111,8 @@ export function useLabForm(mode: LabFormMode) {
     draft,
     setField,
     toggleKind,
-    dateText,
-    setDateText,
-    setToday,
+    /** Ortak tarih alanı (`DateField`) için. */
+    date,
     titleSuggestion: day ? defaultLabTitle(draft.kinds, day) : '',
     pages,
     addPages,
@@ -122,7 +122,7 @@ export function useLabForm(mode: LabFormMode) {
     setPickerError: (message: string) => setPageError(message),
     fieldErrors: {
       ...form.fieldErrors,
-      takenOn: dateError ?? form.fieldErrors.takenOn,
+      takenOn: date.error,
       files: form.fieldErrors.files ?? pageError,
     },
     error: form.error,
@@ -131,3 +131,6 @@ export function useLabForm(mode: LabFormMode) {
     exists: mode.kind === 'add' || !!existing,
   };
 }
+
+/** Ortak tahlil formunun (`LabForm`) beklediği durum. */
+export type LabFormState = ReturnType<typeof useLabForm>;

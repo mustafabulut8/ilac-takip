@@ -1,4 +1,4 @@
-import { periodError, presetPeriod, shiftDay } from '../report-period';
+import { periodError, presetPeriod } from '../report-period';
 
 const NOW = new Date(2026, 11, 5, 15, 0);
 
@@ -21,14 +21,5 @@ describe('rapor dönemi', () => {
       'Rapor en fazla 1 yıllık olabilir.',
     );
     expect(periodError({ from: '2025-12-06', to: '2026-12-05' }, NOW)).toBeNull();
-  });
-});
-
-describe('shiftDay (± gün / ay adımlayıcısı)', () => {
-  it('gün ve ay ileri geri; ay sonu taşmaz', () => {
-    expect(shiftDay('2026-12-01', 'day', -1)).toBe('2026-11-30');
-    expect(shiftDay('2026-12-31', 'day', 1)).toBe('2027-01-01');
-    expect(shiftDay('2026-03-31', 'month', -1)).toBe('2026-02-28');
-    expect(shiftDay('2026-01-15', 'month', 1)).toBe('2026-02-15');
   });
 });

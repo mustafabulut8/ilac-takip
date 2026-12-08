@@ -1,9 +1,14 @@
 /**
  * @jest-environment node
  */
-import path from 'node:path';
-
 import { ESLint } from 'eslint';
+
+// Projede Node tipleri yok; testin kullandığı fonksiyonların tipi burada.
+declare const __dirname: string;
+const path = jest.requireActual<{
+  join(...parts: string[]): string;
+  resolve(...parts: string[]): string;
+}>('path');
 
 /**
  * Tarih yalnızca ortak `DateField` ile yazılır (rakam, otomatik nokta, "Bugün"). Eski gün/ay
@@ -15,7 +20,7 @@ const appRoot = path.resolve(__dirname, '../..');
 const eslint = new ESLint({
   cwd: appRoot,
   overrideConfigFile: true,
-  overrideConfig: require(path.join(appRoot, 'eslint.config.js')),
+  overrideConfig: jest.requireActual(path.join(appRoot, 'eslint.config.js')),
 });
 
 async function restrictedMessages(code: string) {

@@ -1,6 +1,15 @@
 # İlerleme
 
-**Son güncelleme:** 7 Aralık 2026
+**Son güncelleme:** 8 Aralık 2026
+
+## Bugün Tamamlananlar (8 Aralık)
+
+### Tek tarih alanı ve ortak tahlil formu (ADR-044, dal `feature/tur5-tahliller`)
+
+- **Envanter:** dört tahlil yolu (`tahlil/ekle`, `tahlil/[id]/duzenle`, `yakin/[kisiId]/tahliller/ekle`, `…/[id]/duzenle`) zaten `LabAddScreen`/`LabEditScreen` kullanıyordu; Sade düzenleme Sade'ye göre değildi, rapor hâlâ `DateStepper` kullanıyordu. Telefondaki eski görünüm 7 Aralık'tan önceki derlemeden geliyordu.
+- **Yapılan:** ortak `DateField` + `useDateText` + `dateInputError`; bütün tahlil ekle/düzenle ekranları tek `LabForm` (Sade: büyük yazı, yalnızca tarih); rapor özel dönemi `DateField` ile (`useCustomPeriod`). `DateStepper`, `LabDateField`, `LabInfoFields`, `shiftDay` silindi; ESLint kuralı ve testi geri gelmelerini engelliyor. İlaç ekranlarında tarih seçimi yok.
+- **Testler:** Jest 1260.
+- **Sırada:** telefonda yeni paketle deneme (Metro'yu yeniden başlat; Release derlemesi kullanılıyorsa yeniden derle).
 
 ## Bugün Tamamlananlar (7 Aralık)
 

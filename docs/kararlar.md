@@ -923,14 +923,14 @@ Bitirme projesinin savunmasında tasarım ilkelerinin yalnızca anlatılmaması,
 - **İçerik:** ad, dönem, oluşturulma anı; ilaç listesi (doz, saatler, aç/tok; silinmiş ilaçta "(silindi: 12 Kasım)"); ilaç bazında ve toplam uyum; kaçırılan, atlanan, erken ve geç doz listeleri. Alt not: "Bu rapor hastanın uygulamada işaretlediği kayıtlara dayanır." Renkli değerlendirme veya "iyi/kötü" yok.
 - **HTML:** `utils/report-html.ts` (saf); bütün metinler kaçışlanır. Kâğıt için en küçük yazı 12pt; ekrandaki 18pt kuralı PDF'e uygulanmaz.
 - **PDF:** `PdfExporter` (adaptör) `expo-print` ile A4 PDF üretir, `expo-sharing` ile paylaşma penceresini açar. Tek uygulaması olduğu için arayüz eklenmedi; kanca testlerinde `@/services` sahtelenir.
-- **Dönem:** Son 7 gün, Son 30 gün (varsayılan), Son 3 ay, Özel. Özel dönemde küçük takvim yerine büyük "± 1 gün / ± 1 ay" düğmeleri (`DateStepper`); bitiş bugünü geçemez, aralık en fazla 1 yıl (`utils/report-period.ts`).
+- **Dönem:** Son 7 gün, Son 30 gün (varsayılan), Son 3 ay, Özel. Özel dönemde başlangıç ve bitiş tarihi ortak tarih alanına rakamla yazılır (8 Aralık 2026, ADR-044; önce "± 1 gün / ± 1 ay" düğmeleri vardı); bitiş bugünü geçemez, aralık en fazla 1 yıl (`utils/report-period.ts`).
 - **Veri:** kişinin kendisi için telefondaki kayıtlar. Aile için yakının sunucudaki ilaçları, silinmiş ilaçları (`deleted_at` dolu satırlar; RLS zaten izin veriyor) ve dönemin başından bu yana doz kayıtları (`createFamilyServices.reportData`).
 - **Ekranlar:** Ayarlar > "Doktor için rapor" (sade ve standart) ve yakının ilaç sayfasında "Rapor oluştur"; ikisi aynı `AdherenceReportView`'u çizer.
 
 ### Sonuçlar
 
 - Rapor, işaretlenmiş kayıtları sayar; ilacın gerçekten içildiğini bilmez. Bu sınır alt notta yazılıdır.
-- `@expo/ui` tarih seçicisi denenmedi; adımlayıcı yaşlı kullanıcı için daha büyük dokunma alanı verir. Uzak tarihe gitmek birkaç dokunuş ister.
+- `@expo/ui` tarih seçicisi denenmedi. İlk sürümdeki adımlayıcıda uzak tarihe gitmek birkaç dokunuş istiyordu; ADR-044 ile rakamla yazılan alana geçildi.
 - `expo-print` ve `expo-sharing` yerel modüldür; yeni geliştirme derlemesi gerekir.
 
 ## ADR-036: Silinen ilaçların arşivi
@@ -1146,3 +1146,25 @@ A seçildi (7 Aralık 2026).
 - Aile her açılışta dosyayı yeniden indirir; internet gerekir ve trafik biraz artar (dosya başına en fazla 10 MB; ADR-042). Küçük resimler `expo-image` disk önbelleğinden gelir.
 - İşletim sistemi `Paths.cache`'i yer daralınca kendisi de boşaltabilir; bu yalnızca yeniden indirmeye yol açar.
 - Bağlantı kaldırılınca aile sunucudaki dosyaları göremez (RLS); telefonda en fazla 24 saatlik önbellek kalır, o da sonraki açılışta silinir.
+
+## ADR-044: Tek tarih alanı ve ortak tahlil formu
+
+**Tarih:** 8 Aralık 2026 · **Durum:** Kabul edildi; ADR-035'teki "± gün/ay" adımlayıcısının yerini alır
+
+### Bağlam
+
+- 7 Aralık'ta tahlil tarihi rakamla yazılan tek alana geçti (ADR-041 güncellemesi). Telefonda denemede aile panelindeki tahlil ekleme ve Sade'deki tahlil düzenleme ekranı eski görünümde göründü.
+- Ekran envanteri (8 Aralık): dört tahlil yolu da `LabAddScreen` ya da `LabEditScreen` kullanıyordu; ama Sade düzenleme Sade'ye göre değil, normal yazılı tam formla açılıyordu. Doktor raporunun özel dönemi hâlâ eski `DateStepper` (± 1 gün / ± 1 ay) ile seçiliyordu. Telefondaki eski tahlil görünümü, 7 Aralık'tan önce derlenmiş paketten geliyordu. İlaç ekranlarında tarih seçimi yoktur (süre gün sayısıyla, günler hafta düğmeleriyle seçilir).
+
+### Karar
+
+- **Tek tarih alanı:** `components/form/date-field.tsx` (`DateField`): rakam yazılır, noktalar kendiliğinden eklenir, yanında "Bugün" düğmesi; Sade'de büyük yazı. Durumu `useDateText` kancası tutar; doğrulama `validation/date-input.ts` (`dateInputError`). Tahlil tarihi ve raporun başlangıç/bitiş tarihi aynı alanı kullanır.
+- **Tek tahlil formu:** `components/labs/lab-form.tsx` (`LabForm`). Hasta Standart, hasta Sade ve aile; ekle ve düzenle ekranlarının hepsi bu formu çizer. Sade yalnızca yazı boyutu ve alan sayısıyla ayrılır (büyük yazılı tarih; tür, başlık, yer, not yok); doğrulama ve kaydetme aynıdır. Sade düzenlemede diğer bilgiler korunur.
+- **Geri gelmesin:** `DateStepper`, `LabDateField` ve `LabInfoFields` silindi. ESLint `no-restricted-imports` eski dosyaları ve takvim seçici paketlerini, `no-restricted-syntax` bu adlarla yeni bileşen yazmayı yasaklar; `src/__tests__/date-field-rule.test.ts` kuralı kilitler. knip kullanılmayan bileşen dosyasını zaten yakalar.
+- **Testler:** ekran testleri her tahlil ekle/düzenle yolunun (`tahlil/ekle`, `tahlil/[id]/duzenle` Standart ve Sade; `yakin/.../ekle`, `yakin/.../duzenle`) `lab-form`'u ve ortak tarih alanını çizdiğini, eski gün/ay düğmelerinin olmadığını doğrular.
+
+### Sonuçlar
+
+- Tarih kuralı tek yerde değişir; yeni bir tarih ekranı `DateField` ile başlar.
+- Raporda uzak tarihe gitmek tek yazımla olur; yarım veya takvimde olmayan tarihte "PDF oluştur" pasiftir.
+- "Bugün" düğmesinin sesli etiketi alanın adından kurulur ("Bitiş tarihini bugün yap"); bu yüzden etiket "… tarihi" ile biter (tip denetimi zorlar).
