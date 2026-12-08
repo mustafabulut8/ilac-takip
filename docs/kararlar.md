@@ -1171,7 +1171,7 @@ A seçildi (7 Aralık 2026).
 
 ## ADR-045: Bildirim tercihleri: uyarı türü ve ilaç başına ayar
 
-**Tarih:** 8 Aralık 2026 · **Durum:** Kabul edildi (telefon tarafı uygulandı; sunucu tarafı migration push edilince bağlanacak). ADR-039'daki "Bildirim sesi" seçiminin yerini alır.
+**Tarih:** 8 Aralık 2026 · **Durum:** Kabul edildi, uygulandı (migration sunucuda; 8 Aralık'ta güncellendi: aile de ilaç ayarını değiştirebilir). ADR-039'daki "Bildirim sesi" seçiminin yerini alır.
 
 ### Bağlam
 
@@ -1185,7 +1185,7 @@ A seçildi (7 Aralık 2026).
 - **Ayrı anahtarlar:** "Uygulama açıkken sesli okuma" ve "30 dk sonra ikinci hatırlatma".
 - **Varsayılan:** Sade modda Sesli uyarı ve açıkken okuma; diğer rollerde Normal bildirim sesi. Kayıt yoksa rol profil önbelleğinden okunur.
 - **Eski seçim korunur:** Türkçe ve English seçenekleri Sesli uyarıya o dille ve açıkken okuma açık olarak taşınır. Standart ses Normal bildirim sesine taşınır, okuma kapalı kalır. Ses alanı olmayan eski kayıt Türkçe sesli uyarı olur.
-- **İlaç başına ayar:** `Medication.reminder`, değerleri `general`, `silent` ve `off`. İlaç düzenlemenin özet adımında "Bu ilaç için" kartıyla seçilir. Yeni ilaçta ve aile düzenlerken gösterilmez. Etkin uyarıyı `doseAlertOf` belirler: genel kapalıysa hiçbir ilaç uyarmaz; ilaç ayarı genel ayarı yalnızca daraltır.
+- **İlaç başına ayar:** `Medication.reminder`, değerleri `general`, `silent` ve `off`. İlaç eklerken ve düzenlerken özet adımındaki "Bu ilaç için" kartıyla seçilir; varsayılan Genel ayar. Aile de yakınının ilacında aynı kartı görür ve değiştirebilir: aile ilacı zaten ekleyip silebildiği için ayrı bir yasak tutarsız olurdu. Etkin uyarıyı `doseAlertOf` belirler: genel kapalıysa hiçbir ilaç uyarmaz; ilaç ayarı genel ayarı yalnızca daraltır.
 - **Kurallar:**
   - "Tekrar almayın" ilaç başına ayardan etkilenmez; genel ayar kapalıysa o da gelmez. Genel ayar sessizse sessiz gelir, değilse telefonun sesiyle gelir.
   - Hatırlatması kapalı ilaçlar `ReminderPlanner`'ın 60 bildirimlik bütçesine girmez.
@@ -1193,15 +1193,14 @@ A seçildi (7 Aralık 2026).
   - Açıkken okuma, sessiz ve kapalı ilaçta yapılmaz.
 - **Onay:** "Hatırlatma istemiyorum" seçilince "İlaç vaktinde uyarı almazsınız. Kaçırılan dozlar yine ailenize bildirilir." uyarısı çıkar. Standart'ta telefonun onay penceresi açılır. Sade'de onay ekranın içinde gösterilir: kırmızı çerçeve, büyük yazı ve iki büyük düğme.
 - **Android:** sessiz için ayrı kanal açılır (`ilac-hatirlatma-sessiz`; ses ve titreşim yok). Normal ses eski `ilac-hatirlatma` kanalını kullanmaya devam eder.
-- **Aile paneli:** genel ayar kapalıysa "Annem ilaç hatırlatmalarını kapattı. Kaçırılan dozları size yine bildiririz." yazar. Hatırlatması kapalı ilaçlar adlarıyla yazılır.
+- **Aile paneli:** genel ayar kapalıysa hastanın adıyla "Fatma Bulut ilaç hatırlatmalarını kapattı. Kaçırılan dozları size yine bildiririz." yazar. Hatırlatması kapalı ilaçlar adlarıyla yazılır. Sabit akrabalık sözcüğü ("Annem") kullanılmaz; aynı ilişkiden birden çok yakın olabilir.
 - **Sunucu:** migration `20261208120000_reminder_preferences.sql` iki sütun ekler:
-  - `medications.reminder` (varsayılan `general`). Tetikleyici `medications_keep_reminder`, aile üyesinin bu sütunu değiştirmesini engeller.
-  - `device_status.reminder_mode`.
-
-  Migration push edilip tipler yeniden üretilene kadar telefon bu sütunları yazmaz. Bu süre boyunca sunucudan gelen satır telefondaki ilaç ayarını ezmez ve aile paneli yalnızca bilinen ilaç ayarlarına bakar.
+  - `medications.reminder`: `not null`, varsayılan `general`, kısıt `medications_reminder_check` (`general`, `silent`, `off`). Yeni RLS kuralı ya da tetikleyici yok; mevcut `medications` politikaları geçerlidir (sahip ve bağlı aile yazar).
+  - `device_status.reminder_mode`: boş olabilir (eski uygulama yazmaz), kısıt `device_status_reminder_mode_check` (`voice`, `sound`, `silent`, `off`). Mevcut politikalar: sahip yazar, bağlı aile okur.
+- **Eşitleme:** ilaç satırı `reminder`'ı taşır (`toMedicationRow`, `parseMedicationRow`; bilinmeyen değer `general`). `NotificationService` her plan kurulumunda genel ayarı kapsamla birlikte bildirir, `DeviceStatusReporter` onu `reminder_mode` olarak yazar (bilinmiyorsa sütunu göndermez). Aile tarafında `parseDeviceStatusRow` satırı zod ile okur; bilinmeyen değer `null`.
 
 ### Sonuçlar
 
 - Kaçırılan doz bildirimi sunucuda çalıştığı için hatırlatmalar kapalıyken de aileye gider.
 - Yeni Android kanalı ve önizleme için yeni geliştirme derlemesi gerekmez; kanal açılışta kurulur.
-- Aile, hastanın uyarı tercihini değiştiremez. Bu kural yalnızca arayüzde değil, sunucuda da uygulanır.
+- Aile ilaç başına ayarı değiştirebilir, telefonun genel ayarını değiştiremez (`device_status`'a yalnızca sahip yazar). Kurallar RLS testleriyle kilitlidir.

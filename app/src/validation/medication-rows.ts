@@ -38,6 +38,7 @@ export function toMedicationRow(medication: Medication, ownerId: string): Medica
     low_stock_threshold: medication.lowStockThreshold,
     marked_low: medication.markedLow,
     photo_path: medication.photoPath || null,
+    reminder: medication.reminder,
     created_at: medication.createdAt,
     updated_at: medication.updatedAt,
     deleted_at: null,
@@ -66,6 +67,7 @@ export function parseMedicationRow(row: unknown): Medication | null {
     markedLow: row.marked_low,
     photoFile: '',
     photoPath: row.photo_path ?? '',
+    reminder: row.reminder,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   });

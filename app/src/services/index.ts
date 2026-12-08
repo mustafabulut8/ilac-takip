@@ -204,7 +204,7 @@ export const familyDashboard = new FamilyDashboardService(
 );
 // Hatırlatmalar her kurulduğunda ne zamana kadar sürdükleri sunucuya yazılır (rıza varsa).
 const deviceStatusReporter = new DeviceStatusReporter(deviceStatus, syncService, systemClock);
-notificationService.onCoverage((until) => void deviceStatusReporter.report(until));
+notificationService.onCoverage((until, alert) => void deviceStatusReporter.report(until, alert));
 /** Aile üyesinin yakını için servisler (depo sunucuda, hatırlatıcı boş). */
 export const familyServicesFor = (patientId: string) =>
   createFamilyServices(

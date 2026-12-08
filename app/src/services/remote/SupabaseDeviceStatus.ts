@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { StorageError } from '@/errors';
 import type { Database } from '@/types/database';
+import { parseDeviceStatusRow } from '@/validation/device-status-rows';
 
 import type { DeviceStatusApi, DeviceStatusReader, DeviceStatusRow } from '../remote-ports';
 
@@ -20,15 +21,15 @@ export class SupabaseDeviceStatus implements DeviceStatusApi, DeviceStatusReader
     }
   }
 
-  async remindersUntil(ownerId: string) {
+  async read(ownerId: string) {
     const { data, error } = await this.db
       .from('device_status')
-      .select('reminders_until')
+      .select('reminders_until, reminder_mode')
       .eq('owner_id', ownerId)
       .maybeSingle();
     if (error) {
       throw new StorageError(`Telefon durumu okunamadı: ${error.message}`, 'Bilgi alınamadı.');
     }
-    return data?.reminders_until ?? null;
+    return parseDeviceStatusRow(data);
   }
 }

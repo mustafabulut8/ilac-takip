@@ -141,11 +141,11 @@ export class FamilyDashboardService {
 
   async snapshotOf(patientId: string): Promise<FamilySnapshot> {
     const now = this.now();
-    const [rows, doseRows, remindersUntil] = await Promise.all([
+    const [rows, doseRows, status] = await Promise.all([
       this.rows.list(patientId),
       this.doseRows.list(patientId, formatDate(addDays(now, -1))),
       // Telefon durumu okunamazsa panel yine açılır; yalnızca uyarı gösterilmez.
-      this.status.remindersUntil(patientId).catch(() => null),
+      this.status.read(patientId).catch(() => ({ remindersUntil: null, reminderAlert: null })),
     ]);
     return {
       medications: rows.map(parseMedicationRow).filter((item): item is Medication => !!item),
@@ -153,9 +153,7 @@ export class FamilyDashboardService {
       undeliveredIds: rows
         .filter((row) => isRecord(row) && row.delivered_at === null)
         .map((row) => String((row as { id: unknown }).id)),
-      remindersUntil,
-      // Sunucuya `device_status.reminder_mode` eklenince okunacak (ADR-045, migration bekliyor).
-      reminderAlert: null,
+      ...status,
       fetchedAt: now.toISOString(),
     };
   }

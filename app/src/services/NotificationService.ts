@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 
 import { NotificationError } from '@/errors';
-import type { Dose, Medication, SpeechLanguage } from '@/models';
+import type { Dose, Medication, ReminderAlert, SpeechLanguage } from '@/models';
 import { formatDate, parseDate } from '@/utils/date';
 import { isValidTime } from '@/utils/time';
 
@@ -23,6 +23,12 @@ import {
 } from './ReminderPlanner';
 
 /** Bildirime dokununca açılacak ALDIM sayfasının parametreleri. */
+/**
+ * Plan kurulunca: hatırlatmaların ne zamana kadar kurulu olduğu ve telefonun genel uyarı
+ * ayarı (ayar bilinmiyorsa `null`). Telefon durumu olarak aileye gider (ADR-045).
+ */
+type CoverageListener = (remindersUntil: Date | null, alert: ReminderAlert | null) => void;
+
 export type DoseTarget = { medicationId: string; time: string; date: string };
 
 /** Uygulama açıkken gelen doz bildirimi (sesli okuma için, ADR-039). */
@@ -67,7 +73,7 @@ export class NotificationService implements ReminderScheduler, DoseReminders {
   /** Son işlenen dokunuş; aynı dokunuş iki kez sayfa açmasın. */
   private lastHandledTapKey: string | null = null;
 
-  private coverageListener?: (remindersUntil: Date | null) => void;
+  private coverageListener?: CoverageListener;
 
   /** Planın telefondan okunan girdileri (doz kayıtları ve ayar). */
   private readonly inputs: ReminderInputs;
@@ -169,7 +175,7 @@ export class NotificationService implements ReminderScheduler, DoseReminders {
    * Her kurulumdan sonra hatırlatmaların ne zamana kadar kurulu olduğu bildirilir
    * (`null`: bitmiyor). Telefon durumu sunucuya böyle gider (DeviceStatusReporter).
    */
-  onCoverage(listener: (remindersUntil: Date | null) => void) {
+  onCoverage(listener: CoverageListener) {
     this.coverageListener = listener;
   }
 
@@ -204,7 +210,7 @@ export class NotificationService implements ReminderScheduler, DoseReminders {
             this.api.scheduleNotificationAsync(this.requestOf(reminder, language)),
           ),
       );
-      this.coverageListener?.(remindersUntil);
+      this.coverageListener?.(remindersUntil, options?.alert ?? null);
     } catch (error) {
       throw new NotificationError(
         'Bildirim planlanamadı',

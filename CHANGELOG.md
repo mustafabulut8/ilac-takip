@@ -8,9 +8,9 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 - **Değişti:** Ayarlar > Bildirimler'de tek soru: "İlaç vaktinde nasıl uyarılmak istersiniz?" (Sesli uyarı, Normal bildirim sesi, Sessiz, Hatırlatma istemiyorum); sesli ve normal seste "Dinle". Türkçe/English yalnızca Sesli uyarıda. Önceki seçiminiz korunur.
 - **Eklendi:** "Uygulama açıkken sesli okuma" ve "30 dk sonra ikinci hatırlatma" anahtarları.
-- **Eklendi:** İlaç düzenlerken "Bu ilaç için: Genel ayar / Sessiz / Hatırlatma yok".
+- **Eklendi:** İlaç eklerken ve düzenlerken "Bu ilaç için: Genel ayar / Sessiz / Hatırlatma yok"; aile de yakınının ilacında seçebilir.
 - **Eklendi:** "Hatırlatma istemiyorum" seçilince onay; Sade modda büyük ve belirgin.
-- **Eklendi:** Aile Paneli'nde yakının kapattığı hatırlatmalar için uyarı (sunucu güncellemesinden sonra genel ayar da görünür).
+- **Eklendi:** Aile Paneli'nde yakının kapattığı hatırlatmalar için hastanın adıyla uyarı.
 
 ### 5. parça: Tahlillerim (`feature/tur5-tahliller`)
 

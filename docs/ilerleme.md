@@ -14,7 +14,8 @@
 ### Bildirim tercihleri (ADR-045, aynı dal)
 
 - **Telefon tarafı tamam:** dört seçenekli genel uyarı, Dinle önizlemesi, dil yalnızca sesli uyarıda, iki anahtar, rol varsayılanı, eski seçimin taşınması, ilaç başına "Genel ayar / Sessiz / Hatırlatma yok", "Hatırlatma istemiyorum" onayı (Sade'de ekranda büyük), Android sessiz kanalı, kapalı ilaçlar 60'lık bütçeye girmiyor, aile paneli uyarısı.
-- **Bekleyen (kullanıcı onayı):** migration `20261208120000_reminder_preferences.sql` push edilmedi. Push'tan sonra: `npm run tipler`; `toMedicationRow`/`parseMedicationRow`'a `reminder`, `DeviceStatusReporter`'a `reminder_mode`, `FamilyDashboardService.snapshotOf`'a okuma; RLS testleri (aile `reminder`'ı değiştiremez, `reminder_mode` sahip yazar/aile okur).
+- **Güncelleme (kullanıcı kararı):** ilaç başına ayar eklerken de görünür; aile de değiştirebilir (tetikleyici kaldırıldı); aile uyarısında hastanın adı.
+- **Sunucu tamam:** migration `20261208120000_reminder_preferences.sql` uygulandı, tipler üretildi. İlaç satırı `reminder`'ı taşır; telefon `device_status.reminder_mode` yazar, aile paneli okur. `npm run test:rls` 76/76.
 
 ## Bugün Tamamlananlar (7 Aralık)
 

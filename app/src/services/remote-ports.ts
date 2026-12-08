@@ -1,4 +1,5 @@
-import type { DoseLog, FamilyAlertNotice } from '@/models';
+import type { DoseLog, FamilyAlertNotice, ReminderAlert } from '@/models';
+import type { DeviceStatus } from '@/validation/device-status-rows';
 import type { LabRow } from '@/validation/lab-rows';
 import type { MedicationRow } from '@/validation/medication-rows';
 
@@ -95,6 +96,8 @@ export type DeviceStatusRow = {
   owner_id: string;
   reminders_until: string | null;
   last_synced_at: string;
+  /** Genel uyarı ayarı (ADR-045); bilinmiyorsa gönderilmez, sunucudaki değer kalır. */
+  reminder_mode?: ReminderAlert;
 };
 
 /** `device_status` tablosu (gerçeği: `remote/SupabaseDeviceStatus`). */
@@ -102,9 +105,12 @@ export interface DeviceStatusApi {
   write(row: DeviceStatusRow): Promise<void>;
 }
 
-/** Aile tarafı: yakının telefonundaki hatırlatmalar ne zamana kadar kurulu (satır yoksa `null`). */
+/**
+ * Aile tarafı: yakının telefonundaki hatırlatmalar ne zamana kadar kurulu ve genel uyarı
+ * ayarı (satır yoksa ikisi de `null`).
+ */
 export interface DeviceStatusReader {
-  remindersUntil(ownerId: string): Promise<string | null>;
+  read(ownerId: string): Promise<DeviceStatus>;
 }
 
 /** Aile tarafı uyarılar ve e-posta tercihi (gerçeği: `remote/SupabaseFamilyAlerts`). */
