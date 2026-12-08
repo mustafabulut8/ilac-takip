@@ -178,3 +178,16 @@ Deno.test('atlanan doz: panele bilgi uyarısı yazılır, e-posta gitmez', async
   );
   assertEquals(sent.length, 0);
 });
+
+Deno.test(
+  'hatırlatması kapalı ya da sessiz ilaçta da kaçırılan doz aileye bildirilir (ADR-045)',
+  async () => {
+    for (const reminder of ['off', 'silent']) {
+      const { db, dispatcher, alerts, sent } = setup('Europe/Istanbul');
+      db.medications = () =>
+        Promise.resolve({ data: [{ ...MEDICATION_ROW, reminder }], error: null });
+      const result = await runFamilyAlertJob(db, dispatcher, NOW);
+      assertEquals([result.inserted, alerts.length, sent.length], [1, 1, 1]);
+    }
+  },
+);
