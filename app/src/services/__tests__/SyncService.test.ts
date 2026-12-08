@@ -184,6 +184,18 @@ describe('SyncService: alma (pull) ve hatırlatmalar', () => {
     expect((await localItems())[0]?.name).toBe('Yeni');
   });
 
+  it('hatırlatma ayarı olmayan sunucu satırı telefondaki ilaç ayarını ezmez (ADR-044)', async () => {
+    const mine = makeMedication({ reminder: 'off', updatedAt: at(0) });
+    const { rows, sync, localItems } = await setup([mine]);
+    const { reminder: _reminder, ...row } = toMedicationRow(
+      { ...mine, name: 'Yeni', updatedAt: at(10) },
+      OWNER,
+    ) as Record<string, unknown> & { id: string };
+    rows.familyWrite(row);
+    await sync.run();
+    expect((await localItems())[0]).toMatchObject({ name: 'Yeni', reminder: 'off' });
+  });
+
   it('telefondaki fotoğraf dosyası korunur', async () => {
     const mine = makeMedication({ photoFile: 'yerel.jpg', updatedAt: at(0) });
     const { rows, sync, localItems } = await setup([mine]);

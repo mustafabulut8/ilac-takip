@@ -1,12 +1,25 @@
-import type { NotificationSound } from '@/models';
+import type { ReminderSettings } from '@/models';
 import { makeMedication } from '@/test-utils/fakes';
 import { logger } from '@/utils/logger';
 
 import { DoseAnnouncer } from '../DoseAnnouncer';
 
-function setup(sound: NotificationSound) {
+/** 'tr' / 'en': sesli uyarı ve açıkken okuma; 'default': normal ses, okuma kapalı. */
+function setup(sound: 'tr' | 'en' | 'default' | Partial<ReminderSettings>) {
+  const base: ReminderSettings = {
+    alert: 'voice',
+    language: 'tr',
+    speakWhenOpen: true,
+    secondReminder: true,
+  };
+  const value: ReminderSettings =
+    typeof sound !== 'string'
+      ? { ...base, ...sound }
+      : sound === 'default'
+        ? { ...base, alert: 'sound', speakWhenOpen: false }
+        : { ...base, language: sound };
   const speaker = { speak: jest.fn() };
-  const settings = jest.fn().mockResolvedValue({ secondReminder: true, sound });
+  const settings = jest.fn().mockResolvedValue(value);
   return { speaker, settings, announcer: new DoseAnnouncer(speaker, settings) };
 }
 
@@ -30,10 +43,29 @@ describe('DoseAnnouncer (uygulama açıkken sesli okuma, ADR-039)', () => {
     );
   });
 
-  it('standart ses seçiliyse okumaz', async () => {
+  it('"Uygulama açıkken sesli okuma" kapalıysa okumaz', async () => {
     const { announcer, speaker } = setup('default');
     await announcer.announce(target, [parol]);
     expect(speaker.speak).not.toHaveBeenCalled();
+  });
+
+  it('okuma açıksa normal bildirim sesinde de seçilen dilde okur (ADR-044)', async () => {
+    const { announcer, speaker } = setup({ alert: 'sound', language: 'en', speakWhenOpen: true });
+    await announcer.announce(target, [parol]);
+    expect(speaker.speak).toHaveBeenCalledWith(expect.stringContaining('Medicine time'), 'en');
+  });
+
+  it('genel ayar ya da ilaç sessiz veya kapalıysa okumaz', async () => {
+    for (const alert of ['silent', 'off'] as const) {
+      const { announcer, speaker } = setup({ alert });
+      await announcer.announce(target, [parol]);
+      expect(speaker.speak).not.toHaveBeenCalled();
+    }
+    for (const reminder of ['silent', 'off'] as const) {
+      const { announcer, speaker } = setup('tr');
+      await announcer.announce(target, [{ ...parol, reminder }]);
+      expect(speaker.speak).not.toHaveBeenCalled();
+    }
   });
 
   it('ilaç bulunamazsa okumaz; ayar okunamaz veya konuşma başarısız olursa hata fırlatmaz', async () => {
@@ -66,7 +98,7 @@ describe('DoseAnnouncer.readAloud ("Dinle" düğmesi)', () => {
     );
   });
 
-  it('"Standart ses" seçiliyse de Türkçe okur', async () => {
+  it('normal bildirim sesi seçiliyse kayıtlı dilde (varsayılan Türkçe) okur', async () => {
     const { announcer, speaker } = setup('default');
     await announcer.readAloud(parol, '08:00');
     expect(speaker.speak).toHaveBeenCalledWith(

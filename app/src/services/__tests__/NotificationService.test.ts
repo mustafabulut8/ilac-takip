@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 
 import { NotificationError } from '@/errors';
-import type { DoseLog, NotificationSound } from '@/models';
+import type { DoseLog, ReminderSettings } from '@/models';
 import { makeMedication } from '@/test-utils/fakes';
 import { logger } from '@/utils/logger';
 
@@ -124,8 +124,8 @@ describe('NotificationService planlama', () => {
     const ios = fakeApi();
     await new NotificationService(android, 'android', FIXED_NOW).requestPermission();
     await new NotificationService(ios, 'ios', FIXED_NOW).requestPermission();
-    // Standart, Türkçe ve İngilizce ses için birer kanal (ADR-039).
-    expect(android.setNotificationChannelAsync).toHaveBeenCalledTimes(3);
+    // Standart, Türkçe, İngilizce ses ve sessiz için birer kanal (ADR-039, ADR-044).
+    expect(android.setNotificationChannelAsync).toHaveBeenCalledTimes(4);
     expect(ios.setNotificationChannelAsync).not.toHaveBeenCalled();
   });
 
@@ -442,10 +442,25 @@ describe('NotificationService bildirim içeriği ve plan (karakterizasyon)', () 
   });
 });
 
-describe('NotificationService bildirim sesi (ADR-039)', () => {
-  const context = (sound: NotificationSound, doseLogs: DoseLog[] = []) => ({
+describe('NotificationService bildirim sesi (ADR-039, ADR-044)', () => {
+  const VOICE_TR: ReminderSettings = {
+    alert: 'voice',
+    language: 'tr',
+    speakWhenOpen: true,
+    secondReminder: false,
+  };
+  /** Eski testlerin dili: 'tr' / 'en' sesli uyarı, 'default' normal bildirim sesi. */
+  const settingsOf = (sound: 'tr' | 'en' | 'default'): ReminderSettings =>
+    sound === 'default'
+      ? { ...VOICE_TR, alert: 'sound', speakWhenOpen: false }
+      : { ...VOICE_TR, language: sound };
+  const context = (
+    sound: 'tr' | 'en' | 'default' | Partial<ReminderSettings>,
+    doseLogs: DoseLog[] = [],
+  ) => ({
     doseLogs: async () => doseLogs,
-    settings: async () => ({ secondReminder: false, sound }),
+    settings: async () =>
+      typeof sound === 'string' ? settingsOf(sound) : { ...VOICE_TR, ...sound },
   });
   const notification = (data: Record<string, unknown>) =>
     ({ request: { content: { data } } }) as unknown as Notifications.Notification;
@@ -498,6 +513,7 @@ describe('NotificationService bildirim sesi (ADR-039)', () => {
       ['ilac-hatirlatma', undefined],
       ['ilac-hatirlatma-tr', 'ilac_vakti_tr.wav'],
       ['ilac-hatirlatma-en', 'medicine_time_en.wav'],
+      ['ilac-hatirlatma-sessiz', null],
     ]);
     expect(api.scheduleNotificationAsync.mock.calls[0][0].trigger).toMatchObject({
       channelId: 'ilac-hatirlatma-en',
@@ -562,6 +578,77 @@ describe('NotificationService bildirim sesi (ADR-039)', () => {
         await handler.handleNotification(notification({ medicationId: 'ilac1', time: '08:00' })),
       ).toMatchObject({ shouldPlaySound: true });
     }
+  });
+
+  it("sessiz: bildirim ses çalmadan gelir; Android'de sessiz kanala kurulur", async () => {
+    const api = fakeApi();
+    await new NotificationService(api, 'android', FIXED_NOW, context({ alert: 'silent' })).sync([
+      aspirin,
+    ]);
+    const [request] = api.scheduleNotificationAsync.mock.calls[0];
+    expect(request.content.sound).toBe(false);
+    expect(request.trigger).toMatchObject({ channelId: 'ilac-hatirlatma-sessiz' });
+  });
+
+  it('ilaç başına sessiz: yalnızca o ilaç sessiz kanala kurulur', async () => {
+    const api = fakeApi();
+    const parol = makeMedication({ id: 'parol', times: ['09:00'], reminder: 'silent' });
+    await new NotificationService(api, 'android', FIXED_NOW, context('tr')).sync([aspirin, parol]);
+    const byId = Object.fromEntries(
+      api.scheduleNotificationAsync.mock.calls.map(([request]) => [
+        request.identifier,
+        request.content.sound,
+      ]),
+    );
+    expect(byId).toEqual({ 'ilac1-08:00': 'ilac_vakti_tr.wav', 'parol-09:00': false });
+  });
+
+  it('"Hatırlatma istemiyorum": kurulu hatırlatmalar kaldırılır, yenisi kurulmaz', async () => {
+    const api = fakeApi(['ilac1-08:00', 'ertele-ilac1_2026-11-16_08:00']);
+    await new NotificationService(api, 'ios', FIXED_NOW, context({ alert: 'off' })).sync([aspirin]);
+    expect(api.cancelScheduledNotificationAsync.mock.calls).toEqual([['ilac1-08:00']]);
+    expect(api.scheduleNotificationAsync).not.toHaveBeenCalled();
+  });
+
+  it('uygulama açıkken sesli okuma kapalıysa doz bildirimi sesini çalar', async () => {
+    const api = fakeApi();
+    new NotificationService(
+      api,
+      'ios',
+      FIXED_NOW,
+      context({ alert: 'voice', speakWhenOpen: false }),
+    ).configure();
+    const handler = api.setNotificationHandler.mock.calls[0][0];
+    expect(
+      await handler.handleNotification(notification({ medicationId: 'ilac1', time: '08:00' })),
+    ).toMatchObject({ shouldPlaySound: true });
+  });
+
+  it('Dinle önizlemesi: seçilen uyarının sesiyle hemen bir örnek bildirim; eşitleme silmez', async () => {
+    const api = fakeApi();
+    const service = new NotificationService(api, 'android', FIXED_NOW, context('tr'));
+    await service.preview('voice', 'en');
+    await service.preview('sound', 'tr');
+    const requests = api.scheduleNotificationAsync.mock.calls.map(([request]) => request);
+    expect(requests.map((request) => request.identifier)).toEqual([
+      expect.stringMatching(/^onizleme-/),
+      expect.stringMatching(/^onizleme-/),
+    ]);
+    expect(requests[0].content).toMatchObject({ sound: 'medicine_time_en.wav', data: {} });
+    expect(requests[0].trigger).toMatchObject({ channelId: 'ilac-hatirlatma-en', seconds: 1 });
+    expect(requests[1].content.sound).toBe(true);
+
+    const pending = fakeApi([requests[0].identifier]);
+    await new NotificationService(pending, 'ios', FIXED_NOW, context('tr')).sync([]);
+    expect(pending.cancelScheduledNotificationAsync).not.toHaveBeenCalled();
+  });
+
+  it('Dinle önizlemesi bildirim izni yoksa Türkçe hata verir', async () => {
+    const api = fakeApi();
+    api.getPermissionsAsync.mockResolvedValue({ granted: false });
+    await expect(
+      new NotificationService(api, 'ios', FIXED_NOW, context('tr')).preview('voice', 'tr'),
+    ).rejects.toBeInstanceOf(NotificationError);
   });
 
   it('uygulama açıkken gelen doz bildirimini bildirir; bilgi bildirimini ve bozuk veriyi yok sayar', () => {

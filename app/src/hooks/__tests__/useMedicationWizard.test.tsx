@@ -207,4 +207,32 @@ describe('useMedicationWizard: düzenleme', () => {
     });
     expect(services.medications.update).toHaveBeenCalledWith([aspirin], 'ilac1', { stock: 25 });
   });
+
+  it('ilaç başına hatırlatma: varsayılan Genel ayar; değişince yalnızca o kaydedilir (ADR-044)', async () => {
+    const { result, services } = await setup(aspirin);
+    expect(result.current.isEditing).toBe(true);
+    expect(result.current.draft.reminder).toBe('general');
+    await act(async () => result.current.update({ reminder: 'off' }));
+    await act(async () => {
+      await result.current.save();
+    });
+    expect(services.medications.update).toHaveBeenCalledWith([aspirin], 'ilac1', {
+      reminder: 'off',
+    });
+  });
+});
+
+describe('useMedicationWizard: ilaç başına hatırlatma', () => {
+  it('yeni ilaç Genel ayarla kaydedilir; ekleme ekranı düzenleme sayılmaz', async () => {
+    const { result, services } = await setup();
+    expect(result.current.isEditing).toBe(false);
+    await fillNew(result);
+    await act(async () => {
+      await result.current.save();
+    });
+    expect(services.medications.add).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ reminder: 'general' }),
+    );
+  });
 });

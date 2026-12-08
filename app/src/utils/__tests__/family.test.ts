@@ -1,6 +1,6 @@
 import { makeMedication } from '@/test-utils/fakes';
 
-import { initialsOf, missedAlertOf, reminderWarningOf } from '../family';
+import { initialsOf, missedAlertOf, reminderOffWarningOf, reminderWarningOf } from '../family';
 
 const NOW = new Date(2026, 10, 27, 9, 45);
 
@@ -51,5 +51,39 @@ describe('reminderWarningOf (reminders_until)', () => {
 
   it('süresi geçtiyse de uyarır', () => {
     expect(reminderWarningOf('2026-11-26T10:00:00.000Z', 'Babam', now)).toMatch(/^Babam/);
+  });
+});
+
+describe('reminderOffWarningOf (hatırlatmalar kapalı, ADR-044)', () => {
+  const aspirin = makeMedication({ id: 'a', name: 'Aspirin' });
+  const parol = makeMedication({ id: 'p', name: 'Parol' });
+
+  it('genel ayar kapalıysa aileye söyler; kaçırılan doz bildirimi sürer', () => {
+    expect(reminderOffWarningOf('off', [aspirin], 'Annem')).toBe(
+      'Annem ilaç hatırlatmalarını kapattı. Kaçırılan dozları size yine bildiririz.',
+    );
+  });
+
+  it('yalnızca bazı ilaçlarda kapalıysa ilaçların adını yazar', () => {
+    expect(reminderOffWarningOf('voice', [{ ...aspirin, reminder: 'off' }, parol], 'Babam')).toBe(
+      'Babam şu ilaçların hatırlatmasını kapattı: Aspirin.',
+    );
+    expect(
+      reminderOffWarningOf(
+        null,
+        [
+          { ...aspirin, reminder: 'off' },
+          { ...parol, reminder: 'off' },
+        ],
+        'Babam',
+      ),
+    ).toBe('Babam şu ilaçların hatırlatmasını kapattı: Aspirin, Parol.');
+  });
+
+  it('sessiz ya da açıksa veya bilinmiyorsa uyarı yok', () => {
+    expect(
+      reminderOffWarningOf('silent', [{ ...aspirin, reminder: 'silent' }], 'Annem'),
+    ).toBeNull();
+    expect(reminderOffWarningOf(null, [aspirin], 'Annem')).toBeNull();
   });
 });

@@ -10,14 +10,15 @@ import { notYetLoaded, type LoadState } from '@/test-utils/load-order';
 /** Modelleri hem toplama dosyasından hem tanım dosyasından "henüz yüklenmemiş" gösterir. */
 function mockModels(state: LoadState) {
   const paths: [string, string[]][] = [
-    ['@/models/reminder-settings', ['DEFAULT_REMINDER_SETTINGS']],
+    ['@/models/reminder-settings', ['REMINDER_ALERTS', 'SPEECH_LANGUAGES']],
     ['@/models/profile', ['USER_ROLES']],
     ['@/models/schedule', ['MEAL_TIMING_LABELS']],
     ['@/models/forms/medication-form', ['DEFAULT_LOW_STOCK_THRESHOLD']],
     [
       '@/models',
       [
-        'DEFAULT_REMINDER_SETTINGS',
+        'REMINDER_ALERTS',
+        'SPEECH_LANGUAGES',
         'USER_ROLES',
         'MEAL_TIMING_LABELS',
         'DEFAULT_LOW_STOCK_THRESHOLD',
@@ -45,11 +46,22 @@ describe('modül yükleme sırası: şemalar sabitleri ilk kullanımda okur', ()
     const { module } = loadInCycle<typeof import('../local/ReminderSettingsStore')>(
       '../local/ReminderSettingsStore',
     );
-    const store = new module.ReminderSettingsStore({
-      getItem: async () => JSON.stringify({ secondReminder: 'bozuk', sound: 'bozuk' }),
-      setItem: async () => {},
-    } as never);
-    expect(await store.load()).toEqual({ secondReminder: true, sound: 'tr' });
+    const store = new module.ReminderSettingsStore(
+      {
+        getItem: async () =>
+          JSON.stringify({ alert: 'bozuk', language: 'bozuk', secondReminder: 'bozuk' }),
+        setItem: async () => {},
+      } as never,
+      async () => {
+        throw new Error('varsayılan istenmemeli');
+      },
+    );
+    expect(await store.load()).toEqual({
+      alert: 'sound',
+      language: 'tr',
+      speakWhenOpen: false,
+      secondReminder: true,
+    });
   });
 
   it('ortak şemalar (rol, aç/tok) yüklenirken sabitler yoksa çökmez; sonra doğru doğrular', () => {

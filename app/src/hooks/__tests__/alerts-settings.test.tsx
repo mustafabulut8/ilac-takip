@@ -24,6 +24,7 @@ const mockApi = {
   setEmailAlerts: jest.fn(),
   loadSettings: jest.fn(),
   updateSettings: jest.fn(),
+  preview: jest.fn(),
   realtime: undefined as undefined | (() => void),
   stop: jest.fn(),
 };
@@ -42,8 +43,11 @@ jest.mock('@/services', () => ({
     load: () => mockApi.loadSettings(),
     update: (settings: unknown, medications: unknown) =>
       mockApi.updateSettings(settings, medications),
+    preview: (alert: string, language: string) => mockApi.preview(alert, language),
   },
 }));
+
+const VOICE = { alert: 'voice', language: 'tr', speakWhenOpen: true, secondReminder: true };
 
 const alert = (deliveryId: string) => ({ deliveryId, doseId: deliveryId, kind: 'missed' });
 
@@ -54,7 +58,8 @@ beforeEach(() => {
   mockApi.markSeen.mockResolvedValue(undefined);
   mockApi.emailAlerts.mockResolvedValue(true);
   mockApi.setEmailAlerts.mockResolvedValue(undefined);
-  mockApi.loadSettings.mockResolvedValue({ secondReminder: true, sound: 'tr' });
+  mockApi.loadSettings.mockResolvedValue(VOICE);
+  mockApi.preview.mockResolvedValue(undefined);
   mockApi.updateSettings.mockResolvedValue(undefined);
 });
 
@@ -130,26 +135,39 @@ describe('useEmailAlerts', () => {
 describe('useReminderSettings', () => {
   it('ayarı okur; değişince ilaç listesiyle kaydeder', async () => {
     const { result } = await renderHook(() => useReminderSettings());
-    await waitFor(() =>
-      expect(result.current.settings).toEqual({ secondReminder: true, sound: 'tr' }),
-    );
+    await waitFor(() => expect(result.current.settings).toEqual(VOICE));
     await act(() => result.current.setSecondReminder(false));
     expect(mockApi.updateSettings).toHaveBeenCalledWith(
-      { secondReminder: false, sound: 'tr' },
+      { ...VOICE, secondReminder: false },
       mockMedications,
     );
-    expect(result.current.settings).toEqual({ secondReminder: false, sound: 'tr' });
+    expect(result.current.settings).toEqual({ ...VOICE, secondReminder: false });
   });
 
-  it('bildirim sesi değişince diğer ayar korunarak kaydedilir', async () => {
+  it('uyarı türü, dil ve açıkken okuma diğer ayarlar korunarak kaydedilir', async () => {
     const { result } = await renderHook(() => useReminderSettings());
     await waitFor(() => expect(result.current.settings).not.toBeNull());
-    await act(() => result.current.setSound('en'));
-    expect(mockApi.updateSettings).toHaveBeenCalledWith(
-      { secondReminder: true, sound: 'en' },
-      mockMedications,
+    await act(() => result.current.setAlert('silent'));
+    await act(() => result.current.setLanguage('en'));
+    await act(() => result.current.setSpeakWhenOpen(false));
+    expect(mockApi.updateSettings.mock.calls.map(([settings]) => settings)).toEqual([
+      { ...VOICE, alert: 'silent' },
+      { ...VOICE, alert: 'silent', language: 'en' },
+      { ...VOICE, alert: 'silent', language: 'en', speakWhenOpen: false },
+    ]);
+  });
+
+  it('Dinle: seçilen dilde önizleme; izin yoksa Türkçe hata', async () => {
+    const { result } = await renderHook(() => useReminderSettings());
+    await waitFor(() => expect(result.current.settings).not.toBeNull());
+    await act(() => result.current.preview('voice'));
+    expect(mockApi.preview).toHaveBeenCalledWith('voice', 'tr');
+    const { NotificationError } = jest.requireActual('@/errors');
+    mockApi.preview.mockRejectedValue(
+      new NotificationError('izin yok', 'Dinlemek için bildirim izni gerekiyor.'),
     );
-    expect(result.current.settings).toEqual({ secondReminder: true, sound: 'en' });
+    await act(() => result.current.preview('sound'));
+    expect(result.current.error).toBe('Dinlemek için bildirim izni gerekiyor.');
   });
 
   it('kayıt hatası Türkçe gösterilir, ayar değişmez', async () => {
@@ -158,6 +176,6 @@ describe('useReminderSettings', () => {
     await waitFor(() => expect(result.current.settings).not.toBeNull());
     await act(() => result.current.setSecondReminder(false));
     expect(result.current.error).toBe('Ayar kaydedilemedi. Lütfen tekrar deneyin.');
-    expect(result.current.settings).toEqual({ secondReminder: true, sound: 'tr' });
+    expect(result.current.settings).toEqual(VOICE);
   });
 });

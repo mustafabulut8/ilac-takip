@@ -181,6 +181,20 @@ describe('Aile Paneli', () => {
     expect(screen.getByText(/^Annem telefonundaki hatırlatmalar yakında bitiyor/)).toBeTruthy();
   });
 
+  it('yakın hatırlatmaları kapattıysa kartında uyarı görünür (ADR-044)', async () => {
+    const off = person('fatma', 'Fatma Bulut', 'Annem', {
+      ...(fatma.summary as object),
+      reminderAlert: 'off',
+    });
+    mockState.people = [off];
+    await render(<FamilyHomeScreen />);
+    expect(
+      screen.getByText(
+        'Annem ilaç hatırlatmalarını kapattı. Kaçırılan dozları size yine bildiririz.',
+      ),
+    ).toBeTruthy();
+  });
+
   it('hatırlatmalar bitmiyorsa (boş) uyarı yok', async () => {
     await render(<FamilyHomeScreen />);
     expect(screen.queryByText(/hatırlatmalar yakında bitiyor/)).toBeNull();

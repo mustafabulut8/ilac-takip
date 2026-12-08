@@ -1,0 +1,58 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+
+import type { MedicationWizard } from '@/hooks/useMedicationWizard';
+import { draftFromMedication, type MedicationReminder } from '@/models';
+import { makeMedication } from '@/test-utils/fakes';
+
+import { SummaryStep } from '../summary-step';
+
+jest.mock('@/hooks/useMedicationWizard', () => ({}));
+const mockSubject = { value: null as { patientId: string; name: string } | null };
+jest.mock('@/hooks/useCareSubject', () => ({ useCareSubject: () => mockSubject.value }));
+jest.mock('@/hooks/useMedicationPhoto', () => ({ useMedicationPhoto: () => null }));
+
+function renderStep(isEditing: boolean, reminder: MedicationReminder = 'general') {
+  const draft = draftFromMedication(makeMedication({ mealTiming: 'full', reminder }));
+  const update = jest.fn();
+  const wizard = {
+    draft,
+    update,
+    isEditing,
+    isComplete: true,
+    editStep: jest.fn(),
+  } as unknown as MedicationWizard;
+  return { update, view: render(<SummaryStep wizard={wizard} />) };
+}
+
+const checked = (name: RegExp) => screen.getByRole('radio', { name }).props.accessibilityState;
+
+describe('SummaryStep: "Bu ilaç için" hatırlatma (ADR-044)', () => {
+  beforeEach(() => {
+    mockSubject.value = null;
+  });
+
+  it('düzenlemede üç seçenek; varsayılan Genel ayar; seçilen taslağa yazılır', async () => {
+    const { update, view } = renderStep(true);
+    await view;
+    expect(screen.getByText('Bu ilaç için')).toBeTruthy();
+    expect(checked(/^Genel ayar/)).toEqual({ checked: true });
+    expect(checked(/^Sessiz/)).toEqual({ checked: false });
+    expect(checked(/^Hatırlatma yok/)).toEqual({ checked: false });
+    await fireEvent.press(screen.getByRole('radio', { name: /^Hatırlatma yok/ }));
+    expect(update).toHaveBeenCalledWith({ reminder: 'off' });
+  });
+
+  it('kayıtlı seçim işaretli gelir', async () => {
+    await renderStep(true, 'silent').view;
+    expect(checked(/^Sessiz/)).toEqual({ checked: true });
+  });
+
+  it('yeni ilaçta ve aile yakının ilacını düzenlerken gösterilmez', async () => {
+    await renderStep(false).view;
+    expect(screen.queryByText('Bu ilaç için')).toBeNull();
+
+    mockSubject.value = { patientId: 'fatma', name: 'Fatma Bulut' };
+    await renderStep(true).view;
+    expect(screen.queryByText('Bu ilaç için')).toBeNull();
+  });
+});
