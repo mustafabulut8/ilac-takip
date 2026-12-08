@@ -53,19 +53,56 @@ describe('useAdherenceReport', () => {
     );
   });
 
-  it('özel dönem: adımlayıcı tarihleri değiştirir; hatalı dönemde rapor oluşmaz', async () => {
+  it('özel dönem: tarihler rakamla yazılır; hatalı dönemde rapor oluşmaz', async () => {
     const { result } = await renderHook(() => useAdherenceReport());
     await act(() => result.current.choose('custom'));
-    await act(() => result.current.shift('to', 'day', 1));
+    expect(result.current.custom.from.text).toBe('06.11.2026');
+    expect(result.current.custom.to.text).toBe('05.12.2026');
+
+    await act(() => result.current.custom.to.onChange('06122026'));
+    expect(result.current.custom.to.text).toBe('06.12.2026');
     expect(result.current.period.to).toBe('2026-12-06');
     expect(result.current.periodError).toBe('Bitiş tarihi bugünden sonra olamaz.');
+    expect(result.current.canCreate).toBe(false);
     await act(() => result.current.create());
     expect(mockBuild).not.toHaveBeenCalled();
 
-    await act(() => result.current.shift('to', 'day', -1));
-    await act(() => result.current.shift('from', 'month', -1));
+    await act(() => result.current.custom.to.onToday());
+    await act(() => result.current.custom.from.onChange('06102026'));
     expect(result.current.period).toEqual({ from: '2026-10-06', to: '2026-12-05' });
     expect(result.current.periodError).toBeNull();
+    expect(result.current.canCreate).toBe(true);
+  });
+
+  it('özel dönem: yarım ya da takvimde olmayan tarihte rapor oluşmaz', async () => {
+    const { result } = await renderHook(() => useAdherenceReport());
+    await act(() => result.current.choose('custom'));
+    await act(() => result.current.custom.from.onChange('0611'));
+    expect(result.current.custom.from.text).toBe('06.11');
+    expect(result.current.custom.from.error).toBeUndefined();
+    expect(result.current.periodError).toBe(
+      'Tarihi gün, ay ve yıl olarak yazın. Örneğin: 07.12.2026',
+    );
+    expect(result.current.canCreate).toBe(false);
+
+    await act(() => result.current.custom.from.onChange('31112026'));
+    expect(result.current.custom.from.error).toBe(
+      'Bu tarih takvimde yok. Gün ve ayı kontrol edin.',
+    );
+    expect(result.current.periodError).toBeNull();
+    expect(result.current.canCreate).toBe(false);
+    await act(() => result.current.create());
+    expect(mockBuild).not.toHaveBeenCalled();
+  });
+
+  it('başka döneme geçip özele dönünce yazılan tarih o dönemden başlar', async () => {
+    const { result } = await renderHook(() => useAdherenceReport());
+    await act(() => result.current.choose('custom'));
+    await act(() => result.current.custom.from.onChange('0611'));
+    await act(() => result.current.choose('week'));
+    await act(() => result.current.choose('custom'));
+    expect(result.current.custom.from.text).toBe('29.11.2026');
+    expect(result.current.canCreate).toBe(true);
   });
 
   it('paylaşma başarısızsa Türkçe hata', async () => {

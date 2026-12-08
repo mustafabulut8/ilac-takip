@@ -7,7 +7,16 @@ const mockReport = {
   choose: jest.fn(),
   period: { from: '2026-11-06', to: '2026-12-05' },
   periodError: null as string | null,
-  shift: jest.fn(),
+  canCreate: true,
+  custom: {
+    from: { text: '06.11.2026', onChange: jest.fn(), onToday: jest.fn(), error: undefined },
+    to: {
+      text: '10.12.2026',
+      onChange: jest.fn(),
+      onToday: jest.fn(),
+      error: undefined as string | undefined,
+    },
+  },
   create: jest.fn(),
   busy: false,
   error: null as string | null,
@@ -25,7 +34,14 @@ jest.mock('react-native-safe-area-context', () => ({
 describe('Doktor için rapor', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    Object.assign(mockReport, { choice: 'month', periodError: null, busy: false, error: null });
+    Object.assign(mockReport, {
+      choice: 'month',
+      periodError: null,
+      canCreate: true,
+      busy: false,
+      error: null,
+    });
+    mockReport.custom.to.error = undefined;
     mockSubject.value = null;
   });
 
@@ -40,25 +56,33 @@ describe('Doktor için rapor', () => {
     expect(mockReport.choose).toHaveBeenCalledWith('quarter');
     await fireEvent.press(screen.getByRole('button', { name: 'PDF oluştur ve paylaş' }));
     expect(mockReport.create).toHaveBeenCalled();
-    expect(screen.queryByText('Başlangıç')).toBeNull();
+    expect(screen.queryByLabelText('Başlangıç tarihi')).toBeNull();
   });
 
-  it('özel dönemde başlangıç ve bitiş adımlayıcıları; hata varsa düğme pasif', async () => {
+  it('özel dönemde ortak tarih alanları (rakam, Bugün); hata varsa düğme pasif', async () => {
     Object.assign(mockReport, {
       choice: 'custom',
       periodError: 'Bitiş tarihi bugünden sonra olamaz.',
+      canCreate: false,
     });
     await render(<ReportScreen />);
-    expect(screen.getByText('Başlangıç')).toBeTruthy();
-    expect(screen.getByText('Bitiş')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Başlangıcı 1 ay geri al' }));
-    expect(mockReport.shift).toHaveBeenCalledWith('from', 'month', -1);
-    await fireEvent.press(screen.getByRole('button', { name: 'Bitişi 1 gün ileri al' }));
-    expect(mockReport.shift).toHaveBeenCalledWith('to', 'day', 1);
+    expect(screen.getByDisplayValue('06.11.2026')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Başlangıç tarihi'), '01102026');
+    expect(mockReport.custom.from.onChange).toHaveBeenCalledWith('01102026');
+    await fireEvent.press(screen.getByRole('button', { name: 'Bitiş tarihini bugün yap' }));
+    expect(mockReport.custom.to.onToday).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: /(gün|ay) (geri|ileri) al/ })).toBeNull();
     expect(screen.getByText('Bitiş tarihi bugünden sonra olamaz.')).toBeTruthy();
     expect(
       screen.getByRole('button', { name: 'PDF oluştur ve paylaş' }).props.accessibilityState,
     ).toMatchObject({ disabled: true });
+  });
+
+  it('tarih alanının kendi uyarısı altında yazar', async () => {
+    Object.assign(mockReport, { choice: 'custom', canCreate: false });
+    mockReport.custom.to.error = 'Bu tarih takvimde yok. Gün ve ayı kontrol edin.';
+    await render(<ReportScreen />);
+    expect(screen.getByText('Bu tarih takvimde yok. Gün ve ayı kontrol edin.')).toBeTruthy();
   });
 
   it('hazırlanırken ve hata olunca', async () => {

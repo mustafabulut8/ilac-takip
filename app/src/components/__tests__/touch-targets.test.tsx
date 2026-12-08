@@ -13,9 +13,9 @@ import { SkipDoseButton, UndoDoseButton } from '../dose-decision-buttons';
 import { ConsentCheckbox } from '../form/consent-checkbox';
 import { IconButton } from '../icon-button';
 import { ListenButton } from '../listen-button';
+import { DateField } from '../form/date-field';
 import { NumberStepper } from '../number-stepper';
 import { RecentAlerts } from '../family/recent-alerts';
-import { DateStepper } from '../report/date-stepper';
 import { OptionCard } from '../option-card';
 import { PrimaryButton } from '../primary-button';
 import { RoleOption } from '../role-option';
@@ -84,10 +84,8 @@ const CASES: [string, () => ReactElement][] = [
   ['Hafta günleri', () => <WeekDays days={week.days} selectedDate="2026-11-18" onSelect={noop} />],
   ['Çok erken sorusu', () => <VeryEarlyPrompt time="20:00" onYes={noop} onNo={noop} />],
   [
-    'Tarih adımlayıcısı',
-    () => (
-      <DateStepper title="Başlangıç" accusative="Başlangıcı" date="2026-11-06" onShift={noop} />
-    ),
+    'Tarih alanı',
+    () => <DateField label="Tahlil tarihi" text="06.12.2026" onChange={noop} onToday={noop} />,
   ],
   [
     'Son uyarılar',

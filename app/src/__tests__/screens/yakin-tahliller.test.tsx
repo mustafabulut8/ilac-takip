@@ -3,10 +3,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 import type { ReactElement } from 'react';
 
 import type { LabResult } from '@/models';
+import { FontSize } from '@/constants/theme';
 import { makeLab } from '@/test-utils/lab-fakes';
 import { makeLabHarness } from '@/test-utils/lab-providers';
 
 import FamilyLabDetailRoute from '@/app/yakin/[kisiId]/tahliller/[id]';
+import FamilyLabEditRoute from '@/app/yakin/[kisiId]/tahliller/[id]/duzenle';
+import FamilyAddLabScreen from '@/app/yakin/[kisiId]/tahliller/ekle';
 import FamilyLabsScreen from '@/app/yakin/[kisiId]/tahliller';
 
 // Aile üyesinin yakın için açtığı tahlil ekranları (ADR-041, ADR-043).
@@ -107,5 +110,32 @@ describe('Aile: tahlil detayı', () => {
     await waitFor(() => expect(screen.getByText('Hemogram')).toBeTruthy());
     expect(screen.queryByRole('button', { name: 'Tahlili sil' })).toBeNull();
     expect(screen.getByText('İnternet bağlantısı gerekiyor')).toBeTruthy();
+  });
+});
+
+describe('Aile: ortak tahlil formu', () => {
+  it.each([
+    ['ekle', () => <FamilyAddLabScreen />],
+    ['düzenle', () => <FamilyLabEditRoute />],
+  ])('%s: hastanın ekranlarıyla aynı form ve tarih alanı, çoklu tür', async (_, route) => {
+    await show(route());
+    await waitFor(() => expect(screen.getByTestId('lab-form')).toBeTruthy());
+    expect(screen.getByLabelText('Tahlil tarihi')).toHaveStyle({ fontSize: FontSize.body });
+    expect(screen.getByRole('button', { name: 'Tahlil tarihini bugün yap' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /(gün|ay) (geri|ileri) al/ })).toBeNull();
+    expect(screen.getAllByRole('checkbox', { name: /^Tür / }).length).toBeGreaterThan(1);
+  });
+
+  it('düzenle: yazılan tarih ve iki tür kaydedilir', async () => {
+    const harness = await show(<FamilyLabEditRoute />);
+    await waitFor(() => expect(screen.getByDisplayValue('20.11.2026')).toBeTruthy());
+    await fireEvent.changeText(screen.getByLabelText('Tahlil tarihi'), '01122026');
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Tür İdrar' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Kaydet' }));
+    await waitFor(() => expect(router.back).toHaveBeenCalled());
+    expect(harness.repository.items.find((lab) => lab.id === 'a')).toMatchObject({
+      takenOn: '2026-12-01',
+      kinds: ['kan', 'idrar'],
+    });
   });
 });

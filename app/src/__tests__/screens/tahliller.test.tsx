@@ -5,6 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import type { ReactElement } from 'react';
 
 import { LabDetailScreen } from '@/components/labs/lab-detail-screen';
+import { FontSize } from '@/constants/theme';
 import { OWN_LAB_ROUTES } from '@/components/labs/lab-routes';
 import { AppError } from '@/errors';
 import type { LabResult } from '@/models';
@@ -239,7 +240,7 @@ describe('Tahlil ekle', () => {
     expect(screen.queryByRole('button', { name: /PDF/ })).toBeNull();
     // Tarih alanı Sade'de de var; "Bugün" düğmesiyle.
     expect(screen.getByDisplayValue('06.12.2026')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Tarihi bugün yap' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Tahlil tarihini bugün yap' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Fotoğraf çek' }));
     await waitFor(() => expect(screen.getByText('Sayfalar (1)')).toBeTruthy());
     await fireEvent.press(screen.getByRole('button', { name: 'Kaydet' }));
@@ -380,6 +381,68 @@ describe('Bilgileri düzenle', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Kaydet' }));
     await waitFor(() => expect(router.back).toHaveBeenCalled());
     expect(harness.repository.items[0]).toMatchObject({ title: 'Hemogram', note: 'Doktora götür' });
+  });
+});
+
+/**
+ * Bütün tahlil ekle/düzenle ekranları tek ortak formu (`lab-form`) ve ortak tarih alanını
+ * kullanır. Sade yalnızca yazı boyutu ve alan sayısıyla ayrılır.
+ */
+describe('Ortak tahlil formu', () => {
+  const routes = [
+    ['ekle', 'standart', () => <AddLabScreen />],
+    ['ekle', 'sade', () => <AddLabScreen />],
+    ['düzenle', 'standart', () => <LabEditRoute />],
+    ['düzenle', 'sade', () => <LabEditRoute />],
+  ] as const;
+
+  it.each(routes)('%s (%s): ortak form ve rakamla yazılan tarih alanı', async (_, role, route) => {
+    mockRole = role;
+    params.mockReturnValue({ id: 'a' });
+    await show(route());
+    await waitFor(() => expect(screen.getByTestId('lab-form')).toBeTruthy());
+    const date = screen.getByLabelText('Tahlil tarihi');
+    expect(screen.getByRole('button', { name: 'Tahlil tarihini bugün yap' })).toBeTruthy();
+    // Eski gün/ay düğmeleri hiçbir ekranda yoktur.
+    expect(screen.queryByRole('button', { name: /(gün|ay) (geri|ileri) al/ })).toBeNull();
+    if (role === 'sade') {
+      expect(date).toHaveStyle({ fontSize: FontSize.title });
+      expect(screen.queryByLabelText('Başlık')).toBeNull();
+      expect(screen.queryByRole('checkbox', { name: /^Tür / })).toBeNull();
+    } else {
+      expect(date).toHaveStyle({ fontSize: FontSize.body });
+      expect(screen.getByLabelText('Başlık')).toBeTruthy();
+      expect(screen.getAllByRole('checkbox', { name: /^Tür / }).length).toBeGreaterThan(1);
+    }
+  });
+
+  it('sade düzenle: tarih yazılır, Bugün çalışır, diğer bilgiler korunur', async () => {
+    mockRole = 'sade';
+    params.mockReturnValue({ id: 'a' });
+    const harness = await show(<LabEditRoute />);
+    await waitFor(() => expect(screen.getByDisplayValue('20.11.2026')).toBeTruthy());
+    await fireEvent.press(screen.getByRole('button', { name: 'Tahlil tarihini bugün yap' }));
+    expect(screen.getByDisplayValue('06.12.2026')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Tahlil tarihi'), '01122026');
+    await fireEvent.press(screen.getByRole('button', { name: 'Kaydet' }));
+    await waitFor(() => expect(router.back).toHaveBeenCalled());
+    expect(harness.repository.items[0]).toMatchObject({
+      title: 'Hemogram',
+      kinds: ['kan'],
+      place: 'Şehir Hastanesi',
+      takenOn: '2026-12-01',
+    });
+  });
+
+  it('sade düzenle: gelecekteki tarih kaydedilmez', async () => {
+    mockRole = 'sade';
+    params.mockReturnValue({ id: 'a' });
+    await show(<LabEditRoute />);
+    await waitFor(() => expect(screen.getByTestId('lab-form')).toBeTruthy());
+    await fireEvent.changeText(screen.getByLabelText('Tahlil tarihi'), '10122026');
+    expect(screen.getByText('Tahlil tarihi bugünden sonra olamaz.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Kaydet' }));
+    expect(router.back).not.toHaveBeenCalled();
   });
 });
 
