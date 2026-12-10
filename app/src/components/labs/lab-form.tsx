@@ -15,6 +15,8 @@ import { PrimaryButton } from '../primary-button';
 type LabFormProps = {
   form: LabFormState;
   onSave: () => void;
+  /** Kaydedilemiyorsa (aile, internet yok) düğme kapalı. */
+  disabled?: boolean;
   /**
    * Sade mod: aynı form, yalnızca büyük yazı ve daha az alan (tarih). Tür "Diğer", başlık
    * önerilen kalır; düzenlemede diğer bilgiler korunur.
@@ -28,7 +30,7 @@ type LabFormProps = {
  * Bütün tahlil ekle/düzenle ekranlarının tek formu (hasta Standart ve Sade, aile; ADR-041).
  * Tarih ortak `DateField` ile yazılır; değer alanı yoktur (ADR-028).
  */
-export function LabForm({ form, onSave, simple = false, children }: LabFormProps) {
+export function LabForm({ form, onSave, simple = false, disabled, children }: LabFormProps) {
   return (
     <View testID="lab-form" style={styles.form}>
       {children}
@@ -38,7 +40,7 @@ export function LabForm({ form, onSave, simple = false, children }: LabFormProps
       <PrimaryButton
         label={form.busy ? 'Kaydediliyor…' : 'Kaydet'}
         icon="check"
-        disabled={form.busy}
+        disabled={form.busy || disabled}
         onPress={onSave}
       />
     </View>

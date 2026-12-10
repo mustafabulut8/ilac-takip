@@ -119,7 +119,7 @@ describe('Aile: tahlil detayı', () => {
       createdBy: 'aile',
       files: ['f1', 'f2', 'f3', 'f4'].map((id) => makeLabFile(id)),
     });
-    const view = await show(<FamilyLabDetailRoute />, [sayfali]);
+    await show(<FamilyLabDetailRoute />, [sayfali]);
     await waitFor(() => expect(screen.getByText('Hemogram')).toBeTruthy());
     const text = JSON.stringify(screen.toJSON());
     expect(text.indexOf('İnternet bağlantısı gerekiyor')).toBeGreaterThan(-1);
@@ -127,21 +127,21 @@ describe('Aile: tahlil detayı', () => {
     expect(screen.getByTestId('cevrimdisi-uyarisi')).toBeTruthy();
 
     mockOnline = true;
-    await view.rerender(<FamilyLabDetailRoute />);
+    await screen.rerender(<FamilyLabDetailRoute />);
     expect(screen.queryByText('İnternet bağlantısı gerekiyor')).toBeNull();
     expect(screen.getByRole('button', { name: 'Tahlili sil' })).toBeTruthy();
   });
 
   it('düzenlerken internet giderse neden yazar ve Kaydet kapanır; gelince ikisi de düzelir', async () => {
     mockOnline = false;
-    const view = await show(<FamilyLabEditRoute />);
+    await show(<FamilyLabEditRoute />);
     await waitFor(() => expect(screen.getByTestId('lab-form')).toBeTruthy());
     expect(screen.getByTestId('cevrimdisi-uyarisi')).toBeTruthy();
     expect(screen.getByText('İnternet bağlantısı gerekiyor')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Kaydet' })).toBeDisabled();
 
     mockOnline = true;
-    await view.rerender(<FamilyLabEditRoute />);
+    await screen.rerender(<FamilyLabEditRoute />);
     expect(screen.queryByText('İnternet bağlantısı gerekiyor')).toBeNull();
     expect(screen.getByRole('button', { name: 'Kaydet' })).toBeEnabled();
   });

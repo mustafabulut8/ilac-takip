@@ -18,6 +18,7 @@ import { FieldError } from '../form/field-error';
 import { IconButton } from '../icon-button';
 import { ScreenHeader } from '../screen-header';
 import { SecondaryButton } from '../secondary-button';
+import { OfflineNotice } from '../needs-internet';
 import { LabNotFound } from './lab-not-found';
 import { LabPageSources } from './lab-page-sources';
 import { LabPageThumb } from './lab-page-thumb';
@@ -28,7 +29,7 @@ type LabDetailScreenProps = {
   id: string;
   routes: LabRoutes;
   simple?: boolean;
-  /** Düzenlenemeyen tahlilde açıklama (aile: internet yok). */
+  /** Düzenlenemeyen tahlilde en üstte uyarı (aile: internet yok). */
   readOnlyNote?: string;
   /** Silme onayının başlığı (aile: "Bu tahlili Fatma ekledi. Silinsin mi?"). */
   deleteTitleOf?: (lab: LabResult) => string;
@@ -68,6 +69,7 @@ export function LabDetailScreen({
       <ScreenHeader title="Tahlil" onBack={() => router.back()} />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.five }]}>
+        <ReadOnlyNotice canEdit={canEdit} note={readOnlyNote} />
         <LabInfoCard lab={lab} simple={simple} />
 
         <AppText size="subtitle" weight="bold" accessibilityRole="header">
@@ -105,7 +107,6 @@ export function LabDetailScreen({
 
         <DetailActions
           canEdit={canEdit}
-          readOnlyNote={readOnlyNote}
           onEdit={() => router.push(routes.edit(lab.id))}
           onDelete={() => setConfirming(true)}
         />
@@ -149,6 +150,11 @@ function DeleteLabDialog({ lab, visible, title, error, ...actions }: DeleteLabDi
   );
 }
 
+/** Değiştirilemeyen tahlilde nedeni en üstte (aile: internet yok). */
+function ReadOnlyNotice({ canEdit, note }: { canEdit: boolean; note?: string }) {
+  return !canEdit && note ? <OfflineNotice title={note} /> : null;
+}
+
 function LabInfoCard({ lab, simple }: { lab: LabResult; simple?: boolean }) {
   const size = simple ? 'large' : 'body';
   return (
@@ -169,16 +175,13 @@ function LabInfoCard({ lab, simple }: { lab: LabResult; simple?: boolean }) {
 
 type DetailActionsProps = {
   canEdit: boolean;
-  readOnlyNote?: string;
   onEdit: () => void;
   onDelete: () => void;
 };
 
-/** Düzenle ve sil; düzenlenemeyen tahlilde yalnızca açıklama. */
-function DetailActions({ canEdit, readOnlyNote, onEdit, onDelete }: DetailActionsProps) {
-  if (!canEdit) {
-    return readOnlyNote ? <AppText color={Colors.textSecondary}>{readOnlyNote}</AppText> : null;
-  }
+/** Düzenle ve sil; düzenlenemeyen tahlilde yok (nedeni en üstte yazar). */
+function DetailActions({ canEdit, onEdit, onDelete }: DetailActionsProps) {
+  if (!canEdit) return null;
   return (
     <View style={styles.actions}>
       <SecondaryButton label="Bilgileri düzenle" icon="edit" onPress={onEdit} />

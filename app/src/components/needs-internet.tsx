@@ -1,15 +1,28 @@
 import { router } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Colors, Spacing } from '@/constants/theme';
 
 import { AppText } from './app-text';
+import { Banner } from './banner';
 import { Icon } from './icon';
 import { PrimaryButton } from './primary-button';
 
 /** Aile tarafında ekleme ve düzenleme çevrimdışı yapılamaz (çakışma riski). */
 export const OFFLINE_MESSAGE = 'İnternet bağlantısı gerekiyor';
+
+/**
+ * Ekranın en üstünde duran uyarı: neden değiştirilemediğini söyler. Bağlantı gelince
+ * ekran yeniden çizilir ve uyarı kalkar.
+ */
+export function OfflineNotice({ title = OFFLINE_MESSAGE }: { title?: string }) {
+  return (
+    <View testID="cevrimdisi-uyarisi">
+      <Banner tone="warning" icon="warning" title={title} />
+    </View>
+  );
+}
 
 export function NeedsInternet() {
   return (
