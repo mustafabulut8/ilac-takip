@@ -225,7 +225,9 @@ describe('Aile Paneli', () => {
     await render(<FamilyHomeScreen />);
     const second = screen.getByTestId('kisi-ikincil-dugmeler');
     expect(StyleSheet.flatten(second.props.style).flexDirection).toBe('row');
-    expect(within(second).getByRole('button', { name: 'Fatma Bulut: ilaçları yönet' })).toBeTruthy();
+    expect(
+      within(second).getByRole('button', { name: 'Fatma Bulut: ilaçları yönet' }),
+    ).toBeTruthy();
     expect(within(second).getByRole('button', { name: 'Fatma Bulut: tahliller' })).toBeTruthy();
     expect(within(second).queryByRole('button', { name: /ilaç ekle$/ })).toBeNull();
     const add = screen.getByRole('button', { name: 'Fatma Bulut için ilaç ekle' });

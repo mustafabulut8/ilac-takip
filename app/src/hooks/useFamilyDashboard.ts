@@ -77,22 +77,21 @@ export function useFamilyDashboard() {
     return () => stops.forEach((stop) => stop());
   }, [links]);
 
+  // Öne gelince özetler; internet geri gelince bağlantılar da yeniden okunur ("Bağlı
+  // yakınlar alınamadı" ve hata kartları kendiliğinden kalkar).
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') refreshSummaries();
     });
-    return () => subscription.remove();
-  }, []);
-
-  // İnternet geri gelince "Bağlı yakınlar alınamadı" ve hata kartları kendiliğinden kalkar.
-  useEffect(
-    () =>
-      connectivity.onReconnect(() => {
-        reload();
-        refreshSummaries();
-      }),
-    [reload],
-  );
+    const stopReconnect = connectivity.onReconnect(() => {
+      reload();
+      refreshSummaries();
+    });
+    return () => {
+      subscription.remove();
+      stopReconnect();
+    };
+  }, [reload]);
 
   // Sihirbazdan veya yönetim ekranından dönünce bağlantılar ve özetler yeniden okunur.
   useFocusEffect(useCallback(() => reload(), [reload]));

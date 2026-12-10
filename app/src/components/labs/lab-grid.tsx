@@ -1,6 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
+import { LAB_GRID_MAX_FONT_SCALE } from '@/constants/layout';
 import { Colors, Spacing } from '@/constants/theme';
+import { useFontScale } from '@/hooks/useFontScale';
 import type { LabResult } from '@/models';
 import type { LabYearGroup } from '@/utils/lab-library';
 
@@ -13,7 +15,10 @@ function pairs<T>(items: T[]): T[][] {
   return rows;
 }
 
-/** Finder tarzı ızgara: yıl başlığı, ay başlığı, iki sütunlu kartlar (ADR-041). */
+/**
+ * Finder tarzı ızgara: yıl başlığı, ay başlığı, iki sütunlu kartlar (ADR-041). Sade modda ve
+ * yazı büyükse kartlar tek sütundur; dar sütunda başlık ve "Gönderilmedi" ortadan bölünmesin.
+ */
 export function LabGrid({
   groups,
   onOpen,
@@ -23,6 +28,8 @@ export function LabGrid({
   onOpen: (lab: LabResult) => void;
   simple?: boolean;
 }) {
+  const fontScale = useFontScale();
+  const single = simple || fontScale > LAB_GRID_MAX_FONT_SCALE;
   return (
     <View style={styles.list}>
       {groups.map((year) => (
@@ -40,11 +47,20 @@ export function LabGrid({
                 {`${month.label} ${year.year}`}
               </AppText>
               {pairs(month.labs).map((row) => (
-                <View key={row.map((lab) => lab.id).join('-')} style={styles.row}>
+                <View
+                  key={row.map((lab) => lab.id).join('-')}
+                  testID="tahlil-satiri"
+                  style={[styles.row, single && styles.single]}>
                   {row.map((lab) => (
-                    <LabCard key={lab.id} lab={lab} simple={simple} onPress={() => onOpen(lab)} />
+                    <LabCard
+                      key={lab.id}
+                      lab={lab}
+                      simple={simple}
+                      fullWidth={single}
+                      onPress={() => onOpen(lab)}
+                    />
                   ))}
-                  {row.length === 1 && <View style={styles.spacer} />}
+                  {row.length === 1 && !single && <View style={styles.spacer} />}
                 </View>
               ))}
             </View>
@@ -60,5 +76,6 @@ const styles = StyleSheet.create({
   year: { gap: Spacing.four },
   month: { gap: Spacing.three },
   row: { flexDirection: 'row', gap: Spacing.three },
+  single: { flexDirection: 'column' },
   spacer: { flex: 1 },
 });

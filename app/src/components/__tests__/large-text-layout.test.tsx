@@ -45,6 +45,12 @@ const screens = [
 ] as const;
 
 describe('büyük yazıda dar sütun kalmaz (kelime ortadan bölünmez)', () => {
+  it('Tahlillerim (Sade): yazı zaten büyük, varsayılan boyda da tek sütun', async () => {
+    mockFont.scale = 1;
+    await render(<LabGrid groups={groups} onOpen={jest.fn()} simple />);
+    expect(direction('tahlil-satiri')).toEqual(['column']);
+  });
+
   it.each(screens)('%s: olağan boyda yan yana', async (_, testId, view) => {
     mockFont.scale = 1;
     await render(view());

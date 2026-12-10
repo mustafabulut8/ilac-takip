@@ -1191,7 +1191,7 @@ A seçildi (7 Aralık 2026).
   - Hatırlatması kapalı ilaçlar `ReminderPlanner`'ın 60 bildirimlik bütçesine girmez.
   - Kullanıcı ertelemeyi kendisi istediği için hatırlatması kapalı ilaçta erteleme normal sesle gelir.
   - Açıkken okuma, sessiz ve kapalı ilaçta yapılmaz.
-- **Onay:** "Hatırlatma istemiyorum" seçilince "İlaç vaktinde uyarı almazsınız. Kaçırılan dozlar yine ailenize bildirilir." uyarısı çıkar. Standart'ta telefonun onay penceresi açılır. Sade'de onay ekranın içinde gösterilir: kırmızı çerçeve, büyük yazı ve iki büyük düğme.
+- **Onay:** "Hatırlatma istemiyorum" seçilince "İlaç vaktinde uyarı almazsınız. Kaçırılan dozlar yine ailenize bildirilir." uyarısı çıkar. Standart'ta telefonun onay penceresi açılır. Sade'de onay ekranın ortasında açılan pencerede gösterilir: kırmızı çerçeve, büyük yazı ve iki büyük düğme (10 Aralık: önce ekranın içindeydi, listenin altında kalıp görünmüyordu).
 - **Android:** sessiz için ayrı kanal açılır (`ilac-hatirlatma-sessiz`; ses ve titreşim yok). Normal ses eski `ilac-hatirlatma` kanalını kullanmaya devam eder.
 - **Aile paneli:** genel ayar kapalıysa hastanın adıyla "Fatma Bulut ilaç hatırlatmalarını kapattı. Kaçırılan dozları size yine bildiririz." yazar. Hatırlatması kapalı ilaçlar adlarıyla yazılır. Sabit akrabalık sözcüğü ("Annem") kullanılmaz; aynı ilişkiden birden çok yakın olabilir.
 - **Sunucu:** migration `20261208120000_reminder_preferences.sql` iki sütun ekler:
@@ -1204,3 +1204,27 @@ A seçildi (7 Aralık 2026).
 - Kaçırılan doz bildirimi sunucuda çalıştığı için hatırlatmalar kapalıyken de aileye gider.
 - Yeni Android kanalı ve önizleme için yeni geliştirme derlemesi gerekmez; kanal açılışta kurulur.
 - Aile ilaç başına ayarı değiştirebilir, telefonun genel ayarını değiştiremez (`device_status`'a yalnızca sahip yazar). Kurallar RLS testleriyle kilitlidir.
+
+## ADR-046: Büyük yazıda kelime ortadan bölünmez
+
+**Tarih:** 10 Aralık 2026 · **Durum:** Kabul edildi, uygulandı.
+
+### Bağlam
+
+- Elle testte (D1) Aile Paneli'nde üç düğme yan yana sığmadı; kelimeler ortadan bölündü ("İla-ç ekl-e", "Ta-hlil-ler"). Doz satırında ilaç adı ve zamanlama, ikon ile durum etiketinin arasında çok dar bir sütunda kaldı.
+- En dar telefonda (360pt) kart içi genişlik 280pt'tir. Eski üç düğmeli satırda düğme yazısına yaklaşık 17pt kalıyordu; "İlaç" tek başına 31pt'tir.
+- iOS'un en büyük erişilebilirlik boyunda gövde yazısı üç katına çıkar (18pt → yaklaşık 56pt). Bu boyda "Hatırlatmaları" gibi bir kelime hiçbir telefona sığmaz.
+
+### Karar
+
+- **Büyüme sınırı:** `AppText`, telefonun yazı boyu ayarıyla en fazla 1,6 kat büyür (iOS'ta ilk erişilebilirlik boyu kadar). Büyütmeyle hiçbir yazı 30pt'yi geçmez; başlık boyundaki yazılar büyümez (`constants/layout.ts`, `maxFontScaleOf`). Bileşende verilen `maxFontSizeMultiplier` önceliklidir.
+- **Dar yerde alt alta:** Yan yana dizilim yalnızca yazı ölçeği 1,3'e kadar sürer (`SIDE_BY_SIDE_MAX_FONT_SCALE`). Üstünde kişi kartındaki iki düğme, Bugün'deki doz kartında ve İlaçlarım'daki ilaç kartında fotoğraf ile yazılar alt alta geçer (`useFontScale`).
+- **Kişi kartı:** "İlaç ekle" tam genişlikte. Altında "İlaçları yönet" ve "Tahliller" yan yana durur; "Tahliller"in ikonu kaldırıldı, yoksa varsayılan boyda bile sığmıyordu. Doz satırında üstte saat ve durum etiketi, altta tam genişlikte ilaç adı ve zamanlama yer alır.
+- **Tahlillerim ızgarası:** Standart'ta yazı ölçeği 1,1'e kadar iki sütun gösterilir. Sade'de ızgara her zaman tek sütundur, çünkü 20pt "Gönderilmedi" 360pt'lik telefonda varsayılan boyda bile yarım sütuna sığmaz.
+- **Doğrulama:** Jest'te yazı çizilmez. `constants/__tests__/text-fit.test.ts` kelime genişliğini Inter'in kendi ölçüleriyle hesaplar. Test `src/app` ve `src/components` altındaki sabit metinleri tarar: her düğme kelimesi en büyük boyda tam genişlikteki ikonlu düğmeye, her metin kelimesi kartın içine sığmalıdır. Yan yana dizilim eşikleri de aynı testte denetlenir.
+
+### Sonuçlar
+
+- Kullanıcının girdiği metinler (ilaç ve tahlil adları) taranamaz. Çok uzun tek kelimelik bir ad en büyük boyda yine bölünebilir.
+- 1,6 kattan büyük yazı isteyen kullanıcıya daha büyük yazı gösterilmez. Gövde yazısı zaten 18pt, Sade'de 20pt'dir.
+

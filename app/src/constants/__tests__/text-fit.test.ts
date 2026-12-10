@@ -6,8 +6,10 @@ import {
   CARD_INNER_WIDTH,
   maxFontScaleOf,
   MAX_SCALED_FONT_SIZE,
+  LAB_GRID_MAX_FONT_SCALE,
   SIDE_BY_SIDE_MAX_FONT_SCALE,
 } from '../layout';
+import { MIN_SCREEN_WIDTH } from '../tabs';
 import { FontSize, Spacing } from '../theme';
 
 // Jest'te yazı çizilmez: genişlik Inter'in kendi ölçülerinden hesaplanır (tabs.test.ts gibi).
@@ -27,7 +29,8 @@ const SRC = join(__dirname, '../..');
 
 function screenFiles(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    if (entry.isDirectory()) return entry.name === '__tests__' ? [] : screenFiles(join(dir, entry.name));
+    if (entry.isDirectory())
+      return entry.name === '__tests__' ? [] : screenFiles(join(dir, entry.name));
     return entry.name.endsWith('.tsx') ? [join(dir, entry.name)] : [];
   });
 }
@@ -92,5 +95,19 @@ describe('Aile Paneli kişi kartı düğmeleri (D1)', () => {
   it('eski üç düğmeli satır kelimeyi bölüyordu (ölçünün doğruluğu)', () => {
     const third = (CARD_INNER_WIDTH - 2 * Spacing.three) / 3 - BUTTON_CHROME_WIDTH;
     expect(widthAt('İlaç', FontSize.body) + BUTTON_ICON_WIDTH).toBeGreaterThan(third);
+  });
+});
+
+describe('Tahlillerim ızgarası (iki sütun)', () => {
+  const column = (MIN_SCREEN_WIDTH - 2 * Spacing.screen - Spacing.three) / 2 - 2 * Spacing.three;
+
+  it('Standart: iki sütunda kalınan en büyük ölçekte kart yazıları sütuna sığar', () => {
+    for (const word of ['Gönderilmedi', 'sayfa', 'Aralık']) {
+      expect(widthAt(word, FontSize.small * LAB_GRID_MAX_FONT_SCALE)).toBeLessThanOrEqual(column);
+    }
+  });
+
+  it('Sade: 20pt yazı varsayılan boyda bile iki sütuna sığmaz (bu yüzden tek sütun)', () => {
+    expect(widthAt('Gönderilmedi', FontSize.large)).toBeGreaterThan(column);
   });
 });

@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { SIDE_BY_SIDE_MAX_FONT_SCALE } from '@/constants/layout';
 import { Colors, MinTouchSize, Radius, Shadow, Spacing } from '@/constants/theme';
+import { useFontScale } from '@/hooks/useFontScale';
 import {
   displayNameOf,
   doseTimingLabel,
@@ -75,6 +77,8 @@ function DoseCardActions({ dose, name, onListen, onConfirm }: DoseCardActionsPro
 export function DoseCard({ dose, onPress, isNext, now, onListen }: DoseCardProps) {
   const { medication } = dose;
   const look = statusLook(dose);
+  // Yazı büyükse fotoğraf üstte, yazılar tam genişlikte (dar sütunda kelime bölünmesin).
+  const stacked = useFontScale() > SIDE_BY_SIDE_MAX_FONT_SCALE;
   const detail = detailOf(medication);
   const times = timeTextsOf(dose, now);
   const name = displayNameOf(medication);
@@ -91,7 +95,8 @@ export function DoseCard({ dose, onPress, isNext, now, onListen }: DoseCardProps
           .join(', ')}
         disabled={!onPress || dose.status === 'yarin'}
         onPress={onPress}
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+        testID="doz-karti-ust"
+        style={({ pressed }) => [styles.row, stacked && styles.stacked, pressed && styles.pressed]}>
         <MedicationPhoto medication={medication} />
         <View style={styles.details}>
           {isNext && (
@@ -146,6 +151,7 @@ const styles = StyleSheet.create({
     // İçerik zaten daha yüksek; en küçük dokunma alanı yine de garanti edilir.
     minHeight: MinTouchSize,
   },
+  stacked: { flexDirection: 'column' },
   pressed: {
     opacity: 0.7,
   },

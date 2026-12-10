@@ -18,9 +18,12 @@ export function LabCard({
   lab,
   onPress,
   simple,
+  fullWidth,
 }: {
   lab: LabResult;
   onPress: () => void;
+  /** Tek sütunda (büyük yazı): kart esnemez, yüksekliği içeriğine göre. */
+  fullWidth?: boolean;
   /** Sade modda en küçük yazı 20pt. */
   simple?: boolean;
 }) {
@@ -38,7 +41,7 @@ export function LabCard({
         .filter(Boolean)
         .join(', ')}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+      style={({ pressed }) => [styles.card, fullWidth && styles.full, pressed && styles.pressed]}>
       <CardCover uri={thumb} isPdf={cover?.kind === 'pdf'} />
       <View style={styles.texts}>
         <AppText weight="bold" size={simple ? 'large' : 'body'}>
@@ -86,6 +89,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.card,
     boxShadow: Shadow.card,
   },
+  full: { flex: 0 },
   pressed: { opacity: 0.8 },
   thumb: {
     width: '100%',

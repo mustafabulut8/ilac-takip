@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { SIDE_BY_SIDE_MAX_FONT_SCALE } from '@/constants/layout';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import type { FamilyPerson } from '@/hooks/useFamilyDashboard';
+import { useFontScale } from '@/hooks/useFontScale';
 import { doseTimingLabel, type Dose, type UserRole } from '@/models';
 import { initialsOf, reminderOffWarningOf, reminderWarningOf } from '@/utils/family';
 
@@ -51,23 +53,29 @@ function TimingNote({ veryEarly, text }: { veryEarly: boolean; text: string }) {
   );
 }
 
+/**
+ * Üst satırda saat ve durum etiketi; ilaç adı ve zamanlama altında tam genişlikte. Etiket
+ * yazıların yanında dursaydı ilaç adına çok dar bir sütun kalır, kelimeler bölünürdü (D1).
+ */
 function DoseRow({ dose, undelivered }: { dose: Dose; undelivered: boolean }) {
   const look = statusLook(dose);
   const timing = doseTimingLabel(dose);
   return (
     <View style={styles.doseRow}>
-      <View style={[styles.doseIcon, { backgroundColor: look.background }]}>
-        <Icon name={STATUS_ICON[dose.status]} size={24} color={look.color} />
-      </View>
-      <View style={styles.flex}>
-        <AppText weight="bold">{dose.time}</AppText>
-        <AppText color={Colors.textSecondary}>
-          {[dose.medication.name, dose.medication.dose].filter(Boolean).join(' ')}
+      <View testID="doz-ust-satir" style={styles.doseTop}>
+        <View style={[styles.doseIcon, { backgroundColor: look.background }]}>
+          <Icon name={STATUS_ICON[dose.status]} size={24} color={look.color} />
+        </View>
+        <AppText weight="bold" style={styles.grow}>
+          {dose.time}
         </AppText>
-        {timing && <TimingNote veryEarly={dose.timing?.kind === 'cok-erken'} text={timing} />}
-        {undelivered && <AppText color={Colors.pending}>{UNDELIVERED_NOTE}</AppText>}
+        <Pill label={look.label} color={look.color} background={look.background} />
       </View>
-      <Pill label={look.label} color={look.color} background={look.background} />
+      <AppText color={Colors.textSecondary}>
+        {[dose.medication.name, dose.medication.dose].filter(Boolean).join(' ')}
+      </AppText>
+      {timing && <TimingNote veryEarly={dose.timing?.kind === 'cok-erken'} text={timing} />}
+      {undelivered && <AppText color={Colors.pending}>{UNDELIVERED_NOTE}</AppText>}
     </View>
   );
 }
@@ -89,8 +97,14 @@ function Progress({ taken, total }: { taken: number; total: number }) {
   );
 }
 
+/**
+ * "İlaç ekle" tam genişlikte; altında "İlaçları yönet" ve "Tahliller" yan yana. Yazı çok
+ * büyükse ikisi de alt alta geçer; böylece hiçbir kelime ortadan bölünmez (D1).
+ */
 function PersonActions({ person, online }: { person: FamilyPerson; online: boolean }) {
   const params = { kisiId: person.link.personId, ad: person.link.name };
+  const sideBySide = useFontScale() <= SIDE_BY_SIDE_MAX_FONT_SCALE;
+  const itemStyle = sideBySide ? styles.flex : undefined;
   return (
     <View style={styles.actions}>
       <PrimaryButton
@@ -99,21 +113,23 @@ function PersonActions({ person, online }: { person: FamilyPerson; online: boole
         disabled={!online}
         accessibilityLabel={`${person.link.name} için ilaç ekle`}
         onPress={() => router.push({ pathname: '/yakin/[kisiId]/ilac-ekle', params })}
-        style={styles.flex}
       />
-      <SecondaryButton
-        label="İlaçları yönet"
-        accessibilityLabel={`${person.link.name}: ilaçları yönet`}
-        onPress={() => router.push({ pathname: '/yakin/[kisiId]', params })}
-        style={styles.flex}
-      />
-      <SecondaryButton
-        label="Tahliller"
-        icon="labs"
-        accessibilityLabel={`${person.link.name}: tahliller`}
-        onPress={() => router.push({ pathname: '/yakin/[kisiId]/tahliller', params })}
-        style={styles.flex}
-      />
+      <View
+        testID="kisi-ikincil-dugmeler"
+        style={[styles.secondary, { flexDirection: sideBySide ? 'row' : 'column' }]}>
+        <SecondaryButton
+          label="İlaçları yönet"
+          accessibilityLabel={`${person.link.name}: ilaçları yönet`}
+          onPress={() => router.push({ pathname: '/yakin/[kisiId]', params })}
+          style={itemStyle}
+        />
+        <SecondaryButton
+          label="Tahliller"
+          accessibilityLabel={`${person.link.name}: tahliller`}
+          onPress={() => router.push({ pathname: '/yakin/[kisiId]/tahliller', params })}
+          style={itemStyle}
+        />
+      </View>
     </View>
   );
 }
@@ -211,13 +227,14 @@ const styles = StyleSheet.create({
   fill: { borderRadius: Radius.pill, backgroundColor: Colors.accent },
   timing: { alignItems: 'flex-start', gap: Spacing.one },
   doseRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
+    gap: Spacing.two,
     padding: Spacing.three,
     borderRadius: Radius.button,
     backgroundColor: Colors.background,
   },
+  // Yazı çok büyükse etiket alt satıra iner; saat bölünmez.
+  doseTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.three },
+  grow: { flexGrow: 1 },
   doseIcon: {
     width: 48,
     height: 48,
@@ -225,5 +242,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: Radius.pill,
   },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
+  actions: { gap: Spacing.three },
+  secondary: { gap: Spacing.three },
 });

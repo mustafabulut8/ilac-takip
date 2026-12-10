@@ -1,5 +1,6 @@
 import { Text, type TextProps } from 'react-native';
 
+import { maxFontScaleOf } from '@/constants/layout';
 import { Colors, FontFamily, FontSize } from '@/constants/theme';
 
 export type AppTextProps = TextProps & {
@@ -9,7 +10,10 @@ export type AppTextProps = TextProps & {
   center?: boolean;
 };
 
-/** Uygulamanın tek yazı bileşeni: Inter, temadaki boylar, en az 16pt. */
+/**
+ * Uygulamanın tek yazı bileşeni: Inter, temadaki boylar, en az 16pt. Telefonun yazı boyu
+ * ayarıyla büyür ama kelime ortadan bölünmesin diye sınırlıdır (`maxFontScaleOf`).
+ */
 export function AppText({
   size = 'body',
   weight = 'regular',
@@ -20,6 +24,7 @@ export function AppText({
 }: AppTextProps) {
   return (
     <Text
+      maxFontSizeMultiplier={maxFontScaleOf(size)}
       {...props}
       style={[
         { color, fontSize: FontSize[size], fontFamily: FontFamily[weight] },

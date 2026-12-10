@@ -10,6 +10,7 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 - **Düzeltildi:** Aile, yakınının eklediği tahlili silerken onayda yine "Bu tahlili <ad> ekledi. Silinsin mi?" yazıyor; yakının adı tahlil detayına ve ilaç düzenlemeye geçince kaybolmuyor.
 - **Düzeltildi:** Aile, internet yokken tahlil detayında ve düzenleme ekranında en üstte "İnternet bağlantısı gerekiyor" uyarısını görüyor; düzenlemede "Kaydet" kapalı. İnternet gelince uyarı kalkıyor.
 - **Düzeltildi:** Sade modda "Hatırlatma istemiyorum" onayı artık ekranın ortasında büyük bir pencerede açılıyor; listenin altında kalıp görünmez olmuyor.
+- **Düzeltildi:** Kelimeler artık ortadan bölünmüyor. Aile Paneli'nde "İlaç ekle" tam genişlikte, "İlaçları yönet" ve "Tahliller" altında yan yana duruyor. Doz satırında ilaç adı ve zamanlama tam genişlikte. Yazı büyükse düğmeler, doz ve ilaç kartları alt alta, Tahlillerim tek sütun oluyor. Sade'de Tahlillerim her zaman tek sütun. Telefonun yazı boyu ayarı uygulamadaki yazıyı en fazla 1,6 kat büyütüyor (ADR-046).
 
 ### Bildirim tercihleri (ADR-045)
 

@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { Colors, Spacing } from '@/constants/theme';
+import { SIDE_BY_SIDE_MAX_FONT_SCALE } from '@/constants/layout';
+import { useFontScale } from '@/hooks/useFontScale';
 import { useCareSubject } from '@/hooks/useCareSubject';
 import { getMedicationForm, type Medication } from '@/models';
 import { describeDuration, describeSchedule, isCourseFinished } from '@/utils/schedule';
@@ -47,6 +49,8 @@ export function MedicationCard({
   note,
 }: MedicationCardProps) {
   const form = getMedicationForm(medication.form);
+  // Yazı büyükse fotoğraf üstte, yazılar tam genişlikte (dar sütunda kelime bölünmesin).
+  const stacked = useFontScale() > SIDE_BY_SIDE_MAX_FONT_SCALE;
   // Aile yakının ilacını düzenliyorsa düzenleme o kişinin altında açılır.
   const subject = useCareSubject();
   const isLow = form.isRunningLow(medication);
@@ -71,7 +75,7 @@ export function MedicationCard({
 
   return (
     <Card style={styles.card}>
-      <View style={styles.top}>
+      <View testID="ilac-karti-ust" style={[styles.top, stacked && styles.stacked]}>
         <MedicationPhoto medication={medication} badgeSize={28} />
         <View style={styles.details}>
           <AppText size="subtitle" weight="bold">
@@ -166,6 +170,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Spacing.three,
   },
+  stacked: { flexDirection: 'column' },
   details: {
     flex: 1,
     gap: 6,
