@@ -13,6 +13,7 @@ import { logger } from '@/utils/logger';
 import { AccountSession } from './AccountSession';
 import { AuthService } from './AuthService';
 import { CareService } from './CareService';
+import { ConnectivityMonitor } from './ConnectivityMonitor';
 import { ConsentService } from './ConsentService';
 import { ProfileCache } from './ProfileCache';
 import { ProfileRepository } from './ProfileRepository';
@@ -184,7 +185,9 @@ const repositories: { medications: MedicationRepository; doseLogs: DoseLogReposi
     syncEnabled,
   ),
 };
-export const networkStatus = new ExpoNetworkStatus();
+/** Bağlantı durumunun tek kaynağı: ekranlar, eşitleme ve servisler bunu kullanır. */
+export const connectivity = new ConnectivityMonitor(new ExpoNetworkStatus());
+const networkStatus = connectivity;
 export const realtimeMedicationChanges = new RealtimeMedicationChanges(supabase);
 const familyAlertsApi = new SupabaseFamilyAlerts(supabase);
 /** Aile Paneli "Son uyarılar" ve "E-posta ile haber ver" (ADR-034). */

@@ -1,6 +1,6 @@
 import * as Network from 'expo-network';
 
-import type { NetworkStatus } from '../ConsentService';
+import type { NetworkProbe } from '../ConnectivityMonitor';
 
 type NetworkState = { isConnected?: boolean; isInternetReachable?: boolean };
 
@@ -10,25 +10,14 @@ function isOnline(state: NetworkState) {
 }
 
 /** expo-network üzerine Adapter. */
-export class ExpoNetworkStatus implements NetworkStatus {
+export class ExpoNetworkStatus implements NetworkProbe {
   async isOnline() {
     return isOnline(await Network.getNetworkStateAsync());
   }
 
-  /** Her durum değişikliğinde haber verir (aile ekranlarında düğmeleri kapatmak için). */
+  /** Her yerel durum değişikliğinde haber verir; ortak durumu `ConnectivityMonitor` tutar. */
   onChange(listener: (online: boolean) => void) {
     const subscription = Network.addNetworkStateListener((state) => listener(isOnline(state)));
-    return () => subscription.remove();
-  }
-
-  /** İnternet geri gelince haber verir (kuyruk o an gönderilir). */
-  onReconnect(listener: () => void) {
-    let wasOnline = true;
-    const subscription = Network.addNetworkStateListener((state) => {
-      const online = isOnline(state);
-      if (online && !wasOnline) listener();
-      wasOnline = online;
-    });
     return () => subscription.remove();
   }
 }

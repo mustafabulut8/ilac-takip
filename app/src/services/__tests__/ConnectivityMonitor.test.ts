@@ -1,16 +1,26 @@
 import { ConnectivityMonitor } from '../ConnectivityMonitor';
 
 /** Telefonun ağ durumu: `online` her okumada sorulur, `emit` yerel olay gönderir. */
-function fakeProbe(initial: boolean) {
-  const probe = {
+type FakeProbe = {
+  online: boolean;
+  listeners: Set<(online: boolean) => void>;
+  isOnline: jest.Mock<Promise<boolean>, []>;
+  onChange(listener: (online: boolean) => void): () => void;
+  emit(online: boolean): void;
+};
+
+function fakeProbe(initial: boolean): FakeProbe {
+  const probe: FakeProbe = {
     online: initial,
-    listeners: new Set<(online: boolean) => void>(),
+    listeners: new Set(),
     isOnline: jest.fn(async () => probe.online),
-    onChange(listener: (online: boolean) => void) {
+    onChange(listener) {
       probe.listeners.add(listener);
-      return () => probe.listeners.delete(listener);
+      return () => {
+        probe.listeners.delete(listener);
+      };
     },
-    emit(online: boolean) {
+    emit(online) {
       probe.online = online;
       probe.listeners.forEach((listener) => listener(online));
     },
@@ -21,6 +31,8 @@ function fakeProbe(initial: boolean) {
 const flush = () => new Promise((resolve) => jest.requireActual('timers').setImmediate(resolve));
 
 describe('ConnectivityMonitor', () => {
+  // Çevrimdışı okuma zamanlayıcısı açık kalmasın diye hep sahte zamanlayıcı.
+  beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
   it('tek kaynak: bütün dinleyiciler aynı durumu görür, yerel dinleyici bir kez kurulur', async () => {
@@ -88,7 +100,6 @@ describe('ConnectivityMonitor', () => {
   });
 
   it('çevrimdışıyken aralıklarla yeniden okur; bağlanınca okumayı bırakır', async () => {
-    jest.useFakeTimers();
     const probe = fakeProbe(true);
     const monitor = new ConnectivityMonitor(probe);
     const listener = jest.fn();
@@ -131,7 +142,6 @@ describe('ConnectivityMonitor', () => {
   });
 
   it('son dinleyici ayrılınca yerel dinleyiciyi ve okumayı bırakır', async () => {
-    jest.useFakeTimers();
     const probe = fakeProbe(true);
     const monitor = new ConnectivityMonitor(probe);
     const stop = monitor.subscribe(jest.fn());

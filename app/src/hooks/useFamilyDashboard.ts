@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 
 import type { CareLink } from '@/models';
 import {
+  connectivity,
   familyDashboard,
   realtimeMedicationChanges,
   type FamilySnapshot,
@@ -28,7 +29,7 @@ function oldestOf(snapshots: (FamilySnapshot | 'error')[]) {
 
 /**
  * Aile Paneli: her bağlı yakın için bugünün özeti. Veri sunucuda bir ilaç veya doz değişince
- * (Realtime), uygulama öne gelince ve ekrana dönülünce yeniden okunur. Durumlar okumadan
+ * (Realtime), uygulama öne gelince, internet geri gelince ve ekrana dönülünce yeniden okunur. Durumlar okumadan
  * bağımsız olarak saatle (`useNow`, 30 sn) yeniden hesaplanır; okuma başarısız olursa
  * (internet yok) son bilinen veri kalır.
  */
@@ -82,6 +83,16 @@ export function useFamilyDashboard() {
     });
     return () => subscription.remove();
   }, []);
+
+  // İnternet geri gelince "Bağlı yakınlar alınamadı" ve hata kartları kendiliğinden kalkar.
+  useEffect(
+    () =>
+      connectivity.onReconnect(() => {
+        reload();
+        refreshSummaries();
+      }),
+    [reload],
+  );
 
   // Sihirbazdan veya yönetim ekranından dönünce bağlantılar ve özetler yeniden okunur.
   useFocusEffect(useCallback(() => reload(), [reload]));

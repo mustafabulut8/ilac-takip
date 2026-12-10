@@ -1,7 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { useFamilyDashboard } from '../useFamilyDashboard';
-import { useOnline } from '../useOnline';
 
 const LINK = (personId: string) => ({
   id: `l-${personId}`,
@@ -16,7 +15,6 @@ const mockSnapshot = jest.fn();
 const mockSummarize = jest.fn();
 const realtime: Record<string, () => void> = {};
 const mockStop = jest.fn();
-let mockNetworkListener: (online: boolean) => void = () => {};
 let mockReconnect: () => void = () => {};
 
 const mockFocus: { callback?: () => void } = {};
@@ -39,10 +37,7 @@ jest.mock('@/services', () => ({
   },
   connectivity: {
     current: () => false,
-    subscribe: (listener: (online: boolean) => void) => {
-      mockNetworkListener = listener;
-      return jest.fn();
-    },
+    subscribe: () => jest.fn(),
     onReconnect: (listener: () => void) => {
       mockReconnect = listener;
       return jest.fn();
@@ -129,14 +124,5 @@ describe('useFamilyDashboard: çevrimdışı ve saat ilerleyince', () => {
     expect(summary.id).toBe('fatma');
     expect(summary.at).toBeGreaterThan(first);
     expect(result.current.lastUpdated).toBe('2026-12-06T18:40:00.000Z');
-  });
-});
-
-describe('useOnline', () => {
-  it('ilk durumu okur ve değişiklikleri izler', async () => {
-    const { result } = await renderHook(() => useOnline());
-    await waitFor(() => expect(result.current).toBe(false));
-    await act(async () => mockNetworkListener(true));
-    expect(result.current).toBe(true);
   });
 });

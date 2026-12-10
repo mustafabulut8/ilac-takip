@@ -4,6 +4,10 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ## [Yayımlanmadı]
 
+### Elle test düzeltmeleri (10 Aralık)
+
+- **Düzeltildi:** İnternet geri gelince uygulama artık bunu fark ediyor: kuyruktaki kayıtlar gönderiliyor ("Gönderilmedi" kalkıyor), Aile Paneli'ndeki "İnternet bağlantısı yok" uyarısı kalkıyor, düğmeler açılıyor ve panel verisi yeniden okunuyor. Uygulama öne gelince bağlantı yeniden denetleniyor.
+
 ### Bildirim tercihleri (ADR-045)
 
 - **Değişti:** Ayarlar > Bildirimler'de tek soru: "İlaç vaktinde nasıl uyarılmak istersiniz?" (Sesli uyarı, Normal bildirim sesi, Sessiz, Hatırlatma istemiyorum); sesli ve normal seste "Dinle". Türkçe/English yalnızca Sesli uyarıda. Önceki seçiminiz korunur.

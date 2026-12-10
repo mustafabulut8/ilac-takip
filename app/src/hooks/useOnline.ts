@@ -1,20 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
-import { networkStatus } from '@/services';
+import { connectivity } from '@/services';
 
-/** Telefon internete bağlı mı? Aile ekranları çevrimdışıyken ekleme ve düzenlemeyi kapatır. */
+const subscribe = (onChange: () => void) => connectivity.subscribe(onChange);
+const current = () => connectivity.current();
+
+/**
+ * Telefon internete bağlı mı? Bütün ekranlar aynı kaynağı (`connectivity`) okur; internet
+ * gelince hepsi birlikte güncellenir. Aile ekranları çevrimdışıyken ekleme ve düzenlemeyi kapatır.
+ */
 export function useOnline() {
-  const [online, setOnline] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-    networkStatus.isOnline().then((value) => active && setOnline(value));
-    const stop = networkStatus.onChange(setOnline);
-    return () => {
-      active = false;
-      stop();
-    };
-  }, []);
-
-  return online;
+  return useSyncExternalStore(subscribe, current);
 }
