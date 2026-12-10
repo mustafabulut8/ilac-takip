@@ -168,7 +168,7 @@ describe('Bildirim ayarları (hasta, ADR-045)', () => {
 
     // Modal: kaydırma alanının dışında, ekranın ortasında açılır.
     const modal = screen.getByTestId('hatirlatma-kapatma-onayi');
-    expect(modal.type).toBe('RCTModalHostView');
+    expect(modal.type).toBe('Modal');
     const dialog = within(modal);
     expect(dialog.getByText('Hatırlatmalar kapatılsın mı?')).toHaveStyle({
       fontSize: FontSize.title,

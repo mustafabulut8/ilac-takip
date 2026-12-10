@@ -9,6 +9,7 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 - **Düzeltildi:** İnternet geri gelince uygulama artık bunu fark ediyor: kuyruktaki kayıtlar gönderiliyor ("Gönderilmedi" kalkıyor), Aile Paneli'ndeki "İnternet bağlantısı yok" uyarısı kalkıyor, düğmeler açılıyor ve panel verisi yeniden okunuyor. Uygulama öne gelince bağlantı yeniden denetleniyor.
 - **Düzeltildi:** Aile, yakınının eklediği tahlili silerken onayda yine "Bu tahlili <ad> ekledi. Silinsin mi?" yazıyor; yakının adı tahlil detayına ve ilaç düzenlemeye geçince kaybolmuyor.
 - **Düzeltildi:** Aile, internet yokken tahlil detayında ve düzenleme ekranında en üstte "İnternet bağlantısı gerekiyor" uyarısını görüyor; düzenlemede "Kaydet" kapalı. İnternet gelince uyarı kalkıyor.
+- **Düzeltildi:** Sade modda "Hatırlatma istemiyorum" onayı artık ekranın ortasında büyük bir pencerede açılıyor; listenin altında kalıp görünmez olmuyor.
 
 ### Bildirim tercihleri (ADR-045)
 

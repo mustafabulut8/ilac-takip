@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, Modal, StyleSheet, View } from 'react-native';
 
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
@@ -87,15 +87,14 @@ export function ReminderSettingsCards() {
             />
           ))}
         </View>
-        {confirmingOff && (
-          <OffConfirmation
-            onCancel={() => setConfirmingOff(false)}
-            onConfirm={() => {
-              setConfirmingOff(false);
-              void reminders.setAlert('off');
-            }}
-          />
-        )}
+        <OffConfirmation
+          visible={confirmingOff}
+          onCancel={() => setConfirmingOff(false)}
+          onConfirm={() => {
+            setConfirmingOff(false);
+            void reminders.setAlert('off');
+          }}
+        />
         {reminders.error && (
           <AppText color={Colors.danger} accessibilityLiveRegion="polite">
             {reminders.error}
@@ -208,30 +207,50 @@ function LanguageChoice({
   );
 }
 
-/** Sade modda belirgin onay: kırmızı çerçeve, büyük yazı, iki büyük düğme. */
-function OffConfirmation({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) {
+/**
+ * Sade modda belirgin onay: ekranın ortasında açılan pencere (kaydırılan listenin içinde
+ * kalıp görünmez olmasın), kırmızı çerçeve, büyük yazı, iki büyük düğme.
+ */
+function OffConfirmation({
+  visible,
+  onCancel,
+  onConfirm,
+}: {
+  visible: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
   return (
-    <View style={styles.confirm}>
-      <View style={styles.confirmTitle}>
-        <Icon name="warning" size={32} color={Colors.danger} />
-        <AppText
-          size="title"
-          weight="bold"
-          accessibilityRole="alert"
-          accessibilityLiveRegion="assertive"
-          style={styles.flex}>
-          {OFF_TITLE}
-        </AppText>
+    <Modal
+      testID="hatirlatma-kapatma-onayi"
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onCancel}>
+      <View style={styles.backdrop}>
+        <View style={styles.confirm} accessibilityViewIsModal>
+          <View style={styles.confirmTitle}>
+            <Icon name="warning" size={32} color={Colors.danger} />
+            <AppText
+              size="title"
+              weight="bold"
+              accessibilityRole="alert"
+              accessibilityLiveRegion="assertive"
+              style={styles.flex}>
+              {OFF_TITLE}
+            </AppText>
+          </View>
+          <AppText size="subtitle">{OFF_MESSAGE}</AppText>
+          <SecondaryButton
+            label="Evet, hatırlatmaları kapat"
+            variant="danger"
+            icon="bell"
+            onPress={onConfirm}
+          />
+          <SecondaryButton label="Vazgeç" variant="outline" onPress={onCancel} />
+        </View>
       </View>
-      <AppText size="subtitle">{OFF_MESSAGE}</AppText>
-      <SecondaryButton
-        label="Evet, hatırlatmaları kapat"
-        variant="danger"
-        icon="bell"
-        onPress={onConfirm}
-      />
-      <SecondaryButton label="Vazgeç" variant="outline" onPress={onCancel} />
-    </View>
+    </Modal>
   );
 }
 
@@ -241,9 +260,15 @@ const styles = StyleSheet.create({
   option: { gap: Spacing.two },
   languages: { gap: Spacing.two, paddingLeft: Spacing.four },
   language: {},
+  backdrop: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: Spacing.four,
+    backgroundColor: Colors.overlay,
+  },
   confirm: {
     gap: Spacing.three,
-    padding: Spacing.three,
+    padding: Spacing.four,
     borderWidth: 3,
     borderColor: Colors.danger,
     borderRadius: Radius.card,
