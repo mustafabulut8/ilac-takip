@@ -1,6 +1,22 @@
 # İlerleme
 
-**Son güncelleme:** 8 Aralık 2026
+**Son güncelleme:** 10 Aralık 2026
+
+## Bugün Tamamlananlar (10 Aralık)
+
+### Elle test düzeltmeleri (dal `feature/tur5-tahliller`, TDD: her biri kırmızı → yeşil)
+
+- **A5 + A10b, bağlantı:** Bağlantı durumunun tek kaynağı artık `ConnectivityMonitor` (`connectivity`). Üç kök neden vardı:
+  - `onReconnect` "çevrimiçi" varsayımıyla başlıyordu; çevrimdışı açılışta geri geliş hiç bildirilmiyordu.
+  - Her ekran yalnızca NWPathMonitor olayına güveniyordu. iOS bu olayı askıdaki uygulamaya, simülatör de bağlantı geri gelince teslim etmeyebiliyor.
+  - Geri gelişte `run()`, çevrimdışıyken başlamış eşitlemeye katılıyordu.
+  - Şimdi her olayda, öne gelişte ve çevrimdışıyken 5 saniyede bir durum taze okunuyor. Geri gelişte `requestRun` çalışıyor ve Aile Paneli verisi yeniden okunuyor.
+- **A8:** Expo Router, düzen dosyasına odaktaki ekranın parametrelerini veriyor; tahlil detayına geçince `ad` boş geliyordu. `FamilyMemberProvider` aynı yakın için son bilinen adı koruyor.
+- **A10:** Çevrimdışı uyarısı tahlil detayının en üstünde (önce sayfaların altında, ekran dışındaydı). Düzenleme ekranında da uyarı çıkıyor ve "Kaydet" kapanıyor.
+- **B3:** Sade onayı listenin içinde, son seçeneğin altında kalıyordu; artık ortada açılan büyük pencerede. Standart'ta sistem penceresi açılıyor.
+- **D1:** Kelime bölünmesi düzeltildi (ADR-046). Kişi kartı düğmeleri ve doz satırı yeniden dizildi. Yazı büyütme 1,6 katla sınırlandı. Dar satırlar büyük yazıda alt alta geçiyor; Tahlillerim Sade'de tek sütun. Sabit metinlerin hepsini tarayan ölçü testi eklendi.
+- **Testler:** Jest 1690 (metin taraması 370 kadar test ekledi).
+- **Sırada:** telefonda (Release, Sade) ve simülatörde (aile) kısa tekrar testi; sonra main'e birleştirme.
 
 ## Bugün Tamamlananlar (8 Aralık)
 
