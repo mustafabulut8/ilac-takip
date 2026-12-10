@@ -1,5 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { Alert } from 'react-native';
+
+import { FontSize, MinButtonHeight } from '@/constants/theme';
 
 import NotificationSettingsScreen from '@/app/bildirim-ayarlari';
 
@@ -156,6 +158,28 @@ describe('Bildirim ayarları (hasta, ADR-045)', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Evet, hatırlatmaları kapat' }));
     await waitFor(() => expect(mockSettings.setAlert).toHaveBeenCalledWith('off'));
     alert.mockRestore();
+  });
+
+  it('Sade: onay kaydırma alanında kaybolmaz; ortada açılan büyük pencere', async () => {
+    mockRole.role = 'sade';
+    await render(<NotificationSettingsScreen />);
+    expect(screen.queryByTestId('hatirlatma-kapatma-onayi')).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: /^Hatırlatma istemiyorum/ }));
+
+    // Modal: kaydırma alanının dışında, ekranın ortasında açılır.
+    const modal = screen.getByTestId('hatirlatma-kapatma-onayi');
+    expect(modal.type).toBe('RCTModalHostView');
+    const dialog = within(modal);
+    expect(dialog.getByText('Hatırlatmalar kapatılsın mı?')).toHaveStyle({
+      fontSize: FontSize.title,
+    });
+    expect(dialog.getByRole('button', { name: 'Evet, hatırlatmaları kapat' })).toHaveStyle({
+      minHeight: MinButtonHeight,
+    });
+    expect(dialog.getByRole('button', { name: 'Vazgeç' })).toHaveStyle({
+      minHeight: MinButtonHeight,
+    });
+    expect(mockSettings.setAlert).not.toHaveBeenCalled();
   });
 
   it('kartlar tek ayar durumunu paylaşır; izin kapalıysa izin düğmesi; hata Türkçe', async () => {
