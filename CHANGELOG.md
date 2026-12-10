@@ -7,6 +7,7 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 ### Elle test düzeltmeleri (10 Aralık)
 
 - **Düzeltildi:** İnternet geri gelince uygulama artık bunu fark ediyor: kuyruktaki kayıtlar gönderiliyor ("Gönderilmedi" kalkıyor), Aile Paneli'ndeki "İnternet bağlantısı yok" uyarısı kalkıyor, düğmeler açılıyor ve panel verisi yeniden okunuyor. Uygulama öne gelince bağlantı yeniden denetleniyor.
+- **Düzeltildi:** Aile, yakınının eklediği tahlili silerken onayda yine "Bu tahlili <ad> ekledi. Silinsin mi?" yazıyor; yakının adı tahlil detayına ve ilaç düzenlemeye geçince kaybolmuyor.
 
 ### Bildirim tercihleri (ADR-045)
 
