@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import FamilyHomeScreen from '@/app/aile';
@@ -20,6 +20,8 @@ const mockAlerts = { alerts: [] as unknown[], markSeen: jest.fn() };
 
 jest.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ profile: { name: 'Ayşe' } }) }));
 jest.mock('@/hooks/useNow', () => ({ useNow: () => mockNow }));
+const mockFont = { scale: 1 };
+jest.mock('@/hooks/useFontScale', () => ({ useFontScale: () => mockFont.scale }));
 jest.mock('@/hooks/useOnline', () => ({ useOnline: () => mockState.online }));
 jest.mock('@/hooks/useFamilyDashboard', () => ({
   useFamilyDashboard: () => ({
@@ -85,6 +87,7 @@ const fatma = person('fatma', 'Fatma Bulut', 'Annem', {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockFont.scale = 1;
   mockState.online = true;
   mockState.people = [fatma];
   mockState.lastUpdated = null;
@@ -216,6 +219,33 @@ describe('Aile Paneli', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/yakin/[kisiId]/ilac-ekle', params });
     await fireEvent.press(screen.getByRole('button', { name: 'Fatma Bulut: ilaçları yönet' }));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/yakin/[kisiId]', params });
+  });
+
+  it('kişi kartı düğmeleri (D1): "İlaç ekle" tam genişlik, altında diğer ikisi yan yana', async () => {
+    await render(<FamilyHomeScreen />);
+    const second = screen.getByTestId('kisi-ikincil-dugmeler');
+    expect(StyleSheet.flatten(second.props.style).flexDirection).toBe('row');
+    expect(within(second).getByRole('button', { name: 'Fatma Bulut: ilaçları yönet' })).toBeTruthy();
+    expect(within(second).getByRole('button', { name: 'Fatma Bulut: tahliller' })).toBeTruthy();
+    expect(within(second).queryByRole('button', { name: /ilaç ekle$/ })).toBeNull();
+    const add = screen.getByRole('button', { name: 'Fatma Bulut için ilaç ekle' });
+    expect(StyleSheet.flatten(add.props.style).flex).toBeUndefined();
+  });
+
+  it('kişi kartı düğmeleri: yazı çok büyükse ikisi de alt alta (kelime bölünmez)', async () => {
+    mockFont.scale = 2;
+    await render(<FamilyHomeScreen />);
+    const second = screen.getByTestId('kisi-ikincil-dugmeler');
+    expect(StyleSheet.flatten(second.props.style).flexDirection).toBe('column');
+  });
+
+  it('doz satırı (D1): durum etiketi saatin yanında; ilaç adı ve zamanlama tam genişlikte', async () => {
+    await render(<FamilyHomeScreen />);
+    const [top] = screen.getAllByTestId('doz-ust-satir');
+    expect(within(top!).getByText('09:00')).toBeTruthy();
+    expect(within(top!).getByText('Kaçırıldı')).toBeTruthy();
+    expect(within(top!).queryByText('Metformin 1000 mg')).toBeNull();
+    expect(screen.getByText('Metformin 1000 mg')).toBeTruthy();
   });
 
   it('"Tahliller" yakının tahlillerini açar', async () => {
