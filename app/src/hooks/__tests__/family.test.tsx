@@ -17,6 +17,7 @@ const mockSummarize = jest.fn();
 const realtime: Record<string, () => void> = {};
 const mockStop = jest.fn();
 let mockNetworkListener: (online: boolean) => void = () => {};
+let mockReconnect: () => void = () => {};
 
 const mockFocus: { callback?: () => void } = {};
 jest.mock('expo-router', () => ({
@@ -36,10 +37,14 @@ jest.mock('@/services', () => ({
       return mockStop;
     },
   },
-  networkStatus: {
-    isOnline: async () => false,
-    onChange: (listener: (online: boolean) => void) => {
+  connectivity: {
+    current: () => false,
+    subscribe: (listener: (online: boolean) => void) => {
       mockNetworkListener = listener;
+      return jest.fn();
+    },
+    onReconnect: (listener: () => void) => {
+      mockReconnect = listener;
       return jest.fn();
     },
   },
@@ -79,6 +84,20 @@ describe('useFamilyDashboard', () => {
     expect(mockLinks.reload).toHaveBeenCalled();
     await unmount();
     expect(mockStop).toHaveBeenCalled();
+  });
+
+  it('internet geri gelince bağlantılar ve özetler yeniden okunur (hata kartı kalmaz)', async () => {
+    mockSnapshot.mockRejectedValue(new Error('ağ'));
+    const { result } = await renderHook(() => useFamilyDashboard());
+    await waitFor(() => expect(result.current.people?.[0]?.summary).toBe('error'));
+    mockLinks.reload.mockClear();
+    mockSnapshot.mockImplementation(async (id: string) => ({ id }));
+
+    await act(async () => mockReconnect());
+    expect(mockLinks.reload).toHaveBeenCalled();
+    await waitFor(() =>
+      expect(result.current.people?.[0]?.summary).toEqual(expect.objectContaining({ id: 'fatma' })),
+    );
   });
 });
 
