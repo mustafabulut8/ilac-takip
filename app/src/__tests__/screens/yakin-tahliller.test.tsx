@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 
 import type { LabResult } from '@/models';
 import { FontSize } from '@/constants/theme';
-import { makeLab } from '@/test-utils/lab-fakes';
+import { makeLab, makeLabFile } from '@/test-utils/lab-fakes';
 import { makeLabHarness } from '@/test-utils/lab-providers';
 
 import FamilyLabDetailRoute from '@/app/yakin/[kisiId]/tahliller/[id]';
@@ -110,6 +110,40 @@ describe('Aile: tahlil detayı', () => {
     await waitFor(() => expect(screen.getByText('Hemogram')).toBeTruthy());
     expect(screen.queryByRole('button', { name: 'Tahlili sil' })).toBeNull();
     expect(screen.getByText('İnternet bağlantısı gerekiyor')).toBeTruthy();
+  });
+
+  it('çevrimdışı uyarısı detayın en üstünde, sayfaların üstünde görünür; internet gelince kalkar', async () => {
+    mockOnline = false;
+    const sayfali = makeLab('a', {
+      title: 'Hemogram',
+      createdBy: 'aile',
+      files: ['f1', 'f2', 'f3', 'f4'].map((id) => makeLabFile(id)),
+    });
+    const view = await show(<FamilyLabDetailRoute />, [sayfali]);
+    await waitFor(() => expect(screen.getByText('Hemogram')).toBeTruthy());
+    const text = JSON.stringify(screen.toJSON());
+    expect(text.indexOf('İnternet bağlantısı gerekiyor')).toBeGreaterThan(-1);
+    expect(text.indexOf('İnternet bağlantısı gerekiyor')).toBeLessThan(text.indexOf('Hemogram'));
+    expect(screen.getByTestId('cevrimdisi-uyarisi')).toBeTruthy();
+
+    mockOnline = true;
+    await view.rerender(<FamilyLabDetailRoute />);
+    expect(screen.queryByText('İnternet bağlantısı gerekiyor')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Tahlili sil' })).toBeTruthy();
+  });
+
+  it('düzenlerken internet giderse neden yazar ve Kaydet kapanır; gelince ikisi de düzelir', async () => {
+    mockOnline = false;
+    const view = await show(<FamilyLabEditRoute />);
+    await waitFor(() => expect(screen.getByTestId('lab-form')).toBeTruthy());
+    expect(screen.getByTestId('cevrimdisi-uyarisi')).toBeTruthy();
+    expect(screen.getByText('İnternet bağlantısı gerekiyor')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Kaydet' })).toBeDisabled();
+
+    mockOnline = true;
+    await view.rerender(<FamilyLabEditRoute />);
+    expect(screen.queryByText('İnternet bağlantısı gerekiyor')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Kaydet' })).toBeEnabled();
   });
 });
 
