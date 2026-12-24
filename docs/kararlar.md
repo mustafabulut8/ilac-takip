@@ -50,6 +50,14 @@ Numaralar eski numaralarla aynıdır: "N. karar", ADR-0NN demektir. Yeni karar e
 | ADR-037 | Hesap silme                                                         | Kabul edildi                                                 |
 | ADR-038 | Profil düzenleme ve telefonun saat dilimi                           | Kabul edildi                                                 |
 | ADR-039 | Sesli bildirim                                                      | Kabul edildi                                                 |
+| ADR-040 | Atlanan doz aileye bilgi olarak                                     | Kabul edildi                                                 |
+| ADR-041 | Tahlillerim: veri, erişim ve çevrimdışı çalışma                     | Kabul edildi                                                 |
+| ADR-042 | Tahlil dosyalarının boyutu, kotası ve temizliği                     | Kabul edildi                                                 |
+| ADR-043 | Aile telefonunda tahlil dosyaları kalıcı tutulmaz                   | Kabul edildi                                                 |
+| ADR-044 | Tek tarih alanı ve ortak tahlil formu                               | Kabul edildi                                                 |
+| ADR-045 | Bildirim tercihleri: uyarı türü ve ilaç başına ayar                 | Kabul edildi                                                 |
+| ADR-046 | Büyük yazıda kelime ortadan bölünmez                                | Kabul edildi                                                 |
+| ADR-047 | Kod dondurması: yapay zekâ ile ilaç bilgisi gelecek çalışma         | Kabul edildi (gelecek çalışma)                               |
 
 ## ADR-001: iOS Push Notifications yetkisi kaldırıldı
 
@@ -1228,3 +1236,25 @@ A seçildi (7 Aralık 2026).
 - Kullanıcının girdiği metinler (ilaç ve tahlil adları) taranamaz. Çok uzun tek kelimelik bir ad en büyük boyda yine bölünebilir.
 - 1,6 kattan büyük yazı isteyen kullanıcıya daha büyük yazı gösterilmez. Gövde yazısı zaten 18pt, Sade'de 20pt'dir.
 
+## ADR-047: Kod dondurması: yapay zekâ ile ilaç bilgisi gelecek çalışma
+
+**Tarih:** 24 Aralık 2026 · **Durum:** Kabul edildi (gelecek çalışma). Yol haritasındaki 4. parçanın yerini alır.
+
+### Bağlam
+
+- Sunum öncesi kod donduruldu. 4. parça (kullanma talimatından dört kritik bilgi, ADR-028) bu dönemde yapılmayacak.
+- İlaç kartında "İlaç bilgisi" düğmesi vardı; basınca yalnızca "Yakında" uyarısı açılıyordu. Çalışmayan bir düğme yaşlı kullanıcıyı yanıltır ve uygulamanın bitmemiş olduğu izlenimini verir.
+- Proje adı "İlaç Takip ve Aile Bilgilendirme Sistemi" oldu; adında yapay zekâ yok.
+
+### Karar
+
+- İlaç kartından "İlaç bilgisi" düğmesi ve "Yakında" uyarısı kaldırıldı. Kartta "Düzenle" ve "Sil" kaldı.
+- Ayarlar satırının `soon` ("Yakında") özelliği silindi; kullanan ekran kalmamıştı.
+- Aydınlatma Metni'ndeki "Taslak" etiketi kaldırıldı.
+- Kullanıcıya görünen metinde yapay zekâdan söz edilmez. `src/__tests__/no-ai-copy.test.ts` `src/app`, `src/components`, `src/constants` ve `app.json`'u tarar.
+- Ayarlar'daki "Yazı boyutu" ve "Uygulama hakkında" satırları artık kısa bir bilgi penceresi açıyor (yalnızca "Tamam" düğmesi). Yazı boyutu penceresindeki 1,6 kat sınırı `constants/layout.ts`'teki `MAX_FONT_SCALE`'den gelir (ADR-046).
+
+### Sonuçlar
+
+- Yapay zekâ ile ilaç bilgisi gelecek çalışmadır. ADR-028'deki ilkeler (yalnızca talimattan alıntı, bulamazsa "bulunamadı", kullanıcı onayı olmadan kayıt yok, tıbbi yorum yok) o çalışmaya da uygulanır. Düğme geri geldiğinde, ilaç kartına bu kurala uyan bir ekranla birlikte eklenir.
+- Claude API anahtarının uygulamaya girmeyeceği kuralı (`config.ts`) yerinde kalır.

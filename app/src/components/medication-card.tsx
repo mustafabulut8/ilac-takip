@@ -70,9 +70,6 @@ export function MedicationCard({
       ],
     );
 
-  const showInfoNotice = () =>
-    Alert.alert('Yakında', 'İlaç bilgisi sonraki sürümde eklenecek.', [{ text: 'Tamam' }]);
-
   return (
     <Card style={styles.card}>
       <View testID="ilac-karti-ust" style={[styles.top, stacked && styles.stacked]}>
@@ -124,14 +121,6 @@ export function MedicationCard({
         />
       )}
       <View style={styles.actions}>
-        <SecondaryButton
-          label="İlaç bilgisi"
-          icon="info"
-          compact
-          accessibilityLabel={`${medication.name}: ilaç bilgisi, yakında`}
-          onPress={showInfoNotice}
-          style={styles.action}
-        />
         <SecondaryButton
           label="Düzenle"
           icon="edit"

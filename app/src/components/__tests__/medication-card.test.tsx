@@ -43,4 +43,11 @@ describe('MedicationCard', () => {
     expect(screen.getByText('3 adet kaldı')).toBeTruthy();
     expect(screen.getByText('Bitmek üzere')).toBeTruthy();
   });
+
+  it('"İlaç bilgisi" düğmesi yoktur (yapay zekâ bölümü gelecek çalışma, ADR-047)', async () => {
+    await renderCard(new Date(2026, 10, 12, 9, 0));
+    expect(screen.queryByText('İlaç bilgisi')).toBeNull();
+    expect(screen.queryByRole('button', { name: /ilaç bilgisi/i })).toBeNull();
+    expect(screen.getByRole('button', { name: `${course.name}: düzenle` })).toBeTruthy();
+  });
 });

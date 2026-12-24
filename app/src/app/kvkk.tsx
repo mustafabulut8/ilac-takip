@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
 import { Card } from '@/components/card';
-import { Pill } from '@/components/pill';
 import { ScreenHeader } from '@/components/screen-header';
 import { KVKK_TEXT } from '@/constants/kvkk';
 import { Colors, Spacing } from '@/constants/theme';
@@ -20,7 +19,6 @@ export default function KvkkScreen() {
       />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.five }]}>
-        <Pill label="Taslak" />
         <AppText color={Colors.textSecondary}>
           Kişisel verilerinizin nasıl işlendiğini aşağıda kısaca anlatıyoruz.
         </AppText>
