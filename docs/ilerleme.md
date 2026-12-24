@@ -293,7 +293,8 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 2. ~~**3. parça**~~ 5 Aralık'ta kodda tamamlandı, 6 Aralık'ta elle denendi; `v0.6-tur3` etiketiyle main'e birleştirildi.
 3. ~~**Resend anahtarı**~~ 6 Aralık'ta girildi; e-posta musbulut04@gmail.com'a geldi.
 4. ~~**Sesli bildirim**~~ 5 Aralık'ta eklendi; `say` sesleri kalıcı. Kendi kaydını koymak isteğe bağlı (yukarıdaki komut).
-5. **Sunum öncesi:** v1.0 paketiyle telefonda (Release, Sade) ve simülatörde (aile) kısa tekrar testi.
+5. ~~**Rapor verileri**~~ 24 Aralık'ta `docs/rapor-verileri.md` olarak hazırlandı.
+6. **Sunum öncesi:** v1.0 paketiyle telefonda (Release, Sade) ve simülatörde (aile) kısa tekrar testi.
 
 ## Yol Haritası
 
