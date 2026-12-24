@@ -4,7 +4,6 @@ import { Colors, Spacing } from '@/constants/theme';
 
 import { AppText } from './app-text';
 import { Icon, type IconName } from './icon';
-import { Pill } from './pill';
 
 type SettingsRowProps = {
   icon: IconName;
@@ -12,8 +11,6 @@ type SettingsRowProps = {
   value?: string;
   /** Verilmezse satır pasiftir. */
   onPress?: () => void;
-  /** Henüz yapılmamış özellik. */
-  soon?: boolean;
   /** Şu an kullanılamıyor; nedeni `value`'da yazar (örn. "Bunun için rıza gerekir"). */
   disabled?: boolean;
   danger?: boolean;
@@ -23,23 +20,15 @@ type SettingsRowProps = {
 const NORMAL_TONE = { text: Colors.text, icon: Colors.primary, tile: Colors.primarySoft };
 const DANGER_TONE = { text: Colors.danger, icon: Colors.danger, tile: Colors.dangerSoft };
 
-/** Ayarlar satırı; "Yakında" olanlar basılamaz ve ekran okuyucuya pasif bildirilir. */
-export function SettingsRow({
-  icon,
-  label,
-  value,
-  onPress,
-  soon,
-  danger,
-  disabled,
-}: SettingsRowProps) {
+/** Ayarlar satırı; kullanılamayanlar (`disabled`) basılamaz ve ekran okuyucuya pasif bildirilir. */
+export function SettingsRow({ icon, label, value, onPress, danger, disabled }: SettingsRowProps) {
   const tone = danger ? DANGER_TONE : NORMAL_TONE;
-  const inactive = !!soon || !!disabled;
+  const inactive = !!disabled;
   const opens = !!onPress && !inactive;
   return (
     <Pressable
       accessibilityRole={onPress || inactive ? 'button' : 'text'}
-      accessibilityLabel={[label, value, soon && 'Yakında'].filter(Boolean).join(', ')}
+      accessibilityLabel={[label, value].filter(Boolean).join(', ')}
       accessibilityState={{ disabled: inactive }}
       disabled={!opens}
       onPress={onPress}
@@ -58,7 +47,6 @@ export function SettingsRow({
             </AppText>
           )}
         </View>
-        {soon && <Pill label="Yakında" align="center" />}
       </View>
       {opens && <Icon name="forward" size={20} color={Colors.textSecondary} />}
     </Pressable>
@@ -83,7 +71,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 12,
   },
-  // Yazı büyüyünce "Yakında" etiketi alt satıra geçer, ad harf arasından bölünmez.
   body: {
     flex: 1,
     flexDirection: 'row',

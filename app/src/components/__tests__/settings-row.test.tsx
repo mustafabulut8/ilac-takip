@@ -13,12 +13,19 @@ describe('SettingsRow', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('"Yakında" satırı basılamaz ve pasif bildirilir', async () => {
+  it('kullanılamayan satır basılamaz ve pasif bildirilir', async () => {
     const onPress = jest.fn();
-    await render(<SettingsRow icon="person" label="Hesabı sil" soon danger onPress={onPress} />);
-    const row = screen.getByRole('button', { name: 'Hesabı sil, Yakında' });
+    await render(
+      <SettingsRow
+        icon="family"
+        label="Ailemi bağla"
+        value="Rıza gerekir"
+        disabled
+        onPress={onPress}
+      />,
+    );
+    const row = screen.getByRole('button', { name: 'Ailemi bağla, Rıza gerekir' });
     expect(row.props.accessibilityState).toMatchObject({ disabled: true });
-    expect(screen.getByText('Yakında')).toBeTruthy();
     await fireEvent.press(row);
     expect(onPress).not.toHaveBeenCalled();
   });
