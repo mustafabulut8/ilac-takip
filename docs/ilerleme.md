@@ -1,8 +1,23 @@
 # İlerleme
 
-**Son güncelleme:** 10 Aralık 2026
+**Son güncelleme:** 24 Aralık 2026
 
-## Bugün Tamamlananlar (10 Aralık)
+## Bugün Tamamlananlar (24 Aralık)
+
+### Kod dondurması ve v1.0 (ADR-047)
+
+- **Karar:** 4. parça (yapay zekâ ile ilaç bilgisi) bu dönem yapılmayacak; gelecek çalışma. Proje adı "İlaç Takip ve Aile Bilgilendirme Sistemi".
+- **Birleştirme:** `feature/tur5-tahliller` main'e birleştirildi (ileri sarma, 55 commit), etiket `v0.7-tur5`.
+- **`fix/sunum-hazirlik` (TDD):**
+  - İlaç kartından "İlaç bilgisi / Yakında" düğmesi kaldırıldı.
+  - KVKK ekranındaki "Taslak" etiketi kaldırıldı.
+  - `SettingsRow`'un kullanılmayan `soon` özelliği silindi.
+  - "Yazı boyutu" ve "Uygulama hakkında" satırları basılınca bilgi penceresi açıyor (`ConfirmDialog`'da `showCancel={false}`, metinler `constants/about.ts`'te).
+  - Kullanıcıya görünen metinde ve `app.json`'da "yapay zekâ" yoktu. Bunu `no-ai-copy.test.ts` kilitliyor.
+- **Testler:** Jest 1695, kapsam %97.
+- **Etiket:** `v1.0`.
+
+## Önceki Tamamlananlar (10 Aralık)
 
 ### Elle test düzeltmeleri (dal `feature/tur5-tahliller`, TDD: her biri kırmızı → yeşil)
 
@@ -242,7 +257,7 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 - iOS 64 bildirim sınırı: uzun ve çok saatli kürün son günleri ancak uygulama açılınca kurulur. Son bildirim "Uygulamayı açın" der; aile 48 saat kala uyarılır (ADR-026).
 - #3 uçak modu testi yapılmadı. Issue açık ve panoda Yapılıyor sütununda.
 - Kullanılmayan paketler henüz kaldırılmadı (`moduler-yapi.md` → Temizlenecek paketler).
-- **Şifre sıfırlama yarım:** Bağlantı e-postayla gidiyor ama yeni şifre Supabase'in varsayılan sayfasında belirleniyor; uygulama içi "yeni şifre" ekranı sonra yapılacak.
+- **Şifre sıfırlama yarım (bilinen kısıt, v1.0'da kalıyor):** Bağlantı e-postayla gidiyor ama yeni şifre Supabase'in varsayılan sayfasında belirleniyor. Uygulama içi "yeni şifre" ekranı gelecek çalışma.
 - **Arka plan eşitlemesi simülatörde çalışmaz:** iOS simülatörü arka plan görevini çalıştırmaz; gerçek telefonda denenmeli.
 - **Eski yerel fotoğraf dosyası:** Aile fotoğrafı değiştirince yaşlının telefonundaki eski dosya kullanılmaz ama silinmez.
 - ~~"Hesabımı sil" "Yakında".~~ 5 Aralık'ta eklendi (Edge Function `hesabi-sil`, ADR-037).
@@ -251,7 +266,7 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 - ~~Sade modda yapılmayanlar: "Bu dozu atla" ve profil düzenleme.~~ 3. parçada eklendi.
 - **Bir kez başarısız olan RLS testi (5 Aralık'ta araştırıldı, yeniden üretilemedi):** 2 Aralık'ta `rls-tests/adapters.test.ts` → "doz iki kez gönderilse de stok bir kez düşer" bir kez başarısız olmuştu; hata mesajı kaydedilmemişti. Araştırma: o tarihten sonraki kayıtlı 10 tam çalıştırmanın (normal sırayla) hiçbirinde düşmedi. Test kendi verisini kullanıyor (benzersiz ilaç kimliği, dosya başında kendi rızası); `record_dose` ve `undo_dose` stoğu `updated_at`'e dokunmadan değiştirdiği için "son yazan kazanır" tetikleyicisi bu güncellemeleri atlamıyor. Aynı araştırmada gerçek bir sıra bağımlılığı bulundu ve düzeltildi: yeni `account-deletion.test.ts`, A'nın rızasının olduğunu varsayıyordu; `adapters.test.ts` ve `rls.test.ts` sonda rızayı geri aldığı ve dosyaların sırası sabit olmadığı için takımın tamamında `consent_required` ile düştü (kayıttaki hata). Dosya artık rızayı kendisi verip geri alıyor. Doğrulanmamış açıklama: 2 Aralık'taki çalıştırma `skip_dose`/`undo_dose` migration'ı gönderildikten hemen sonra, bu RPC'leri ilk kez çağıran testti; sunucunun şema önbelleğinin henüz yenilenmemiş olması mümkün. Kanıt olmadığı için kesin sayılmadı. Not: `--randomize` bu takım için uygun değil; `rls.test.ts`'teki testler bilerek sıralı (önce eşleşme, sonra okuma), karıştırılınca 16 test düşer. Test yeniden düşerse mesaj `app/.test-logs/`'ta olacak.
 - **Bildirim izni artık kendiliğinden sorulmuyor:** Kayıttan sonraki Bildirim İzni ekranında veya ana ekrandaki "İzin ver" düğmesiyle soruluyor. 1. turdan kalan, oturumu olmayan kullanıcı da önce hesap açacak.
-- **Resend alan adı doğrulanmadı:** Anahtar girildi (6 Aralık) ama alan adı doğrulanmadan Resend yalnızca hesabı açan adrese (musbulut04@gmail.com) gönderebilir; başka aile üyesine giden e-posta 403 ile düşer (ADR-034).
+- **Resend alan adı doğrulanmadı (bilinen kısıt, v1.0'da kalıyor):** Anahtar girildi (6 Aralık) ama alan adı doğrulanmadan Resend yalnızca hesabı açan adrese (musbulut04@gmail.com) gönderebilir; başka aile üyesine giden e-posta 403 ile düşer (ADR-034).
 - **İngilizce okumada doz Türkçe:** Doz metni ("1 tablet") girildiği gibi okunur (ADR-039).
 - **Sesli bildirim simülatörde sınırlı:** Simülatör bildirim sesini çalar ama sessiz mod düğmesi ve kilit ekranı davranışı gerçek telefonda denenmeli.
 - **Yarım dağıtım penceresi 6 saat:** Sunucu görevi 6 saatten uzun durursa o süreden eski uyarılar e-postayla gitmez; panelde son 24 saat görünür (ADR-034).
@@ -278,6 +293,7 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 2. ~~**3. parça**~~ 5 Aralık'ta kodda tamamlandı, 6 Aralık'ta elle denendi; `v0.6-tur3` etiketiyle main'e birleştirildi.
 3. ~~**Resend anahtarı**~~ 6 Aralık'ta girildi; e-posta musbulut04@gmail.com'a geldi.
 4. ~~**Sesli bildirim**~~ 5 Aralık'ta eklendi; `say` sesleri kalıcı. Kendi kaydını koymak isteğe bağlı (yukarıdaki komut).
+5. **Sunum öncesi:** v1.0 paketiyle telefonda (Release, Sade) ve simülatörde (aile) kısa tekrar testi.
 
 ## Yol Haritası
 
@@ -300,7 +316,7 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 - **Bildirim ayarları.**
 - **Hata:** silinen ilacın dozları Geçmiş'te görünmüyor.
 
-**c. 4. parça: kullanma talimatından kritik bilgiler ve sesli okuma.**
+**c. ~~4. parça: kullanma talimatından kritik bilgiler ve sesli okuma.~~** Kod dondurmasıyla gelecek çalışmaya bırakıldı (24 Aralık, ADR-047). İlaç sesli okuması 3. parçada yapıldı (ADR-039).
 
 - Dört bilgi: unutursam ne yapmalıyım, aç/tok, dikkat edilecekler, hemen doktora başvurulacak belirtiler.
 - Yapay zekâ yalnızca talimattaki cümleyi olduğu gibi alıntılar; bulamazsa "bulunamadı" der. Kullanıcı onaylamadan kaydedilmez (ADR-028).

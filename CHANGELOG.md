@@ -4,6 +4,17 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ## [Yayımlanmadı]
 
+## [v1.0], 24 Aralık 2026
+
+Kod dondurması: sunum sürümü. Proje adı "İlaç Takip ve Aile Bilgilendirme Sistemi".
+
+### Sunum hazırlığı (`fix/sunum-hazirlik`, ADR-047)
+
+- **Kaldırıldı:** İlaç kartındaki "İlaç bilgisi" düğmesi; basınca yalnızca "Yakında" diyordu. Yapay zekâ ile ilaç bilgisi gelecek çalışma.
+- **Kaldırıldı:** Aydınlatma Metni'ndeki "Taslak" etiketi.
+- **Eklendi:** Ayarlar > "Yazı boyutu" basılınca yazının telefon ayarlarından değiştirildiğini ve uygulamanın 1,6 kata kadar uyduğunu anlatan pencere açılıyor.
+- **Eklendi:** Ayarlar > "Uygulama hakkında" basılınca sürüm, proje adı ve geliştirici yazan pencere açılıyor.
+
 ### Elle test düzeltmeleri (10 Aralık)
 
 - **Düzeltildi:** İnternet geri gelince uygulama artık bunu fark ediyor: kuyruktaki kayıtlar gönderiliyor ("Gönderilmedi" kalkıyor), Aile Paneli'ndeki "İnternet bağlantısı yok" uyarısı kalkıyor, düğmeler açılıyor ve panel verisi yeniden okunuyor. Uygulama öne gelince bağlantı yeniden denetleniyor.
