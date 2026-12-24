@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Graduation project: an AI-assisted medication tracking and family notification system for elderly users, built with React Native (Expo SDK 58, TypeScript), Supabase, and Expo Notifications. `README.md` is written in Turkish and lists the planned features.
+Graduation project: "Yaşlılar için İlaç Takip ve Aile Bilgilendirme Sistemi", a medication tracking and family notification system for elderly users, built with React Native (Expo SDK 58, TypeScript), Supabase, and Expo Notifications. `README.md` is written in Turkish and lists the planned features.
 
 Sprint 1 (issues #1–#4) is implemented; see `docs/sprint1-plan.md` for its decisions and risks. The code was then refactored into a layered, OOP structure; see `docs/moduler-yapi.md` and decision 2 in `docs/kararlar.md`. Decisions are ADRs (Bağlam, Karar, Sonuçlar, Durum) in `docs/kararlar.md`; the architecture round is ADR-020. UI round 1 (decisions 10–14) follows `docs/arayuz-tasarimi.md`. Round 2 part 1 (decisions 15–18) added Supabase accounts and three roles (sade, standart, aile). Medication data still lives on the device in AsyncStorage; only accounts and `profiles` are in Supabase. Migrations live in `supabase/migrations/`; run the CLI from `app/` with `npm run supabase -- <cmd>` and push with `db push --remote`.
 
 ## Project Rules
 
 - Oturum başında `docs/ilerleme.md`'yi oku.
-- Bu bir bitirme projesidir: yaşlılar için yapay zekâ destekli ilaç takip ve aile bilgilendirme uygulaması.
+- Bu bir bitirme projesidir: "Yaşlılar için İlaç Takip ve Aile Bilgilendirme Sistemi". Yapay zekâ bölümü gelecek çalışmadır (ADR-047).
 - Arayüz metinleri Türkçe olsun.
 - Yaşlı kullanıcı ekranlarında gövde yazısı 18pt, en küçük yazı 16pt (12 ve 14 kullanılmaz), başlık 30pt, ana buton 56pt, dokunma alanı en az 48pt olsun; yazı ile zemin kontrastı en az 4,5:1.
 - `.env` dosyası asla commit edilmez; API anahtarları ve şifreler koda yazılmaz.

@@ -1,4 +1,4 @@
-# Yaşlılar için Yapay Zekâ Destekli İlaç Takip ve Aile Bilgilendirme Sistemi
+# Yaşlılar için İlaç Takip ve Aile Bilgilendirme Sistemi
 
 Yaşlı bireylerin ilaçlarını zamanında ve doğru şekilde kullanmasına yardımcı olan, aile üyelerini de ilaç kullanım durumu hakkında bilgilendiren bir mobil uygulama. Bu depo, bitirme projesinin kaynak kodunu ve belgelerini içerir.
 
