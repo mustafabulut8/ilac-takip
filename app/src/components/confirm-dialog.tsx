@@ -21,6 +21,8 @@ type ConfirmDialogProps = {
   error?: string | null;
   /** Mesajın altında dikkat çeken ek bilgi (örn. gönderilmemiş kayıtlar). */
   notice?: string | null;
+  /** `false`: yalnızca bilgi penceresi; "Vazgeç" gösterilmez, onay düğmesi kapatır. */
+  showCancel?: boolean;
 };
 
 /**
@@ -38,6 +40,7 @@ export function ConfirmDialog({
   busy,
   error,
   notice,
+  showCancel = true,
 }: ConfirmDialogProps) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
@@ -60,7 +63,7 @@ export function ConfirmDialog({
           <FieldError message={error} />
           <View style={styles.actions}>
             <PrimaryButton label={confirmLabel} onPress={onConfirm} disabled={busy} />
-            <SecondaryButton label="Vazgeç" onPress={onCancel} disabled={busy} />
+            {showCancel && <SecondaryButton label="Vazgeç" onPress={onCancel} disabled={busy} />}
           </View>
         </View>
       </View>

@@ -195,3 +195,36 @@ describe('Ayarlar > Bildirimler', () => {
     expect(router.push).toHaveBeenCalledWith('/hesabi-sil');
   });
 });
+
+describe('Ayarlar: bilgi pencereleri', () => {
+  beforeEach(() => {
+    mockAuth.profile = { id: 'u1', name: 'ayşe', role: 'sade', createdAt: '' };
+  });
+
+  it('"Yazı boyutu" basılınca telefon ayarından değiştirildiğini anlatır; "Tamam" kapatır', async () => {
+    await render(<SettingsScreen />);
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Yazı boyutu, Telefon ayarına uyar' }),
+    );
+    expect(
+      screen.getByText(
+        'Yazı boyutu telefonun ayarlarından değiştirilir. Uygulama bu ayara 1,6 kata kadar uyar.',
+      ),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Tamam' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Tamam' })).toBeNull());
+  });
+
+  it('"Uygulama hakkında" basılınca sürümü, proje adını ve geliştiriciyi gösterir', async () => {
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Uygulama hakkında, Sürüm 1.2.3' }));
+    expect(
+      screen.getByText(
+        'İlaç Takip ve Aile Bilgilendirme Sistemi\nSürüm 1.2.3\nGeliştirici: Mustafa Bulut',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Vazgeç' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Tamam' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Tamam' })).toBeNull());
+  });
+});

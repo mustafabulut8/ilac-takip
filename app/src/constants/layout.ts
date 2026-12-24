@@ -18,7 +18,7 @@ export const BUTTON_ICON_WIDTH = 22 + Spacing.two;
  * Telefonun yazı boyu ayarıyla yazı en fazla bu kadar büyür (iOS'ta erişilebilirlik
  * boylarının ilki kadar). Daha büyüğünde en dar sütunda kelime ortadan bölünürdü.
  */
-const MAX_FONT_SCALE = 1.6;
+export const MAX_FONT_SCALE = 1.6;
 
 /** Büyütmeyle hiçbir yazı bundan büyük olmaz; başlık boyundaki yazılar büyümez. */
 export const MAX_SCALED_FONT_SIZE = FontSize.title;

@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { type ReactNode, useState } from 'react';
+import { type ComponentProps, type ReactNode, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,6 +12,7 @@ import { ROLE_OPTIONS } from '@/components/role-option';
 import { ScreenHeader } from '@/components/screen-header';
 import { SettingsRow } from '@/components/settings-row';
 import { TestNotificationButton } from '@/components/test-notification-button';
+import { aboutMessage, TEXT_SIZE_MESSAGE } from '@/constants/about';
 import { WITHDRAW_MESSAGE, WITHDRAW_TITLE } from '@/constants/health-consent';
 import { Colors, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
@@ -108,6 +109,31 @@ function HealthDataGroup() {
   );
 }
 
+type InfoRowProps = Pick<ComponentProps<typeof SettingsRow>, 'icon' | 'label' | 'value'> & {
+  message: string;
+};
+
+/** Basılınca kısa bilgi penceresi açan satır; pencerede yalnızca "Tamam" vardır. */
+function InfoDialogRow({ icon, label, value, message }: InfoRowProps) {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  return (
+    <>
+      <SettingsRow icon={icon} label={label} value={value} onPress={() => setOpen(true)} />
+      <ConfirmDialog
+        visible={open}
+        icon={icon}
+        title={label}
+        message={message}
+        confirmLabel="Tamam"
+        onConfirm={close}
+        onCancel={close}
+        showCancel={false}
+      />
+    </>
+  );
+}
+
 /** Bildirimler (izin, ikinci hatırlatma veya e-posta tercihi) ve yazı boyutu. */
 function AppGroup() {
   const permission = useNotificationPermission();
@@ -119,7 +145,12 @@ function AppGroup() {
         value={permission.missing ? 'Kapalı' : 'Açık'}
         onPress={() => router.push('/bildirim-ayarlari')}
       />
-      <SettingsRow icon="textSize" label="Yazı boyutu" value="Telefon ayarına uyar" />
+      <InfoDialogRow
+        icon="textSize"
+        label="Yazı boyutu"
+        value="Telefon ayarına uyar"
+        message={TEXT_SIZE_MESSAGE}
+      />
     </Group>
   );
 }
@@ -192,7 +223,12 @@ export default function SettingsScreen() {
           />
         </Group>
         <Group title="HAKKINDA">
-          <SettingsRow icon="info" label="Uygulama hakkında" value={`Sürüm ${APP_VERSION}`} />
+          <InfoDialogRow
+            icon="info"
+            label="Uygulama hakkında"
+            value={`Sürüm ${APP_VERSION}`}
+            message={aboutMessage(APP_VERSION)}
+          />
         </Group>
         <Card style={styles.card}>
           <SettingsRow icon="logout" label="Çıkış yap" onPress={() => setConfirmingLogout(true)} />
