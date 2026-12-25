@@ -221,16 +221,14 @@ describe('Aile Paneli', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/yakin/[kisiId]', params });
   });
 
-  it('kişi kartı düğmeleri (D1): "İlaç ekle" tam genişlik, altında diğer ikisi yan yana', async () => {
+  it('kişi kartı düğmeleri (D1): üçü de tam genişlikte alt alta (etiket tek satırda kalır)', async () => {
     await render(<FamilyHomeScreen />);
     const second = screen.getByTestId('kisi-ikincil-dugmeler');
-    expect(StyleSheet.flatten(second.props.style).flexDirection).toBe('row');
-    expect(
-      within(second).getByRole('button', { name: 'Fatma Bulut: ilaçları yönet' }),
-    ).toBeTruthy();
-    expect(
-      within(second).getByRole('button', { name: 'Fatma Bulut: tahlilleri yönet' }),
-    ).toBeTruthy();
+    expect(StyleSheet.flatten(second.props.style).flexDirection).toBe('column');
+    const manage = within(second).getByRole('button', { name: 'Fatma Bulut: ilaçları yönet' });
+    const labs = within(second).getByRole('button', { name: 'Fatma Bulut: tahlilleri yönet' });
+    expect(StyleSheet.flatten(manage.props.style).flex).toBeUndefined();
+    expect(StyleSheet.flatten(labs.props.style).flex).toBeUndefined();
     expect(within(second).queryByRole('button', { name: /ilaç ekle$/ })).toBeNull();
     const add = screen.getByRole('button', { name: 'Fatma Bulut için ilaç ekle' });
     expect(StyleSheet.flatten(add.props.style).flex).toBeUndefined();

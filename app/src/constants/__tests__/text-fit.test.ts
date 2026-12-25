@@ -85,10 +85,15 @@ describe('yazı büyütme sınırı (kelime ortadan bölünmez)', () => {
 });
 
 describe('Aile Paneli kişi kartı düğmeleri (D1)', () => {
-  it('ikinci satırdaki iki düğme, yan yana kaldıkları en büyük ölçekte kelime bölmeden sığar', () => {
+  it('"İlaçları yönet" ile "Tahlilleri yönet" yan yana varsayılan boyda bile tek satıra sığmaz; bu yüzden alt alta', () => {
     const half = (CARD_INNER_WIDTH - Spacing.three) / 2 - BUTTON_CHROME_WIDTH;
-    for (const word of ['İlaçları', 'yönet', 'Tahliller']) {
-      expect(widthAt(word, FontSize.body * SIDE_BY_SIDE_MAX_FONT_SCALE)).toBeLessThanOrEqual(half);
+    expect(widthAt('Tahlilleri yönet', FontSize.body)).toBeGreaterThan(half);
+  });
+
+  it('alt alta, tam genişlikte iki etiket en büyük boyda da tek satıra sığar', () => {
+    const full = CARD_INNER_WIDTH - BUTTON_CHROME_WIDTH;
+    for (const label of ['İlaçları yönet', 'Tahlilleri yönet']) {
+      expect(widthAt(label, FontSize.body * SIDE_BY_SIDE_MAX_FONT_SCALE)).toBeLessThanOrEqual(full);
     }
   });
 
