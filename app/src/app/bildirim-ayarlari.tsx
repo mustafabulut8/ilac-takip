@@ -78,7 +78,7 @@ function EmailAlertsCard({ email }: { email?: string }) {
         />
         <OptionCard
           label="Kapalı"
-          detail="Yalnızca panelde"
+          detail="Yalnızca aile panelinde"
           selected={enabled === false}
           onPress={() => setEnabled(false)}
         />

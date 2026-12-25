@@ -113,7 +113,7 @@ Yazım kuralı `src/test-utils/copy-style.ts`, kilidi `src/__tests__/ui-copy.tes
 | `app/bildirim-ayarlari.tsx:74` | Düğme/başlık | Açık |
 | `app/bildirim-ayarlari.tsx:75` | Metin | Panelde ve e-postayla |
 | `app/bildirim-ayarlari.tsx:80` | Düğme/başlık | Kapalı |
-| `app/bildirim-ayarlari.tsx:81` | Metin | Yalnızca panelde |
+| `app/bildirim-ayarlari.tsx:81` | Metin | Yalnızca aile panelinde |
 | `app/bildirim-izni.tsx:15` | Metin | İlaç saatinde hatırlatma |
 | `app/bildirim-izni.tsx:16` | Metin | Hangi ilacı, kaç tane alacağınız |
 | `app/bildirim-izni.tsx:17` | Metin | İnternet olmasa da çalışır |
@@ -261,21 +261,21 @@ Yazım kuralı `src/test-utils/copy-style.ts`, kilidi `src/__tests__/ui-copy.tes
 | `components/error-boundary.tsx:51` | Metin | Ekran açılırken beklenmeyen bir hata oldu. İlaç bilgileriniz silinmedi. |
 | `components/error-boundary.tsx:53` | Düğme/başlık | Tekrar dene |
 | `components/family/missed-alert.tsx:17` | Metin | Uyarı: ${title}. ${detail} |
-| `components/family/person-card.tsx:21` | Metin | Sade mod |
-| `components/family/person-card.tsx:22` | Metin | Standart mod |
-| `components/family/person-card.tsx:23` | Metin | Aile |
-| `components/family/person-card.tsx:34` | Metin | Henüz telefona ulaşmadı |
-| `components/family/person-card.tsx:45` | Düğme/başlık | Çok erken |
-| `components/family/person-card.tsx:84` | Metin | Bugün ${taken} / ${total} ilaç alındı |
-| `components/family/person-card.tsx:111` | Düğme/başlık | İlaç ekle |
-| `components/family/person-card.tsx:114` | Metin | ${person.link.name} için ilaç ekle |
-| `components/family/person-card.tsx:121` | Düğme/başlık | İlaçları yönet |
-| `components/family/person-card.tsx:122` | Metin | ${person.link.name}: ilaçları yönet |
-| `components/family/person-card.tsx:127` | Düğme/başlık | Tahlilleri yönet |
-| `components/family/person-card.tsx:128` | Metin | ${person.link.name}: tahlilleri yönet |
-| `components/family/person-card.tsx:139` | Metin | Yükleniyor… |
-| `components/family/person-card.tsx:141` | Metin | Bilgiler alınamadı. Biraz sonra tekrar deneyin. |
-| `components/family/person-card.tsx:155` | Metin | Bugün için planlanmış doz yok. |
+| `components/family/person-card.tsx:19` | Metin | Sade mod |
+| `components/family/person-card.tsx:20` | Metin | Standart mod |
+| `components/family/person-card.tsx:21` | Metin | Aile |
+| `components/family/person-card.tsx:32` | Metin | Henüz telefona ulaşmadı |
+| `components/family/person-card.tsx:43` | Düğme/başlık | Çok erken |
+| `components/family/person-card.tsx:82` | Metin | Bugün ${taken} / ${total} ilaç alındı |
+| `components/family/person-card.tsx:107` | Düğme/başlık | İlaç ekle |
+| `components/family/person-card.tsx:110` | Metin | ${person.link.name} için ilaç ekle |
+| `components/family/person-card.tsx:115` | Düğme/başlık | İlaçları yönet |
+| `components/family/person-card.tsx:116` | Metin | ${person.link.name}: ilaçları yönet |
+| `components/family/person-card.tsx:120` | Düğme/başlık | Tahlilleri yönet |
+| `components/family/person-card.tsx:121` | Metin | ${person.link.name}: tahlilleri yönet |
+| `components/family/person-card.tsx:131` | Metin | Yükleniyor… |
+| `components/family/person-card.tsx:133` | Metin | Bilgiler alınamadı. Biraz sonra tekrar deneyin. |
+| `components/family/person-card.tsx:147` | Metin | Bugün için planlanmış doz yok. |
 | `components/family/recent-alerts.tsx:36` | Metin | Yakınınız |
 | `components/family/recent-alerts.tsx:40` | Metin | Son uyarılar |
 | `components/family/recent-alerts.tsx:49` | Düğme/başlık | Gördüm |
