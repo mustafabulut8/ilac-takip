@@ -47,7 +47,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 function AccountGroup() {
   const { profile } = useAuth();
   return (
-    <Group title="HESAP">
+    <Group title="Hesap">
       <SettingsRow
         icon="mode"
         label="Kullanım biçimi"
@@ -80,7 +80,7 @@ function HealthDataGroup() {
   };
 
   return (
-    <Group title="SAĞLIK VERİSİ VE AİLE">
+    <Group title="Sağlık verisi ve aile">
       <SettingsRow
         icon="shield"
         label="Sağlık verisi rızası"
@@ -138,7 +138,7 @@ function InfoDialogRow({ icon, label, value, message }: InfoRowProps) {
 function AppGroup() {
   const permission = useNotificationPermission();
   return (
-    <Group title="UYGULAMA">
+    <Group title="Uygulama">
       <SettingsRow
         icon="bell"
         label="Bildirimler"
@@ -206,7 +206,7 @@ export default function SettingsScreen() {
         <AccountGroup />
         {ownsMedications && <HealthDataGroup />}
         {ownsMedications && (
-          <Group title="RAPOR">
+          <Group title="Rapor">
             <SettingsRow
               icon="document"
               label="Doktor için rapor"
@@ -215,14 +215,14 @@ export default function SettingsScreen() {
           </Group>
         )}
         <AppGroup />
-        <Group title="GİZLİLİK">
+        <Group title="Gizlilik">
           <SettingsRow
             icon="document"
             label="Aydınlatma metni"
             onPress={() => router.push('/kvkk')}
           />
         </Group>
-        <Group title="HAKKINDA">
+        <Group title="Hakkında">
           <InfoDialogRow
             icon="info"
             label="Uygulama hakkında"

@@ -80,7 +80,8 @@
     "supabase": "supabase --workdir ..",
     "tipler": "(echo '// Bu dosya `npm run tipler` ile Supabase şemasından üretilir; elle değiştirmeyin.' && supabase --workdir .. gen types typescript --remote --schema public) > src/types/database.ts && prettier --write src/types/database.ts",
     "prepare": "cd .. && husky app/.husky",
-    "test:rls": "node scripts/run-rls-tests.mjs"
+    "test:rls": "node scripts/run-rls-tests.mjs",
+    "metinler": "ARAYUZ_METINLERI=1 jest --coverage=false src/__tests__/ui-copy.test.ts"
   },
   "private": true,
   "jest": {

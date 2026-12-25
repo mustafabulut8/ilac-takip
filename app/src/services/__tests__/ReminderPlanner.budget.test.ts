@@ -3,7 +3,7 @@ import { makeMedication } from '@/test-utils/fakes';
 import { ReminderPlanner } from '../ReminderPlanner';
 
 const NOW = new Date(2026, 10, 27, 7, 0);
-const OPEN_APP = 'Uygulamayı açın';
+const OPEN_APP = 'uygulamayı açın';
 
 /** 6 günlük kür, günde 3 saat. */
 function course(id: string) {

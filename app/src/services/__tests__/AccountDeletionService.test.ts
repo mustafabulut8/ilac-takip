@@ -55,7 +55,7 @@ describe('AccountDeletionService', () => {
     const { calls, deps, service } = setup();
     deps.network.isOnline.mockResolvedValue(false);
     await expect(service.deleteAccount(USER)).rejects.toMatchObject({
-      userMessage: 'İnternet bağlantısı gerekiyor',
+      userMessage: 'İnternet bağlantısı gerekiyor.',
     });
     expect(calls).toEqual([]);
   });

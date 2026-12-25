@@ -26,7 +26,7 @@ export const DAY_PERIODS: readonly DayPeriod[] = ['morning', 'noon', 'evening'];
 export const DAY_PERIOD_LABELS: Record<DayPeriod, string> = {
   morning: 'Sabah',
   noon: 'Öğle',
-  evening: 'Akşam & Gece',
+  evening: 'Akşam ve gece',
 };
 
 export const DAY_PERIOD_RANGES: Record<DayPeriod, string> = {

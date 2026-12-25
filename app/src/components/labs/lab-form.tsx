@@ -70,7 +70,7 @@ function LabDetailFields({ form }: { form: LabFormState }) {
       </View>
       <TextField
         label="Başlık"
-        hint="Boş bırakırsanız önerilen başlık kullanılır"
+        hint="Boş bırakırsanız önerilen başlık kullanılır."
         placeholder={form.titleSuggestion}
         value={draft.title}
         onChangeText={(text) => setField('title', text)}

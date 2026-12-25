@@ -88,7 +88,7 @@ describe('SystemFileViewer (File.preview)', () => {
     await expect(opening).rejects.toThrow(AppError);
     await expect(new SystemFileViewer().open(pdf)).rejects.toMatchObject({
       userMessage:
-        'Bu dosyayı açabilecek bir uygulama bulunamadı. "Paylaş" ile başka bir uygulamada açabilirsiniz.',
+        'Bu dosyayı açabilecek bir uygulama bulunamadı. “Paylaş” ile başka bir uygulamada açabilirsiniz.',
     });
     expect(mockPreviews).toEqual([]);
   });

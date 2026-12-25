@@ -163,7 +163,7 @@ describe('ConsentService.withdraw', () => {
     const { store, api, sync, service } = setup({ online: false });
     const error = await service.withdraw(USER).catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(OfflineError);
-    expect((error as OfflineError).userMessage).toBe('İnternet bağlantısı gerekiyor');
+    expect((error as OfflineError).userMessage).toBe('İnternet bağlantısı gerekiyor.');
     expect(api.removeOwnPhotos).not.toHaveBeenCalled();
     expect(api.withdraw).not.toHaveBeenCalled();
     expect(sync.stop).not.toHaveBeenCalled();

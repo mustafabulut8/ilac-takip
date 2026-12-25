@@ -88,7 +88,7 @@ describe('Sade ana ekran', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Aspirin ilacını aldım' }));
 
-    await waitFor(() => expect(screen.getByText('Aspirin alındı olarak kaydedildi.')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Aspirin alındı olarak kaydedildi')).toBeTruthy());
     expect(storage.doseLogs).toEqual([
       expect.objectContaining({ id: 'ilac1_2026-11-16_08:00', date: '2026-11-16', time: '08:00' }),
     ]);
@@ -143,13 +143,13 @@ describe('Sade mod: atla, geri al, çok erken', () => {
   it('onaydan sonra 10 saniye büyük "Geri al"; basınca doz yeniden gösterilir', async () => {
     const storage = await renderHome([makeMedication()]);
     await fireEvent.press(screen.getByRole('button', { name: 'Aspirin ilacını aldım' }));
-    await waitFor(() => expect(screen.getByText('Aspirin alındı olarak kaydedildi.')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Aspirin alındı olarak kaydedildi')).toBeTruthy());
 
     await fireEvent.press(screen.getByRole('button', { name: 'Geri al' }));
 
     await waitFor(() => expect(storage.doseLogs).toEqual([]));
     expect(storage.medications[0]?.stock).toBe(10);
-    expect(screen.queryByText('Aspirin alındı olarak kaydedildi.')).toBeNull();
+    expect(screen.queryByText('Aspirin alındı olarak kaydedildi')).toBeNull();
     expect(screen.getByText('Bugün 0 / 2 ilaç alındı')).toBeTruthy();
   });
 

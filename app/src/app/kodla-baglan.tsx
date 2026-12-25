@@ -37,13 +37,13 @@ export default function RedeemCodeScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title="Kodla bağlan" onBack={leave} />
+      <ScreenHeader title="Yakınımı bağla" onBack={leave} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.five }]}>
         <AppText color={Colors.textSecondary}>
-          Yakınınız uygulamada Ayarlar &gt; &quot;Ailemi bağla&quot; bölümünden 6 haneli bir kod
-          alır. O kodu buraya yazın.
+          Yakınınız uygulamada Ayarlar &gt; “Ailemi bağla” bölümünden 6 haneli bir kod alır. O kodu
+          buraya yazın.
         </AppText>
 
         <TextField

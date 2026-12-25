@@ -62,7 +62,7 @@ export default function SimpleHomeScreen() {
 
       <HomeAlerts />
       {home.lastTaken && (
-        <Banner tone="success" icon="check" title={`${home.lastTaken} alındı olarak kaydedildi.`} />
+        <Banner tone="success" icon="check" title={`${home.lastTaken} alındı olarak kaydedildi`} />
       )}
       {home.canUndoLast && <UndoDoseButton onUndo={home.undoLast} quick={home.quickUndo} />}
 

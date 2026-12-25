@@ -14,7 +14,7 @@ export default function KvkkScreen() {
   return (
     <View style={styles.container}>
       <ScreenHeader
-        title="Aydınlatma Metni"
+        title="Aydınlatma metni"
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       />
       <ScrollView

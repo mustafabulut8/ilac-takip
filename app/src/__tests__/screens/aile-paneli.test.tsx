@@ -228,7 +228,9 @@ describe('Aile Paneli', () => {
     expect(
       within(second).getByRole('button', { name: 'Fatma Bulut: ilaçları yönet' }),
     ).toBeTruthy();
-    expect(within(second).getByRole('button', { name: 'Fatma Bulut: tahliller' })).toBeTruthy();
+    expect(
+      within(second).getByRole('button', { name: 'Fatma Bulut: tahlilleri yönet' }),
+    ).toBeTruthy();
     expect(within(second).queryByRole('button', { name: /ilaç ekle$/ })).toBeNull();
     const add = screen.getByRole('button', { name: 'Fatma Bulut için ilaç ekle' });
     expect(StyleSheet.flatten(add.props.style).flex).toBeUndefined();
@@ -250,9 +252,9 @@ describe('Aile Paneli', () => {
     expect(screen.getByText('Metformin 1000 mg')).toBeTruthy();
   });
 
-  it('"Tahliller" yakının tahlillerini açar', async () => {
+  it('"Tahlilleri yönet" yakının tahlillerini açar', async () => {
     await render(<FamilyHomeScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Fatma Bulut: tahliller' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Fatma Bulut: tahlilleri yönet' }));
     expect(router.push).toHaveBeenCalledWith({
       pathname: '/yakin/[kisiId]/tahliller',
       params: { kisiId: 'fatma', ad: 'Fatma Bulut' },

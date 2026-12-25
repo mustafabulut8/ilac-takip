@@ -38,7 +38,7 @@ const SKIPPED_CALLS =
 const SKIPPED_NEW = /^(Error|TypeError|RangeError|Response|RegExp|URL|Date)$/;
 /** Metin değil kod gibi görünen dizeler: tanımlayıcı, yol, CSS, SQL. */
 const CODE_LIKE = /^[\w.\/:@#*+-]*$|^[a-z_]+(\.[a-z_]+)+$/;
-const SINGLE_WORD = /^[A-ZÇĞİÖŞÜ][a-zçğıöşü]+[.!?…]?$/;
+const SINGLE_WORD = /^[A-ZÇĞİÖŞÜ]([a-zçğıöşü]+|[A-ZÇĞİÖŞÜ]+)[.!?…]?$/;
 const PROSE = /[a-zA-ZçğıöşüÇĞİÖŞÜ]{2,}/;
 const CSS_LIKE = /[{;]\s*[a-z-]+\s*:|\d+px\b|rgba?\(/;
 
@@ -156,7 +156,9 @@ function collectFile(file: string, root: string): CopyEntry[] {
     if (isText) {
       const text = textOf(node).replace(/\s+/g, ' ').trim();
       const kind = isProse(text) ? kindOf(node, file) : null;
-      if (kind) {
+      // Tek kelimelik büyük harfli dize başlık yerinde metindir, başka yerde koddur ("POST").
+      const isCodeWord = /^[A-ZÇĞİÖŞÜ]+$/.test(text) && kind !== 'label';
+      if (kind && !isCodeWord) {
         const line = sf.getLineAndCharacterOfPosition(node.getStart()).line + 1;
         entries.push({ file: relative(root, file), line, kind, text });
       }

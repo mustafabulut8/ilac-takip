@@ -22,7 +22,7 @@ export const HEALTH_CONSENT_ITEMS: readonly { label: string; text: string }[] = 
   },
   {
     label: 'Nasıl geri alırım',
-    text: 'İstediğiniz zaman Ayarlar > "Sağlık verisi ve aile" bölümünden rızanızı geri alabilirsiniz. O zaman sunucudaki ilaç bilgileriniz silinir, yakınlarınızla bağlantınız kalkar; ilaçlarınız ve hatırlatmalarınız bu telefonda kalmaya devam eder.',
+    text: 'İstediğiniz zaman Ayarlar > “Sağlık verisi ve aile” bölümünden rızanızı geri alabilirsiniz. O zaman sunucudaki ilaç bilgileriniz silinir, yakınlarınızla bağlantınız kalkar; ilaçlarınız ve hatırlatmalarınız bu telefonda kalmaya devam eder.',
   },
 ];
 

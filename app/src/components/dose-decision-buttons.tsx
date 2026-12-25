@@ -18,7 +18,7 @@ export function SkipDoseButton({ onSkip }: { onSkip: () => Promise<unknown> }) {
         visible={asking}
         icon="forward"
         title="Bu dozu atlamak istiyor musunuz?"
-        message="Atlanan doz geçmişte 'Atlandı' görünür."
+        message="Atlanan doz geçmişte “Atlandı” görünür."
         confirmLabel="Evet, atla"
         onConfirm={() => {
           setAsking(false);

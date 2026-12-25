@@ -44,7 +44,7 @@ export default function FamilyMedicationsScreen() {
           }
         />
         <SecondaryButton
-          label="Rapor oluştur"
+          label="Doktor için rapor"
           icon="document"
           onPress={() =>
             router.push({

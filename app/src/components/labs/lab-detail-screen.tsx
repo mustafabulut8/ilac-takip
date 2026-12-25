@@ -142,7 +142,7 @@ function DeleteLabDialog({ lab, visible, title, error, ...actions }: DeleteLabDi
       visible={visible}
       icon="trash"
       title={title ?? 'Tahlil silinsin mi?'}
-      message={`"${lab.title}" ve ${lab.files.length} sayfası silinecek. Bu işlem geri alınamaz.`}
+      message={`“${lab.title}” ve ${lab.files.length} sayfası silinecek. Bu işlem geri alınamaz.`}
       confirmLabel="Sil"
       error={visible ? error : null}
       {...actions}

@@ -71,7 +71,9 @@ describe('Ayarlar ekranı', () => {
     mockAuth.session = null;
     await render(<SettingsScreen />);
     expect(screen.getByRole('button', { name: 'Bildirimler, Kapalı' })).toBeTruthy();
-    expect(screen.getByText('Hesap')).toBeTruthy();
+    // "Hesap" iki yerde: profil kartında (ad yokken) ve bölüm başlığında.
+    expect(screen.getByRole('header', { name: 'Hesap' })).toBeTruthy();
+    expect(screen.getAllByText('Hesap')).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Kullanım biçimi' })).toBeTruthy();
     Object.assign(mockAuth, saved);
   });

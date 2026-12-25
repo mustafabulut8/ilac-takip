@@ -165,7 +165,7 @@ describe('ReminderPlanner: ikinci hatırlatmanın bütçedeki yeri (ADR-026, ADR
     expect(ids(reminders).filter((id) => id.endsWith('-t2'))).toHaveLength(27);
     const last = reminders.at(-1)!;
     expect(last.identifier).toBe('kur-20:00-2026-11-29-son');
-    expect(last.content.body).toContain('Uygulamayı açın');
+    expect(last.content.body).toContain('uygulamayı açın');
     expect(remindersUntil).toEqual(new Date(2026, 10, 29, 20, 0));
   });
 });

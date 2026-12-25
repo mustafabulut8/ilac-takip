@@ -35,7 +35,7 @@ function lookOf(medication: Medication, justConfirmed: boolean, skipped: boolean
   if (skipped) {
     return {
       title: 'Bu doz atlandı',
-      detail: "Atlanan doz geçmişte 'Atlandı' görünür.",
+      detail: 'Atlanan doz geçmişte “Atlandı” görünür.',
       pill: 'Atlandı',
       icon: 'forward',
       color: Colors.textSecondary,

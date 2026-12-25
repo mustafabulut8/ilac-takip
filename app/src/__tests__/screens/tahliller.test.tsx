@@ -287,7 +287,7 @@ describe('Tahlil detayı', () => {
     await waitFor(() => expect(screen.getByText('Sayfalar (2)')).toBeTruthy());
     await fireEvent.press(screen.getByRole('button', { name: 'Tahlili sil' }));
     expect(
-      screen.getByText('"Hemogram" ve 2 sayfası silinecek. Bu işlem geri alınamaz.'),
+      screen.getByText('“Hemogram” ve 2 sayfası silinecek. Bu işlem geri alınamaz.'),
     ).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Sil' }));
     await waitFor(() => expect(router.back).toHaveBeenCalled());
@@ -349,7 +349,7 @@ describe('Tahlil detayı', () => {
     await waitFor(() => expect(screen.getByText('Sayfalar (2)')).toBeTruthy());
     harness.sharing.failWith = new AppError(
       'x',
-      'Bu dosyayı açabilecek bir uygulama bulunamadı. "Paylaş" ile başka bir uygulamada açabilirsiniz.',
+      'Bu dosyayı açabilecek bir uygulama bulunamadı. “Paylaş” ile başka bir uygulamada açabilirsiniz.',
     );
     await fireEvent.press(screen.getByRole('button', { name: '2. sayfa (PDF), telefonda aç' }));
     await waitFor(() =>

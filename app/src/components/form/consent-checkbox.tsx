@@ -37,7 +37,7 @@ export function ConsentCheckbox({ checked, onToggle, onOpenText, error }: Consen
           Kişisel verilerimin işlenmesine ilişkin aydınlatma metnini okudum ve kabul ediyorum.
         </AppText>
       </View>
-      <TextLink label="KVKK Aydınlatma Metni" onPress={onOpenText} align="flex-start" />
+      <TextLink label="KVKK aydınlatma metni" onPress={onOpenText} align="flex-start" />
       <FieldError message={error} />
     </View>
   );

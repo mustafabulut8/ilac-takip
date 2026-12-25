@@ -98,7 +98,7 @@ function Progress({ taken, total }: { taken: number; total: number }) {
 }
 
 /**
- * "İlaç ekle" tam genişlikte; altında "İlaçları yönet" ve "Tahliller" yan yana. Yazı çok
+ * "İlaç ekle" tam genişlikte; altında “İlaçları yönet” ve “Tahlilleri yönet” yan yana. Yazı çok
  * büyükse ikisi de alt alta geçer; böylece hiçbir kelime ortadan bölünmez (D1).
  */
 function PersonActions({ person, online }: { person: FamilyPerson; online: boolean }) {
@@ -124,8 +124,8 @@ function PersonActions({ person, online }: { person: FamilyPerson; online: boole
           style={itemStyle}
         />
         <SecondaryButton
-          label="Tahliller"
-          accessibilityLabel={`${person.link.name}: tahliller`}
+          label="Tahlilleri yönet"
+          accessibilityLabel={`${person.link.name}: tahlilleri yönet`}
           onPress={() => router.push({ pathname: '/yakin/[kisiId]/tahliller', params })}
           style={itemStyle}
         />

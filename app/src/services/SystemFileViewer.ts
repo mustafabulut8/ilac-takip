@@ -16,7 +16,7 @@ export class SystemFileViewer implements FileViewer {
     if (!(await File.canPreview(file, { mimeType }))) {
       throw new AppError(
         'Önizleme yok',
-        'Bu dosyayı açabilecek bir uygulama bulunamadı. "Paylaş" ile başka bir uygulamada açabilirsiniz.',
+        'Bu dosyayı açabilecek bir uygulama bulunamadı. “Paylaş” ile başka bir uygulamada açabilirsiniz.',
       );
     }
     await File.preview(file, { title, mimeType });

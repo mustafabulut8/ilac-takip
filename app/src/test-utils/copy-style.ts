@@ -8,6 +8,7 @@
 export type CopyKind = 'label' | 'sentence' | 'text';
 export type CopyProblem =
   | 'title-case'
+  | 'all-caps'
   | 'label-period'
   | 'sentence-period'
   | 'straight-quote'
@@ -34,12 +35,15 @@ const PROPER_WORDS = new Set([
   ...['Ayarlar', 'Bildirimler', 'Bugün', 'İlaçlarım', 'Geçmiş', 'Tahlillerim', 'Gizlilik'],
 ]);
 
+/** Büyük harfle yazılan kısaltmalar; bunların dışında tamamı büyük harfli kelime olmaz. */
+const ACRONYMS = new Set(['KVKK', 'PDF', 'SMS', 'MB', 'ADR', 'ID', 'URL']);
+const ALL_CAPS_WORD = /^[A-ZÇĞİÖŞÜ]{2,}$/;
+
 const PLACEHOLDER = /\$\{[^}]*\}/g;
 const PERSON_SUFFIX = /\$\{[^}]*name[^}]*\}[a-zçğıöşü]/i;
 /** Bir parçayı bitiren ayraçlar: sonraki parça yeni bir ad gibi büyük harfle başlayabilir. */
 const SEGMENT_BREAK = /\s[·•/|>—–-]\s|\n|<[^>]*>/;
 const UPPER_START = /^[A-ZÇĞİÖŞÜ][a-zçğıöşü]/;
-const ACRONYM = /^[A-ZÇĞİÖŞÜ0-9]{2,}$/;
 const CAMEL_CASE = /^[A-ZÇĞİÖŞÜa-zçğıöşü]+[a-zçğıöşü][A-ZÇĞİÖŞÜ]/;
 const OPENING = /^[“"‘'(«]/;
 const CLOSING = /[”"’'),.;:!?»]+$/;
@@ -53,9 +57,16 @@ function plain(text: string): string {
   return result;
 }
 
+function hasAllCaps(text: string): boolean {
+  return plain(text)
+    .replace(/<[^>]*>/g, ' ')
+    .split(/[^A-Za-zÇĞİÖŞÜçğıöşü]+/)
+    .some((word) => ALL_CAPS_WORD.test(word) && !ACRONYMS.has(word));
+}
+
 function isAllowedWord(word: string): boolean {
   const base = word.split(/['’]/)[0] ?? word;
-  return ACRONYM.test(base) || CAMEL_CASE.test(base) || PROPER_WORDS.has(base);
+  return ACRONYMS.has(base) || CAMEL_CASE.test(base) || PROPER_WORDS.has(base);
 }
 
 function hasTitleCase(text: string): boolean {
@@ -96,6 +107,7 @@ function lacksSentenceEnd(text: string): boolean {
 export function copyProblemsOf(text: string, kind: CopyKind): CopyProblem[] {
   const problems: CopyProblem[] = [];
   if (hasTitleCase(text)) problems.push('title-case');
+  if (hasAllCaps(text)) problems.push('all-caps');
   if (kind === 'label' && /[^.]\.$/.test(text.trim())) problems.push('label-period');
   if (kind === 'sentence' && lacksSentenceEnd(text)) problems.push('sentence-period');
   if (hasStraightQuote(text)) problems.push('straight-quote');

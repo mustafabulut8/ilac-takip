@@ -24,7 +24,7 @@ export default function ProfileErrorScreen() {
       <Banner
         tone="warning"
         icon="warning"
-        title={profileError ?? 'Hesap bilgileriniz alınamadı.'}
+        title={profileError ?? 'Hesap bilgileriniz alınamadı'}
         detail="İlaçlarınız bu telefonda duruyor; hatırlatmalar çalışmaya devam eder."
       />
       <FieldError message={error} />

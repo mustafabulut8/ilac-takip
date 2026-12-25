@@ -326,7 +326,7 @@ export class ReminderPlanner {
       identifier: `${reminder.identifier}${ReminderPlanner.LAST_SUFFIX}`,
       content: {
         ...reminder.content,
-        body: `${reminder.content.body} Sonraki hatırlatmalar için Uygulamayı açın.`,
+        body: `${reminder.content.body} Sonraki hatırlatmalar için uygulamayı açın.`,
       },
     };
   }
