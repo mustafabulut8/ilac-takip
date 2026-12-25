@@ -14,6 +14,8 @@ import FamilyLabsScreen from '@/app/yakin/[kisiId]/tahliller';
 
 // Aile üyesinin yakın için açtığı tahlil ekranları (ADR-041, ADR-043).
 jest.mock('@/services', () => ({}));
+// Varsayılan yazı boyu: kutu boyları FontSize ile karşılaştırılır (jest'te fontScale 2'dir).
+jest.mock('@/hooks/useFontScale', () => ({ useFontScale: () => 1 }));
 let mockOnline = true;
 jest.mock('@/hooks/useOnline', () => ({ useOnline: () => mockOnline }));
 jest.mock('@/hooks/useCareSubject', () => ({

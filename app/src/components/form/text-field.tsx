@@ -4,6 +4,7 @@ import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 import { maxFontScaleOf } from '@/constants/layout';
 import { Colors, FontFamily, FontSize, MinButtonHeight, Radius, Spacing } from '@/constants/theme';
 import { AppText } from '@/components/app-text';
+import { useFontScale } from '@/hooks/useFontScale';
 
 import { FieldError } from './field-error';
 
@@ -33,6 +34,8 @@ export function TextField({
   inputProps,
   ...valueProps
 }: TextFieldProps) {
+  const size = large ? 'title' : 'body';
+  const fontSize = FontSize[size] * Math.min(useFontScale(), maxFontScaleOf(size));
   return (
     <View style={styles.field}>
       <View style={styles.labelRow}>
@@ -46,9 +49,10 @@ export function TextField({
       <View style={[styles.box, !!error && styles.boxInvalid]}>
         <TextInput
           accessibilityLabel={label}
-          style={[styles.input, large && styles.inputLarge]}
-          // AppText ile aynı büyüme sınırı (ADR-046): kutular yazı boyunda birbirinden ayrışmaz.
-          maxFontSizeMultiplier={maxFontScaleOf(large ? 'title' : 'body')}
+          style={[styles.input, large && styles.inputLarge, { fontSize }]}
+          // AppText ile aynı büyüme sınırı (ADR-046). iOS'ta maxFontSizeMultiplier her kutuda
+          // uygulanmadığı için sistem ölçeklemesi kapalı, boy yukarıda hesaplanır.
+          allowFontScaling={false}
           placeholderTextColor={Colors.textSecondary}
           maxLength={60}
           {...inputProps}

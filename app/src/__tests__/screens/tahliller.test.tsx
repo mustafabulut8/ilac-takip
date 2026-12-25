@@ -21,6 +21,8 @@ import LabsScreen from '@/app/tahlil';
 
 // Ekran testleri: gerçek tahlil servisi, bellekte depo ve sahte dosyalar (ADR-041).
 jest.mock('@/services', () => ({}));
+// Varsayılan yazı boyu: kutu boyları FontSize ile karşılaştırılır (jest'te fontScale 2'dir).
+jest.mock('@/hooks/useFontScale', () => ({ useFontScale: () => 1 }));
 let mockRole = 'standart';
 jest.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ profile: { role: mockRole } }) }));
 jest.mock('@/hooks/useNow', () => ({ useNow: () => new Date(2026, 11, 6, 15, 0) }));
