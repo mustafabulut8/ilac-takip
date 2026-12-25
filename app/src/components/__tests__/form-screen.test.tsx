@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 
 import { AppText } from '../app-text';
 import { FormScreen } from '../form-screen';
+import { ScreenHeader } from '../screen-header';
 
 const mockHistory = { canGoBack: true };
 jest.mock('expo-router', () => ({
@@ -65,5 +66,14 @@ describe('FormScreen başlığı', () => {
     await renderForm({ canGoBack: false });
     expect(screen.queryByRole('button', { name: 'Geri' })).toBeNull();
     expect(screen.getByRole('header', { name: 'Profil' })).toBeTruthy();
+  });
+
+  it('başlık, ScreenHeader başlığıyla aynı sınırda büyür', async () => {
+    await renderForm();
+    const form = screen.getByRole('header', { name: 'Profil' }).props.maxFontSizeMultiplier;
+    screen.unmount();
+    await render(<ScreenHeader title="Ayarlar" onBack={jest.fn()} />);
+    const other = screen.getByRole('header', { name: 'Ayarlar' }).props.maxFontSizeMultiplier;
+    expect(form).toBe(other);
   });
 });
