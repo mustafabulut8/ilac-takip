@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import SettingsScreen from '@/app/ayarlar';
 
@@ -36,8 +36,16 @@ jest.mock('@/hooks/useNotificationPermission', () => ({
   useNotificationPermission: () => mockPermission,
 }));
 jest.mock('@/components/test-notification-button', () => ({ TestNotificationButton: () => null }));
+const mockParams: { kaydedildi?: string } = {};
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true },
+  router: {
+    push: jest.fn(),
+    back: jest.fn(),
+    replace: jest.fn(),
+    setParams: jest.fn(),
+    canGoBack: () => true,
+  },
+  useLocalSearchParams: () => mockParams,
 }));
 jest.mock('expo-constants', () => ({ expoConfig: { version: '1.2.3' } }));
 jest.mock('react-native-safe-area-context', () => ({
@@ -228,5 +236,29 @@ describe('Ayarlar: bilgi pencereleri', () => {
     expect(screen.queryByRole('button', { name: 'Vazgeç' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Tamam' }));
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Tamam' })).toBeNull());
+  });
+});
+
+// Kullanım biçimi kaydedilince Ayarlar'a dönülür; kısa onay bandı 5 saniye görünür.
+describe('Ayarlar: kayıt onayı', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => {
+    jest.useRealTimers();
+    delete mockParams.kaydedildi;
+  });
+
+  it('kullanım biçimi kaydedildiyse yeni biçimi söyleyen onay görünür, sonra kaybolur', async () => {
+    mockParams.kaydedildi = 'kullanim-bicimi';
+    await render(<SettingsScreen />);
+    expect(screen.getByText('Kullanım biçimi kaydedildi: Sade kullanım')).toBeTruthy();
+
+    const { router } = jest.requireMock('expo-router');
+    await act(() => jest.advanceTimersByTime(5000));
+    expect(router.setParams).toHaveBeenCalledWith({ kaydedildi: undefined });
+  });
+
+  it('parametre yoksa onay yoktur', async () => {
+    await render(<SettingsScreen />);
+    expect(screen.queryByText(/kaydedildi/)).toBeNull();
   });
 });
