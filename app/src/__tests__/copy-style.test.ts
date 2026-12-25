@@ -45,6 +45,18 @@ describe('copyProblemsOf', () => {
     });
   });
 
+  describe('tamamı büyük harf', () => {
+    it.each(['SAĞLIK VERİSİ VE AİLE', 'HESAP', 'GİZLİLİK'])(
+      '"%s" cümle düzeninde değildir (büyük harfli metin zor okunur)',
+      (text) => expect(copyProblemsOf(text, 'label')).toContain('all-caps'),
+    );
+
+    it.each(['KVKK', 'PDF', 'KVKK aydınlatma metni', 'Rapor (PDF)'])(
+      'kısaltma "%s" uygundur',
+      (text) => expect(copyProblemsOf(text, 'label')).toEqual([]),
+    );
+  });
+
   describe('nokta', () => {
     it('düğme ve başlıkta nokta olmaz', () => {
       expect(copyProblemsOf('Hesap bilgileriniz alınamadı.', 'label')).toEqual(['label-period']);
