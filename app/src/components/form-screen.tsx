@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { type Href, router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,13 +11,21 @@ import { IconButton } from './icon-button';
 type FormScreenProps = {
   title: string;
   subtitle?: string;
-  /** Geri düğmesi gösterilsin mi? Gidecek ekran yoksa gösterilmez. */
+  /** Geri düğmesi gösterilsin mi? (İlk açılan ekranlarda kapalı.) */
   canGoBack?: boolean;
+  /** Geçmiş yoksa (bildirimden ya da bağlantıdan açıldıysa) geri düğmesinin gideceği ekran. */
+  fallback?: Href;
   children: ReactNode;
 };
 
 /** Giriş, kayıt ve benzeri form ekranlarının iskeleti; klavye açılınca içerik kayar. */
-export function FormScreen({ title, subtitle, canGoBack = true, children }: FormScreenProps) {
+export function FormScreen({
+  title,
+  subtitle,
+  canGoBack = true,
+  fallback = '/',
+  children,
+}: FormScreenProps) {
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView
@@ -29,19 +37,23 @@ export function FormScreen({ title, subtitle, canGoBack = true, children }: Form
           styles.content,
           { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.five },
         ]}>
-        {canGoBack && router.canGoBack() && (
-          <IconButton
-            icon="back"
-            accessibilityLabel="Geri"
-            color={Colors.primary}
-            background={Colors.card}
-            onPress={() => router.back()}
-          />
-        )}
         <View style={styles.header}>
-          <AppText size="title" weight="bold" accessibilityRole="header">
-            {title}
-          </AppText>
+          {/* ScreenHeader ile aynı düzen: geri düğmesi başlıkla aynı satırda. */}
+          <View style={styles.titleRow}>
+            {canGoBack && (
+              <IconButton
+                icon="back"
+                accessibilityLabel="Geri"
+                color={Colors.primary}
+                background={Colors.card}
+                // canGoBack() çizim sırasında eski değer verebilir; basınca sorulur.
+                onPress={() => (router.canGoBack() ? router.back() : router.replace(fallback))}
+              />
+            )}
+            <AppText size="title" weight="bold" accessibilityRole="header" style={styles.title}>
+              {title}
+            </AppText>
+          </View>
           {subtitle && <AppText color={Colors.textSecondary}>{subtitle}</AppText>}
         </View>
         {children}
@@ -51,6 +63,14 @@ export function FormScreen({ title, subtitle, canGoBack = true, children }: Form
 }
 
 const styles = StyleSheet.create({
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+  },
+  title: {
+    flex: 1,
+  },
   container: {
     flex: 1,
     backgroundColor: Colors.background,

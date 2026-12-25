@@ -25,6 +25,7 @@ export default function ForgotPasswordScreen() {
 
   return (
     <FormScreen
+      fallback="/giris"
       title="Şifremi unuttum"
       subtitle="E-posta adresinizi yazın. Şifrenizi yenilemeniz için size bir bağlantı göndereceğiz.">
       {sent ? (

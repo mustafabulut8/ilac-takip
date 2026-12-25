@@ -33,6 +33,7 @@ export default function SignUpScreen() {
   return (
     <FormScreen
       title="Hesap oluştur"
+      fallback="/hos-geldiniz"
       subtitle="Adınızı uygulamada size seslenmek ve ilaç hatırlatmalarınızı kişiselleştirmek için kullanacağız.">
       <View style={styles.form}>
         <TextField

@@ -21,7 +21,10 @@ export default function SignInScreen() {
   const [password, setPassword] = useState('');
 
   return (
-    <FormScreen title="Tekrar hoş geldiniz" subtitle="E-posta adresiniz ve şifrenizle giriş yapın.">
+    <FormScreen
+      title="Tekrar hoş geldiniz"
+      fallback="/hos-geldiniz"
+      subtitle="E-posta adresiniz ve şifrenizle giriş yapın.">
       <View style={styles.form}>
         <EmailField
           value={email}

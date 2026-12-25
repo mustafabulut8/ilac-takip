@@ -22,7 +22,10 @@ export default function ProfileScreen() {
   };
 
   return (
-    <FormScreen title="Profil" subtitle="Adınız selamlamada ve yakınlarınızın ekranında görünür.">
+    <FormScreen
+      fallback="/ayarlar"
+      title="Profil"
+      subtitle="Adınız selamlamada ve yakınlarınızın ekranında görünür.">
       <TextField
         label="Adınız"
         value={name}

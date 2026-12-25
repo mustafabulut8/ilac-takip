@@ -12,6 +12,13 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
+/** Öğeyi içeren en yakın yatay dizilimli (row) görünüm. */
+function rowOf(element: ReturnType<typeof screen.getByRole>) {
+  let node = element.parent;
+  while (node && StyleSheet.flatten(node.props.style)?.flexDirection !== 'row') node = node.parent;
+  return node;
+}
+
 function renderForm(props: Partial<Parameters<typeof FormScreen>[0]> = {}) {
   return render(
     <FormScreen title="Profil" subtitle="Adınız selamlamada görünür." {...props}>
@@ -33,13 +40,10 @@ describe('FormScreen başlığı', () => {
 
   it('geri düğmesi ve başlık aynı satırdadır', async () => {
     await renderForm();
-    const back = screen.getByRole('button', { name: 'Geri' });
-    const title = screen.getByRole('header', { name: 'Profil' });
-    let row = back.parent;
-    while (row && !StyleSheet.flatten(row.props.style)?.flexDirection) row = row.parent;
-    expect(StyleSheet.flatten(row?.props.style).flexDirection).toBe('row');
-    expect(screen.getByText('Profil', { exact: true })).toBe(title);
-    expect(row?.findByProps({ accessibilityRole: 'header' })).toBeTruthy();
+    const back = rowOf(screen.getByRole('button', { name: 'Geri' }));
+    const title = rowOf(screen.getByRole('header', { name: 'Profil' }));
+    expect(back).not.toBeNull();
+    expect(back).toBe(title);
   });
 
   it('geçmiş varsa geri döner', async () => {
