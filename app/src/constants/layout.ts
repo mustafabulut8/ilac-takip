@@ -23,6 +23,9 @@ export const MAX_FONT_SCALE = 1.6;
 /** Büyütmeyle hiçbir yazı bundan büyük olmaz; başlık boyundaki yazılar büyümez. */
 export const MAX_SCALED_FONT_SIZE = FontSize.title;
 
+/** Ekran başlıkları (geri düğmesiyle aynı satırda) en çok bu kadar büyür; her ekranda aynı. */
+export const HEADER_TITLE_MAX_FONT_SCALE = 1.4;
+
 /** Bu ölçeğe kadar iki düğme veya kart yan yana durur; üstünde alt alta geçer. */
 export const SIDE_BY_SIDE_MAX_FONT_SCALE = 1.3;
 

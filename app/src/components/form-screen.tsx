@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { HEADER_TITLE_MAX_FONT_SCALE } from '@/constants/layout';
 import { Colors, Spacing } from '@/constants/theme';
 
 import { AppText } from './app-text';
@@ -50,7 +51,12 @@ export function FormScreen({
                 onPress={() => (router.canGoBack() ? router.back() : router.replace(fallback))}
               />
             )}
-            <AppText size="title" weight="bold" accessibilityRole="header" style={styles.title}>
+            <AppText
+              size="title"
+              weight="bold"
+              accessibilityRole="header"
+              maxFontSizeMultiplier={HEADER_TITLE_MAX_FONT_SCALE}
+              style={styles.title}>
               {title}
             </AppText>
           </View>

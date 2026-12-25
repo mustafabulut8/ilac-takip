@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { HEADER_TITLE_MAX_FONT_SCALE } from '@/constants/layout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Colors, Spacing } from '@/constants/theme';
@@ -30,7 +31,7 @@ export function ScreenHeader({ title, onBack, backIcon = 'back', right }: Screen
         size="title"
         weight="bold"
         accessibilityRole="header"
-        maxFontSizeMultiplier={1.4}
+        maxFontSizeMultiplier={HEADER_TITLE_MAX_FONT_SCALE}
         style={styles.title}>
         {title}
       </AppText>
