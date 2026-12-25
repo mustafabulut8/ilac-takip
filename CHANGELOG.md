@@ -4,6 +4,21 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ## [Yayımlanmadı]
 
+## [v1.0.1], 26 Aralık 2026
+
+### Metin düzeni (`fix/metin-duzeni`, ADR-048)
+
+- Başlık ve düğmeler cümle düzeninde: “Aydınlatma metni”, “KVKK aydınlatma metni”, Ayarlar'ın bölüm adları (“Sağlık verisi ve aile”, “Gizlilik”…), Bugün'deki “Akşam ve gece”.
+- Türkçe tırnak: “Atlandı”, “Paylaş”, “Ailemi bağla”, tahlil silme onayındaki tahlil adı.
+- Aynı şey aynı adla: Aile panelinde “Tahlilleri yönet”, yakının ilaçlarında “Doktor için rapor”, bağlanma ekranının başlığı “Yakınımı bağla”; bildirim ayarındaki “Yalnızca panelde”.
+- Noktalama: başlıklardaki nokta kaldırıldı (“Hesap bilgileriniz alınamadı”, Sade'deki “… alındı olarak kaydedildi”); tam cümlelere nokta eklendi (“İnternet bağlantısı gerekiyor.”, tahlil başlığı ipucu). Son hatırlatma bildirimi: “… uygulamayı açın.”
+- Bütün arayüz metinleri `docs/arayuz-metinleri.md` tablosunda; kural testle kilitli.
+
+### Yerleşim
+
+- Aile panelindeki kişi kartında “İlaçları yönet” ve “Tahlilleri yönet” her yazı boyunda alt alta; yan yana iken “Tahlilleri yönet” iki satıra bölünüyordu.
+- Yazı kutularındaki yazı ve yer tutucu, telefonun en büyük yazı boyunda da en çok 1,6 kat büyür; giriş ve kayıt ekranında kutudan taşmıyor.
+
 ## [v1.0], 24 Aralık 2026
 
 Kod dondurması: sunum sürümü. Proje adı "İlaç Takip ve Aile Bilgilendirme Sistemi".
