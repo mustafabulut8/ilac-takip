@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 
+import { maxFontScaleOf } from '@/constants/layout';
 import { Colors, FontFamily, FontSize, MinButtonHeight, Radius, Spacing } from '@/constants/theme';
 import { AppText } from '@/components/app-text';
 
@@ -46,6 +47,8 @@ export function TextField({
         <TextInput
           accessibilityLabel={label}
           style={[styles.input, large && styles.inputLarge]}
+          // AppText ile aynı büyüme sınırı (ADR-046): kutular yazı boyunda birbirinden ayrışmaz.
+          maxFontSizeMultiplier={maxFontScaleOf(large ? 'title' : 'body')}
           placeholderTextColor={Colors.textSecondary}
           maxLength={60}
           {...inputProps}
