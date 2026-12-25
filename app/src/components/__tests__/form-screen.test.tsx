@@ -1,0 +1,65 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+
+import { AppText } from '../app-text';
+import { FormScreen } from '../form-screen';
+
+const mockHistory = { canGoBack: true };
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), replace: jest.fn(), canGoBack: () => mockHistory.canGoBack },
+}));
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+
+function renderForm(props: Partial<Parameters<typeof FormScreen>[0]> = {}) {
+  return render(
+    <FormScreen title="Profil" subtitle="Adınız selamlamada görünür." {...props}>
+      <AppText>İçerik</AppText>
+    </FormScreen>,
+  );
+}
+
+// Form ekranları da ScreenHeader gibi: geri düğmesi başlıkla aynı satırda (önce tek başına
+// başlığın üstündeydi). Geri düğmesi geçmiş olmasa da görünür; o zaman "fallback"e döner.
+// Kayıt ekranında düğme hiç çıkmıyordu: router.canGoBack() çizim sırasında eski değer veriyordu.
+describe('FormScreen başlığı', () => {
+  beforeEach(() => {
+    mockHistory.canGoBack = true;
+    const { router } = jest.requireMock('expo-router');
+    router.back.mockClear();
+    router.replace.mockClear();
+  });
+
+  it('geri düğmesi ve başlık aynı satırdadır', async () => {
+    await renderForm();
+    const back = screen.getByRole('button', { name: 'Geri' });
+    const title = screen.getByRole('header', { name: 'Profil' });
+    let row = back.parent;
+    while (row && !StyleSheet.flatten(row.props.style)?.flexDirection) row = row.parent;
+    expect(StyleSheet.flatten(row?.props.style).flexDirection).toBe('row');
+    expect(screen.getByText('Profil', { exact: true })).toBe(title);
+    expect(row?.findByProps({ accessibilityRole: 'header' })).toBeTruthy();
+  });
+
+  it('geçmiş varsa geri döner', async () => {
+    await renderForm({ fallback: '/hos-geldiniz' });
+    await fireEvent.press(screen.getByRole('button', { name: 'Geri' }));
+    const { router } = jest.requireMock('expo-router');
+    expect(router.back).toHaveBeenCalled();
+  });
+
+  it('geçmiş yoksa da geri düğmesi görünür ve verilen ekrana döner', async () => {
+    mockHistory.canGoBack = false;
+    await renderForm({ fallback: '/hos-geldiniz' });
+    await fireEvent.press(screen.getByRole('button', { name: 'Geri' }));
+    const { router } = jest.requireMock('expo-router');
+    expect(router.replace).toHaveBeenCalledWith('/hos-geldiniz');
+  });
+
+  it('canGoBack kapalıysa geri düğmesi yoktur', async () => {
+    await renderForm({ canGoBack: false });
+    expect(screen.queryByRole('button', { name: 'Geri' })).toBeNull();
+    expect(screen.getByRole('header', { name: 'Profil' })).toBeTruthy();
+  });
+});
