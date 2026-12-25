@@ -14,8 +14,8 @@ import { useFormSubmit } from '@/hooks/useFormSubmit';
 import type { UserRole } from '@/models';
 
 /**
- * Ayarlar > Kullanım biçimi: rolü değiştirir. Kaydedilince kök düzen yeni rolün
- * ana ekranını açar (örneğin Standart'tan Sade'ye geçince Sade ana ekran).
+ * Ayarlar > Kullanım biçimi: rolü değiştirir. Kaydedilince Ayarlar'a dönülür ve kısa bir onay
+ * görünür; ana ekran yeni role göre değişir (örneğin Standart'tan Sade'ye geçince Sade ana ekran).
  */
 export default function UsageModeScreen() {
   const insets = useSafeAreaInsets();
@@ -28,7 +28,9 @@ export default function UsageModeScreen() {
       router.back();
       return;
     }
-    await submit(() => updateRole(role));
+    const saved = await submit(() => updateRole(role));
+    // Ayarlar'a dönülür; orada kısa bir onay bandı görünür.
+    if (saved) router.navigate({ pathname: '/ayarlar', params: { kaydedildi: 'kullanim-bicimi' } });
   };
 
   return (

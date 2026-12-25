@@ -1,5 +1,5 @@
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { type ComponentProps, type ReactNode, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,7 @@ import { Card } from '@/components/card';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { ProfileCard } from '@/components/profile-card';
 import { ROLE_OPTIONS } from '@/components/role-option';
+import { SavedNotice } from '@/components/saved-notice';
 import { ScreenHeader } from '@/components/screen-header';
 import { SettingsRow } from '@/components/settings-row';
 import { TestNotificationButton } from '@/components/test-notification-button';
@@ -182,6 +183,14 @@ function LogoutDialog({ visible, onClose }: { visible: boolean; onClose: () => v
   );
 }
 
+/** Kullanım biçimi kaydedilip dönülünce kısa onay. */
+function UsageModeSaved() {
+  const { profile } = useAuth();
+  const { kaydedildi } = useLocalSearchParams<{ kaydedildi?: string }>();
+  if (kaydedildi !== 'kullanim-bicimi' || !profile) return null;
+  return <SavedNotice title={`Kullanım biçimi kaydedildi: ${ROLE_OPTIONS[profile.role].label}`} />;
+}
+
 /** Ayarlar - Hesap (Stitch 19) ve Çıkış onayı (Stitch 20). */
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
@@ -197,6 +206,7 @@ export default function SettingsScreen() {
       />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.five }]}>
+        <UsageModeSaved />
         <ProfileCard
           name={profile?.name}
           email={session?.user.email}
