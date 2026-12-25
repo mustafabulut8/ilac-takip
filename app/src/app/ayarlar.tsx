@@ -183,6 +183,19 @@ function LogoutDialog({ visible, onClose }: { visible: boolean; onClose: () => v
   );
 }
 
+/** Doktor için rapor (ilaçlarını kendisi tutan roller). */
+function ReportGroup() {
+  return (
+    <Group title="Rapor">
+      <SettingsRow
+        icon="document"
+        label="Doktor için rapor"
+        onPress={() => router.push('/rapor')}
+      />
+    </Group>
+  );
+}
+
 /** Kullanım biçimi kaydedilip dönülünce kısa onay. */
 function UsageModeSaved() {
   const { profile } = useAuth();
@@ -215,15 +228,7 @@ export default function SettingsScreen() {
 
         <AccountGroup />
         {ownsMedications && <HealthDataGroup />}
-        {ownsMedications && (
-          <Group title="Rapor">
-            <SettingsRow
-              icon="document"
-              label="Doktor için rapor"
-              onPress={() => router.push('/rapor')}
-            />
-          </Group>
-        )}
+        {ownsMedications && <ReportGroup />}
         <AppGroup />
         <Group title="Gizlilik">
           <SettingsRow
