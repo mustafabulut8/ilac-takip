@@ -1,0 +1,82 @@
+# Ayarlar ve alt ekranları (ROL: sade / standart / aile). Ana ekrandan başlar, oraya döner.
+appId: com.mustafabulut.ilactakip
+---
+- scrollUntilVisible:
+    element: 'Ayarlar'
+    direction: UP
+- tapOn: 'Ayarlar'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-ayarlar-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Hesabımı sil'
+    direction: DOWN
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-ayarlar-alt-${MAESTRO_BOYUT}
+- tapOn: 'Hesabımı sil'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-hesabi-sil-${MAESTRO_BOYUT}
+- runFlow: geri.yaml
+- scrollUntilVisible:
+    element: 'Bildirimler, .*'
+    direction: UP
+- tapOn: 'Bildirimler, .*'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-bildirim-ayarlari-${MAESTRO_BOYUT}
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-bildirim-ayarlari-orta-${MAESTRO_BOYUT}
+- scroll
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-bildirim-ayarlari-alt-${MAESTRO_BOYUT}
+- runFlow: geri.yaml
+# Büyük yazıda "Doktor için rapor" ekranın altında kalır; Sade'de yoktur.
+- scrollUntilVisible:
+    element: 'Doktor için rapor'
+    direction: DOWN
+    timeout: 8000
+    optional: true
+- runFlow:
+    when:
+      visible: 'Doktor için rapor'
+    commands:
+      - tapOn: 'Doktor için rapor'
+      - waitForAnimationToEnd
+      - takeScreenshot: ekran-${ROL}-doktor-raporu-${MAESTRO_BOYUT}
+      - runFlow: geri.yaml
+- scrollUntilVisible:
+    element: 'Kullanım biçimi, .*'
+    direction: UP
+- tapOn: 'Kullanım biçimi, .*'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-kullanim-bicimi-${MAESTRO_BOYUT}
+- runFlow: geri.yaml
+- tapOn: 'Profili düzenle'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-profil-${MAESTRO_BOYUT}
+- runFlow: geri.yaml
+- runFlow:
+    when:
+      visible: 'Sağlık verisi rızası.*'
+    commands:
+      # Rıza verilmişse satır geri alma onayını açar: yalnızca "Vazgeç"e basılır.
+      - tapOn: 'Sağlık verisi rızası.*'
+      - extendedWaitUntil:
+          visible: 'Vazgeç'
+          timeout: 10000
+      - waitForAnimationToEnd
+      - takeScreenshot: ekran-${ROL}-riza-geri-alma-onayi-${MAESTRO_BOYUT}
+      - tapOn: 'Vazgeç'
+      - tapOn: 'Ailemi bağla'
+      - waitForAnimationToEnd
+      - takeScreenshot: ekran-${ROL}-ailemi-bagla-${MAESTRO_BOYUT}
+      - runFlow: geri.yaml
+- runFlow:
+    when:
+      visible: 'Yakınımı bağla'
+    commands:
+      - tapOn: 'Yakınımı bağla'
+      - waitForAnimationToEnd
+      - takeScreenshot: ekran-${ROL}-yakinimi-bagla-${MAESTRO_BOYUT}
+      - runFlow: geri.yaml
+- runFlow: geri.yaml

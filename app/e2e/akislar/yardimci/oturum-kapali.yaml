@@ -1,0 +1,8 @@
+# Oturum açıksa kapatır; hoş geldiniz ekranında biter.
+appId: com.mustafabulut.ilactakip
+---
+- runFlow: ../ortak/ac.yaml
+- runFlow:
+    when:
+      visible: 'Ayarlar'
+    file: ../ortak/cikis.yaml

@@ -1,0 +1,56 @@
+# Bütün ekranlar: Sade hesap (A). Tahliller, Ayarlar ve alt ekranları; hiçbir şey kaydedilmez.
+appId: com.mustafabulut.ilactakip
+name: Ekranlar Sade ${MAESTRO_BOYUT}
+---
+- runFlow: ../ortak/ac.yaml
+- extendedWaitUntil:
+    visible: 'Ayarlar'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ekran-sade-ana-ekran-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Tahlillerim'
+    direction: DOWN
+- waitForAnimationToEnd
+- takeScreenshot: ekran-sade-ana-ekran-alt-${MAESTRO_BOYUT}
+- tapOn: 'Tahlillerim'
+- extendedWaitUntil:
+    visible: 'Hemogram.*'
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: ekran-sade-tahlillerim-${MAESTRO_BOYUT}
+- tapOn: 'Hemogram.*'
+- extendedWaitUntil:
+    visible: 'Tahlili sil'
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: ekran-sade-tahlil-detay-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Tahlili sil'
+    direction: DOWN
+- waitForAnimationToEnd
+- takeScreenshot: ekran-sade-tahlil-detay-alt-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: '1. sayfa, büyüterek aç'
+    direction: UP
+- tapOn: '1. sayfa, büyüterek aç'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-sade-tahlil-sayfa-${MAESTRO_BOYUT}
+- runFlow: geri.yaml
+- scrollUntilVisible:
+    element: 'Bilgileri düzenle'
+    direction: DOWN
+- tapOn: 'Bilgileri düzenle'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-sade-tahlil-duzenle-${MAESTRO_BOYUT}
+- runFlow: geri.yaml
+- runFlow: geri.yaml
+- tapOn: 'Tahlil ekle'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-sade-tahlil-ekle-${MAESTRO_BOYUT}
+- runFlow: geri.yaml
+- runFlow: geri.yaml
+- runFlow:
+    file: ayarlar.yaml
+    env:
+      ROL: sade

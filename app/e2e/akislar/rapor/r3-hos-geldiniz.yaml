@@ -3,4 +3,5 @@ appId: com.mustafabulut.ilactakip
 ---
 - runFlow: ../ortak/ac.yaml
 - assertVisible: "Uygulamayı nasıl kullanacaksınız\\?"
+- waitForAnimationToEnd
 - takeScreenshot: rapor-01-hos-geldiniz

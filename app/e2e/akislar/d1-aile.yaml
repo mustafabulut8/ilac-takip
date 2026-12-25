@@ -4,12 +4,13 @@ name: D1 Aile ekranları ${MAESTRO_BOYUT}
 ---
 - runFlow: ortak/ac.yaml
 - extendedWaitUntil:
-    visible: 'Murat: tahliller'
+    visible: 'Takip ettiğiniz kişi'
     timeout: 30000
 - takeScreenshot: d1-aile-paneli-kisi-karti-${MAESTRO_BOYUT}
 - scrollUntilVisible:
-    element: 'Murat: tahliller'
+    element: 'Murat: tahlilleri yönet'
     direction: DOWN
+- waitForAnimationToEnd
 - takeScreenshot: d1-aile-paneli-kisi-karti-alt-${MAESTRO_BOYUT}
 - tapOn: 'Murat: ilaçları yönet'
 - extendedWaitUntil:
@@ -17,7 +18,7 @@ name: D1 Aile ekranları ${MAESTRO_BOYUT}
     timeout: 20000
 - takeScreenshot: d1-aile-yakin-ilaclari-${MAESTRO_BOYUT}
 - tapOn: 'Geri'
-- tapOn: 'Murat: tahliller'
+- tapOn: 'Murat: tahlilleri yönet'
 - extendedWaitUntil:
     visible: 'Hemogram.*'
     timeout: 20000

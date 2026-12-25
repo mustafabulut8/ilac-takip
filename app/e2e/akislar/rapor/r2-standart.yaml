@@ -1,45 +1,74 @@
-# Rapor görüntüleri 3, 4, 5, 7, 8, 9, 10. Hesap: A, Standart kullanımda.
+# Rapor görüntüleri 3, 4, 5, 7, 8, 9, 10. Hesap: A ("Murat"), Standart kullanımda.
+# Aldım onaylanmaz, sihirbazdan kaydetmeden çıkılır.
 appId: com.mustafabulut.ilactakip
 ---
 - runFlow: ../ortak/ac.yaml
 - extendedWaitUntil:
     visible: 'Tansiyon ilacı.*'
     timeout: 30000
+- waitForAnimationToEnd
 - takeScreenshot: rapor-03-standart-bugun
-# Aldım onay ekranı: sıradaki doz (Kolesterol ilacı 22:00); onaylanmadan kapatılır.
+# Aldım onay ekranı: sıradaki doz (Kolesterol ilacı 23:30).
 - scrollUntilVisible:
     element: 'Kolesterol ilacı, .*'
     direction: DOWN
+    centerElement: true
 - tapOn: 'Kolesterol ilacı, .*'
 - extendedWaitUntil:
-    visible: 'Kolesterol ilacı'
+    visible: '10 dakika sonra hatırlat'
     timeout: 10000
+- waitForAnimationToEnd
 - takeScreenshot: rapor-05-aldim-onay
-- tapOn: 'Kapat|Geri'
+- runFlow: ../ekranlar/geri.yaml
+- tapOn: 'İlaçlarım.*'
 - scrollUntilVisible:
     element: 'İlaç ekle'
     direction: UP
+    centerElement: true
+- swipe:
+    direction: DOWN
 - tapOn: 'İlaç ekle'
+- tapOn: 'Devam.*'
 - tapOn: 'Örn. Tansiyon ilacı'
 - inputText: 'Aspirin'
 - hideKeyboard
+- tapOn: 'Devam.*'
+- tapOn: 'Tablet.*'
+- waitForAnimationToEnd
 - takeScreenshot: rapor-04-ilac-ekleme-sihirbazi
-- tapOn: 'Kapat|Geri'
-- tapOn:
-    text: 'Çık'
-    optional: true
+- repeat:
+    while:
+      visible: 'Adım [0-9]+ / [0-9]+'
+    times: 12
+    commands:
+      - runFlow: ../ekranlar/geri.yaml
 - tapOn: 'Tahlillerim.*'
+- scrollUntilVisible:
+    element: 'Hemogram.*'
+    direction: DOWN
+    centerElement: true
+# Küçük resimler sunucudan iner; birkaç saniye beklenir (Maestro'da bekleme komutu yok).
 - extendedWaitUntil:
-    visible: 'Hemogram.*'
-    timeout: 20000
+    visible: 'bu-metin-yok'
+    timeout: 4000
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: rapor-07-tahlillerim
 - tapOn: 'Bugün.*'
 - tapOn: 'Ayarlar'
+- waitForAnimationToEnd
+# Hesap e-postası görüntüde karartılır (calistir.mjs değil, rapor-karart.mjs).
 - takeScreenshot: rapor-10-ayarlar
 - tapOn: 'Bildirimler, .*'
+- waitForAnimationToEnd
 - takeScreenshot: rapor-08-bildirim-ayarlari
-- tapOn: 'Geri'
+- runFlow: ../ekranlar/geri.yaml
+- scrollUntilVisible:
+    element: 'Doktor için rapor'
+    direction: DOWN
+    centerElement: true
 - tapOn: 'Doktor için rapor'
+- waitForAnimationToEnd
 - takeScreenshot: rapor-09-doktor-raporu
-- tapOn: 'Geri'
-- tapOn: 'Geri'
+- runFlow: ../ekranlar/geri.yaml
+- runFlow: ../ekranlar/geri.yaml

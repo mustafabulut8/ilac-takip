@@ -1,0 +1,9 @@
+# Bir önceki ekrana döner: üstteki "Geri" ya da "Kapat"; "Çıkılsın mı?" sorulursa "Çık".
+appId: com.mustafabulut.ilactakip
+---
+- tapOn:
+    text: 'Geri|Kapat'
+    index: 0
+- tapOn:
+    text: 'Çık'
+    optional: true

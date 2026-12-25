@@ -58,6 +58,7 @@ Numaralar eski numaralarla aynıdır: "N. karar", ADR-0NN demektir. Yeni karar e
 | ADR-045 | Bildirim tercihleri: uyarı türü ve ilaç başına ayar                 | Kabul edildi                                                 |
 | ADR-046 | Büyük yazıda kelime ortadan bölünmez                                | Kabul edildi                                                 |
 | ADR-047 | Kod dondurması: yapay zekâ ile ilaç bilgisi gelecek çalışma         | Kabul edildi (gelecek çalışma)                               |
+| ADR-048 | Arayüz metni yazım kuralı ve tek ad                                 | Kabul edildi                                                 |
 
 ## ADR-001: iOS Push Notifications yetkisi kaldırıldı
 
@@ -1258,3 +1259,29 @@ A seçildi (7 Aralık 2026).
 
 - Yapay zekâ ile ilaç bilgisi gelecek çalışmadır. ADR-028'deki ilkeler (yalnızca talimattan alıntı, bulamazsa "bulunamadı", kullanıcı onayı olmadan kayıt yok, tıbbi yorum yok) o çalışmaya da uygulanır. Düğme geri geldiğinde, ilaç kartına bu kurala uyan bir ekranla birlikte eklenir.
 - Claude API anahtarının uygulamaya girmeyeceği kuralı (`config.ts`) yerinde kalır.
+
+## ADR-048: Arayüz metni yazım kuralı ve tek ad
+
+**Tarih:** 25 Aralık 2026 · **Durum:** Kabul edildi.
+
+### Bağlam
+
+- Metinler farklı zamanlarda yazıldı. Bazı başlıklar her kelimesi büyük harfle ("Aydınlatma Metni"), Ayarlar'ın bölüm adları tamamen büyük harfle ("SAĞLIK VERİSİ VE AİLE") yazılmıştı. Büyük harfli metin yaşlı kullanıcı için daha zor okunur.
+- Tırnaklar karışıktı ("Paylaş", 'Atlandı', “Ailemi bağla”). Kimi başlıklar noktayla bitiyor, kimi tam cümle noktasız kalıyordu.
+- Aynı şey farklı adlarla geçiyordu: Aile panelindeki "Tahliller" düğmesi "Murat tahlilleri" ekranını açıyordu; "Rapor oluştur" düğmesi "Doktor için rapor" ile aynı ekrandı; "Yakınımı bağla" düğmesi "Kodla bağlan" başlıklı ekranı açıyordu.
+
+### Karar
+
+- **Cümle düzeni:** Yalnız ilk harf büyük. Özel adlar, KVKK ve PDF gibi kısaltmalar, ay ve gün adları ile cümle içinde anılan ekran adları (Ayarlar, Bugün, İlaçlarım…) büyük harfle başlar.
+- **Nokta:** Düğme ve başlıkta nokta yok; tam cümlede nokta (ya da soru, ünlem) var.
+- **Tırnak ve biçim:** Tırnak “ ”; saat 08:30; kişi adına gelen ek kesmeyle (Murat'ın).
+- **Tek ad:** "Tahlilleri yönet" ("İlaçları yönet" ile koşut), "Doktor için rapor", "Yakınımı bağla", "Aydınlatma metni".
+- **Kilit:** `src/test-utils/ui-copy.ts` kullanıcıya görünen metinleri TypeScript derleyicisiyle kaynaktan çıkarır. Bunlar JSX metni, `label` ve `title` gibi özellikler, uyarı pencereleri, hata iletileri, bildirim, e-posta ve PDF şablonlarıdır. `src/__tests__/ui-copy.test.ts` her metni `test-utils/copy-style.ts`'teki kurala, düğme ve başlıkları da tek ad listesine göre denetler; `app.json` izin metinlerini de tarar. Günlük iletileri ve geliştirici hataları taranmaz.
+- **Tablo:** `docs/arayuz-metinleri.md`, bütün metinlerin tek tablosudur ve `npm run metinler` ile üretilir.
+
+### Sonuçlar
+
+- Yeni bir metin kurala uymazsa `npm run kontrol` başarısız olur. Yeni bir özel ad ya da kısaltma `copy-style.ts`'teki listeye eklenir.
+- Kural, kullanıcının girdiği metinleri (ilaç adı, tahlil başlığı) denetlemez.
+- Bir metnin düğme mi cümle mi olduğu yerinden çıkarılır (`label`, `title` → düğme/başlık; `message`, `body`, `userMessage`, `Alert.alert` iletisi → cümle). `detail` ve `subtitle` gibi ara türlerde yalnızca büyük harf, tırnak, saat ve ek kuralı uygulanır.
+

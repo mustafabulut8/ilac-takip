@@ -50,6 +50,7 @@ function screenshotsIn(dir) {
 }
 
 const SHOTS = join(ROOT, 'docs/ekran-goruntuleri');
+const FOLDERS = { 'rapor-': 'rapor', 'ekran-': 'tum-ekranlar' };
 const logs = mkdtempSync(join(tmpdir(), 'maestro-'));
 const device = process.env.E2E_DEVICE ? ['--device', process.env.E2E_DEVICE] : [];
 let status = 1;
@@ -72,8 +73,9 @@ try {
   status = result.status ?? 1;
   for (const file of screenshotsIn(logs)) {
     const name = file.split('/').pop();
-    // "rapor-" ile başlayan görüntüler rapor setine (docs/ekran-goruntuleri/rapor/) gider.
-    const target = name.startsWith('rapor-') ? join(SHOTS, 'rapor', name) : join(SHOTS, name);
+    // Ön eke göre alt klasör: "rapor-" → rapor/, "ekran-" → tum-ekranlar/, diğerleri kökte.
+    const folder = Object.entries(FOLDERS).find(([prefix]) => name.startsWith(prefix))?.[1];
+    const target = folder ? join(SHOTS, folder, name) : join(SHOTS, name);
     mkdirSync(dirname(target), { recursive: true });
     copyFileSync(file, target);
     console.log(`Ekran görüntüsü: ${target.slice(ROOT.length + 1)}`);

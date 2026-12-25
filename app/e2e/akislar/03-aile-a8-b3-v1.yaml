@@ -11,7 +11,7 @@ name: Aile paneli A8, B3 ve v1.0 ilaç kartı
     timeout: 60000
 - takeScreenshot: b3-aile-paneli-uyari
 # A8
-- tapOn: 'Test Sade: tahliller'
+- tapOn: 'Test Sade: tahlilleri yönet'
 - tapOn: 'Hemogram.*'
 - scrollUntilVisible:
     element: 'Tahlili sil'

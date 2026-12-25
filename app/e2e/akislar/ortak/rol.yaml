@@ -1,4 +1,6 @@
 # Ayarlar > Kullanım biçimi'nden rolü değiştirir: env ROL ("Sade kullanım" veya "Standart kullanım").
+# Kaydedince ekran Kullanım biçimi'nde kalıyor (bulgu, 25 Aralık); kayıt bitince uygulama yeniden
+# açılır ve yeni ana ekrandan devam edilir.
 appId: com.mustafabulut.ilactakip
 ---
 - tapOn: 'Ayarlar'
@@ -6,10 +8,6 @@ appId: com.mustafabulut.ilactakip
 - tapOn: '${ROL}, .*'
 - tapOn: 'Kaydet'
 - extendedWaitUntil:
-    visible: 'Ayarlar'
+    notVisible: 'Kaydediliyor…'
     timeout: 20000
-- runFlow:
-    when:
-      visible: 'Geri'
-    commands:
-      - tapOn: 'Geri'
+- runFlow: ac.yaml

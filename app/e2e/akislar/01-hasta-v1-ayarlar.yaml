@@ -24,7 +24,7 @@ name: v1.0 Ayarlar ve KVKK
     element: 'Aydınlatma metni'
     direction: UP
 - tapOn: 'Aydınlatma metni'
-- assertVisible: 'Aydınlatma Metni'
+- assertVisible: 'Aydınlatma metni'
 - assertNotVisible: 'Taslak'
 - takeScreenshot: v1-kvkk-taslak-yok
 - tapOn: 'Geri'

@@ -1,0 +1,55 @@
+# Bütün ekranlar: oturum kapalıyken (hoş geldiniz, kayıt, giriş, şifre, aydınlatma metni).
+appId: com.mustafabulut.ilactakip
+name: Ekranlar oturumsuz ${MAESTRO_BOYUT}
+---
+- runFlow: ../ortak/ac.yaml
+- assertVisible: 'Uygulamayı nasıl kullanacaksınız\?'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-oturumsuz-hos-geldiniz-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Zaten hesabım var Giriş yap'
+    direction: DOWN
+- waitForAnimationToEnd
+- takeScreenshot: ekran-oturumsuz-hos-geldiniz-alt-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Sade kullanım.*'
+    direction: UP
+- tapOn: 'Sade kullanım.*'
+- scrollUntilVisible:
+    element: 'Devam'
+    direction: DOWN
+- tapOn: 'Devam'
+- extendedWaitUntil:
+    visible: 'Hesap oluştur'
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: ekran-oturumsuz-kayit-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'KVKK aydınlatma metni'
+    direction: DOWN
+- waitForAnimationToEnd
+- takeScreenshot: ekran-oturumsuz-kayit-alt-${MAESTRO_BOYUT}
+- tapOn: 'KVKK aydınlatma metni'
+- extendedWaitUntil:
+    visible: 'Aydınlatma metni'
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: ekran-oturumsuz-aydinlatma-metni-${MAESTRO_BOYUT}
+- runFlow: geri.yaml
+# Kayıt ekranında üstte geri düğmesi yok; giriş ekranına alttaki bağlantıyla geçilir.
+- scrollUntilVisible:
+    element: '.*Giriş yap'
+    direction: DOWN
+- tapOn:
+    text: '.*Giriş yap'
+    index: -1
+- extendedWaitUntil:
+    visible: 'Tekrar hoş geldiniz'
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: ekran-oturumsuz-giris-${MAESTRO_BOYUT}
+- tapOn: 'Şifremi unuttum'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-oturumsuz-sifremi-unuttum-${MAESTRO_BOYUT}
+# Uygulama yeniden açılınca hoş geldiniz ekranından başlar.
+- stopApp

@@ -1,0 +1,50 @@
+# İlaç ekleme sihirbazının bütün adımları (ROL). Kaydetmeden çıkar.
+appId: com.mustafabulut.ilactakip
+---
+- extendedWaitUntil:
+    visible: 'Devam.*'
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-sihirbaz-1-fotograf-${MAESTRO_BOYUT}
+- tapOn: 'Devam.*'
+- tapOn: 'Örn. Tansiyon ilacı'
+- inputText: 'Aspirin'
+- hideKeyboard
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-sihirbaz-2-ad-${MAESTRO_BOYUT}
+- tapOn: 'Devam.*'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-sihirbaz-3-sekil-${MAESTRO_BOYUT}
+- tapOn: 'Tablet.*'
+- tapOn: 'Devam.*'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-sihirbaz-4-doz-${MAESTRO_BOYUT}
+- tapOn: 'Devam.*'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-sihirbaz-5-siklik-${MAESTRO_BOYUT}
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-sihirbaz-5-siklik-alt-${MAESTRO_BOYUT}
+- tapOn: 'Devam.*'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-sihirbaz-6-saatler-${MAESTRO_BOYUT}
+- tapOn: 'Günde 2 kez.*'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-sihirbaz-6-saatler-secili-${MAESTRO_BOYUT}
+- tapOn: 'Devam.*'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-sihirbaz-7-ac-tok-${MAESTRO_BOYUT}
+- tapOn: 'Fark etmez.*'
+- tapOn: 'Devam.*'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-sihirbaz-8-stok-${MAESTRO_BOYUT}
+- tapOn: 'Devam.*'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-${ROL}-sihirbaz-9-ozet-${MAESTRO_BOYUT}
+# Adım göstergesi ("Adım 9 / 9") kayboluncaya kadar geri; ilk adımda "Çık".
+- repeat:
+    while:
+      visible: 'Adım [0-9]+ / [0-9]+'
+    times: 12
+    commands:
+      - runFlow: geri.yaml

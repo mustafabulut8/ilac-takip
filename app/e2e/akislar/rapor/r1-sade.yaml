@@ -3,6 +3,7 @@ appId: com.mustafabulut.ilactakip
 ---
 - runFlow: ../ortak/ac.yaml
 - extendedWaitUntil:
-    visible: 'Kolesterol ilacı'
+    visible: 'Tansiyon ilacı'
     timeout: 30000
+- waitForAnimationToEnd
 - takeScreenshot: rapor-02-sade-ana-ekran

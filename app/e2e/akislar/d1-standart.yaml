@@ -10,6 +10,7 @@ name: D1 Standart ekranları ${MAESTRO_BOYUT}
     element: 'Tansiyon ilacı.*'
     direction: DOWN
     centerElement: true
+- waitForAnimationToEnd
 - takeScreenshot: d1-standart-bugun-doz-karti-${MAESTRO_BOYUT}
 - tapOn: 'İlaçlarım.*'
 - extendedWaitUntil:
@@ -27,10 +28,14 @@ name: D1 Standart ekranları ${MAESTRO_BOYUT}
 - scrollUntilVisible:
     element: 'Hesabımı sil'
     direction: DOWN
+- waitForAnimationToEnd
 - takeScreenshot: d1-standart-ayarlar-alt-${MAESTRO_BOYUT}
 - scrollUntilVisible:
     element: 'Bildirimler, .*'
     direction: UP
+    # Başlığın arkasında kalan satır görünür sayılır; ortaya getirilmezse dokunuş başlığa gider.
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: 'Bildirimler, .*'
 - takeScreenshot: d1-standart-bildirim-ayarlari-${MAESTRO_BOYUT}
 - tapOn: 'Geri'

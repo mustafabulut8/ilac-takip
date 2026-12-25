@@ -1,0 +1,74 @@
+# Bütün ekranlar: Standart (A). Bugün, Aldım, İlaçlarım, sihirbaz, düzenleme, Geçmiş, Tahlillerim,
+# Ayarlar. Sihirbazdan kaydetmeden çıkılır; Aldım onaylanmaz.
+appId: com.mustafabulut.ilactakip
+name: Ekranlar Standart ${MAESTRO_BOYUT}
+---
+- runFlow: ../ortak/ac.yaml
+- extendedWaitUntil:
+    visible: 'Günün ilerlemesi.*|Bugün [0-9]+ / [0-9]+.*'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ekran-standart-bugun-${MAESTRO_BOYUT}
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: ekran-standart-bugun-orta-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Kolesterol ilacı, .*'
+    direction: DOWN
+- waitForAnimationToEnd
+- takeScreenshot: ekran-standart-bugun-alt-${MAESTRO_BOYUT}
+- tapOn: 'Kolesterol ilacı, .*'
+- extendedWaitUntil:
+    visible: '10 dakika sonra hatırlat'
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: ekran-standart-aldim-${MAESTRO_BOYUT}
+- runFlow: geri.yaml
+- tapOn: 'İlaçlarım.*'
+- extendedWaitUntil:
+    visible: 'Tansiyon ilacı: düzenle'
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: ekran-standart-ilaclarim-${MAESTRO_BOYUT}
+- scroll
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: ekran-standart-ilaclarim-alt-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Tansiyon ilacı: düzenle'
+    direction: UP
+- tapOn: 'Tansiyon ilacı: düzenle'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-standart-ilac-duzenle-ozet-${MAESTRO_BOYUT}
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: ekran-standart-ilac-duzenle-ozet-alt-${MAESTRO_BOYUT}
+- runFlow: geri.yaml
+- scrollUntilVisible:
+    element: 'İlaç ekle'
+    direction: UP
+    centerElement: true
+- swipe:
+    direction: DOWN
+- tapOn: 'İlaç ekle'
+- runFlow:
+    file: sihirbaz.yaml
+    env:
+      ROL: standart
+- tapOn: 'Geçmiş.*'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-standart-gecmis-${MAESTRO_BOYUT}
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: ekran-standart-gecmis-alt-${MAESTRO_BOYUT}
+- tapOn: 'Tahlillerim.*'
+- extendedWaitUntil:
+    visible: 'Hemogram.*'
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: ekran-standart-tahlillerim-${MAESTRO_BOYUT}
+- tapOn: 'Bugün.*'
+- runFlow:
+    file: ayarlar.yaml
+    env:
+      ROL: standart

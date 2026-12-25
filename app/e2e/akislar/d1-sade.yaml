@@ -4,12 +4,13 @@ name: D1 Sade ekranları ${MAESTRO_BOYUT}
 ---
 - runFlow: ortak/ac.yaml
 - extendedWaitUntil:
-    visible: 'Kolesterol ilacı'
+    visible: 'Sıradaki ilacınız|Bugün.*'
     timeout: 20000
 - takeScreenshot: d1-sade-doz-karti-${MAESTRO_BOYUT}
 - scrollUntilVisible:
     element: 'Tahlillerim'
     direction: DOWN
+- waitForAnimationToEnd
 - takeScreenshot: d1-sade-ana-ekran-alt-${MAESTRO_BOYUT}
 - tapOn: 'Tahlillerim'
 - extendedWaitUntil:
@@ -20,20 +21,27 @@ name: D1 Sade ekranları ${MAESTRO_BOYUT}
 - scrollUntilVisible:
     element: 'Ayarlar'
     direction: UP
+- waitForAnimationToEnd
 - tapOn: 'Ayarlar'
 - takeScreenshot: d1-sade-ayarlar-ust-${MAESTRO_BOYUT}
 - scrollUntilVisible:
     element: 'Hesabımı sil'
     direction: DOWN
+- waitForAnimationToEnd
 - takeScreenshot: d1-sade-ayarlar-alt-${MAESTRO_BOYUT}
 - scrollUntilVisible:
     element: 'Bildirimler, .*'
     direction: UP
+    # Başlığın arkasında kalan satır görünür sayılır; ortaya getirilmezse dokunuş başlığa gider.
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: 'Bildirimler, .*'
 - takeScreenshot: d1-sade-bildirim-ayarlari-ust-${MAESTRO_BOYUT}
 - scrollUntilVisible:
     element: 'Hatırlatma istemiyorum, .*'
     direction: DOWN
+    visibilityPercentage: 50
+- waitForAnimationToEnd
 - takeScreenshot: d1-sade-bildirim-ayarlari-alt-${MAESTRO_BOYUT}
 - tapOn: 'Geri'
 - tapOn: 'Geri'

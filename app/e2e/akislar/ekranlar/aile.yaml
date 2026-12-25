@@ -1,0 +1,70 @@
+# Bütün ekranlar: aile hesabı (B). Panel, yakının ilaçları, sihirbaz, rapor, tahliller, Ayarlar.
+appId: com.mustafabulut.ilactakip
+name: Ekranlar aile ${MAESTRO_BOYUT}
+---
+- runFlow: ../ortak/ac.yaml
+- extendedWaitUntil:
+    visible: 'Takip ettiğiniz kişi'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ekran-aile-panel-${MAESTRO_BOYUT}
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: ekran-aile-panel-orta-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Başka bir yakınımı bağla'
+    direction: DOWN
+- waitForAnimationToEnd
+- takeScreenshot: ekran-aile-panel-alt-${MAESTRO_BOYUT}
+- tapOn: 'Başka bir yakınımı bağla'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-aile-yakinimi-bagla-${MAESTRO_BOYUT}
+- runFlow: geri.yaml
+- scrollUntilVisible:
+    element: 'Murat: ilaçları yönet'
+    direction: UP
+- tapOn: 'Murat: ilaçları yönet'
+- extendedWaitUntil:
+    visible: 'Tansiyon ilacı: düzenle'
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: ekran-aile-yakin-ilaclari-${MAESTRO_BOYUT}
+- tapOn: 'Tansiyon ilacı: düzenle'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-aile-yakin-ilac-duzenle-${MAESTRO_BOYUT}
+- runFlow: geri.yaml
+- tapOn: 'Doktor için rapor'
+- waitForAnimationToEnd
+- takeScreenshot: ekran-aile-yakin-doktor-raporu-${MAESTRO_BOYUT}
+- runFlow: geri.yaml
+- tapOn: 'İlaç ekle'
+- runFlow:
+    file: sihirbaz.yaml
+    env:
+      ROL: aile
+# Sihirbazdan çıkınca yakının ilaçlarına dönülmüşse panele geri gidilir.
+- runFlow:
+    when:
+      visible: 'Tansiyon ilacı: düzenle'
+    file: geri.yaml
+- scrollUntilVisible:
+    element: 'Murat: tahlilleri yönet'
+    direction: DOWN
+- tapOn: 'Murat: tahlilleri yönet'
+- extendedWaitUntil:
+    visible: 'Hemogram.*'
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: ekran-aile-yakin-tahlilleri-${MAESTRO_BOYUT}
+- tapOn: 'Hemogram.*'
+- extendedWaitUntil:
+    visible: 'Tahlili sil'
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: ekran-aile-yakin-tahlil-detay-${MAESTRO_BOYUT}
+- runFlow: geri.yaml
+- runFlow: geri.yaml
+- runFlow:
+    file: ayarlar.yaml
+    env:
+      ROL: aile

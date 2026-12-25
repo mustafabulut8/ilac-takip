@@ -1,12 +1,16 @@
 // Rapor ekran görüntüleri için gerçekçi örnek veri (e2e/README.md).
 //   node e2e/rapor-verisi.mjs kur      → hasta "Murat" (A), aile "Mustafa" (B), dört ilaç, bir haftalık
 //                                        doz geçmişi (bugün biri kaçırılmış), iki tahlil
+//   node e2e/rapor-verisi.mjs cihaz <manifest.json>
+//                                     → aynı alınmış dozları hastanın telefonuna (AsyncStorage) yazar;
+//                                        telefon kendi dozlarını sunucudan çekmez. Uygulama kapalı olmalı.
 //   node e2e/rapor-verisi.mjs temizle  → hepsini siler; adları, rolü, rızayı, bağlantıyı ve aile
 //                                        e-posta tercihini önceki hâline getirir
 // Yalnızca .env.test'teki test hesapları kullanılır. Kaçırılan doz için sunucu görevi e-posta
 // göndermesin diye aile üyesinin e-posta tercihi kurulumda kapatılır, temizlikte geri gelir.
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { APP, check, hasConsent, signIn } from './ortak.mjs';
 
@@ -58,7 +62,7 @@ const MEDICATIONS = [
     form: 'tablet',
     unit: 'adet',
     meal_timing: 'any',
-    times: ['22:00'],
+    times: ['23:30'],
     stock: 28,
     missed: [],
   },
@@ -171,6 +175,10 @@ async function prepareAccounts(a, b, state) {
 /** İlaçlar ve bir haftalık alınmış dozlar. */
 async function addMedications(a) {
   const now = new Date().toISOString();
+  // Bir hafta önce eklenmiş gibi: uygulama, eklendiği günden önceki dozları göstermez
+  // ("Yarın başlıyor"); geçmiş dozların görünmesi için kayıt tarihi geçmişte olmalı.
+  const added = daysAgo(HISTORY_DAYS);
+  added.setHours(7, 0, 0, 0);
   for (const medication of MEDICATIONS) {
     const { missed: _missed, ...row } = medication;
     check(
@@ -187,7 +195,7 @@ async function addMedications(a) {
         marked_low: false,
         photo_path: null,
         deleted_at: null,
-        created_at: now,
+        created_at: added.toISOString(),
         updated_at: now,
       }),
       `${medication.name} yazılamadı`,
@@ -209,10 +217,11 @@ async function addMedications(a) {
 }
 
 /** Örnek tahlil görselleriyle iki tahlil. */
-async function addLabs(a) {
+async function addLabs(a, labIds) {
   const now = new Date().toISOString();
   for (const lab of LABS) {
-    const folder = `${a.id}/${lab.id}`;
+    const id = labIds[lab.id];
+    const folder = `${a.id}/${id}`;
     const image = readFileSync(join(SAMPLES, `${lab.file}.jpg`));
     const thumb = readFileSync(join(SAMPLES, `${lab.file}-k.jpg`));
     for (const [name, bytes] of [
@@ -228,7 +237,7 @@ async function addLabs(a) {
     }
     check(
       await a.db.from('lab_results').upsert({
-        id: lab.id,
+        id,
         owner_id: a.id,
         title: lab.title,
         kinds: lab.kinds,
@@ -254,6 +263,30 @@ async function addLabs(a) {
   }
 }
 
+/** Önceki testlerden kalan, görülmemiş panel uyarıları görüntüye girmesin: geçici olarak görüldü. */
+async function hideOldAlerts(b) {
+  const rows = check(
+    await b.db
+      .from('alert_deliveries')
+      .select('id')
+      .eq('caregiver_id', b.id)
+      .eq('channel', 'panel')
+      .is('seen_at', null),
+    'eski uyarılar',
+  );
+  const ids = rows.map((row) => row.id);
+  if (ids.length > 0) {
+    check(
+      await b.db
+        .from('alert_deliveries')
+        .update({ seen_at: new Date().toISOString() })
+        .in('id', ids),
+      'eski uyarılar gizlenemedi',
+    );
+  }
+  return ids;
+}
+
 async function setUp() {
   if (existsSync(STATE))
     throw new Error('Önceki kurulum temizlenmemiş: önce "temizle" çalıştırın.');
@@ -262,9 +295,15 @@ async function setUp() {
   const state = await previousState(a, b);
   // Önce kayıt: kurulum yarıda kalsa da "temizle" neyin geri alınacağını bilir.
   writeFileSync(STATE, JSON.stringify(state, null, 2));
+  state.hiddenAlerts = await hideOldAlerts(b);
+  writeFileSync(STATE, JSON.stringify(state, null, 2));
   await prepareAccounts(a, b, state);
   await addMedications(a);
-  await addLabs(a);
+  // Silinen tahlil sunucuda geri gelmez: her kurulum yeni kimlik kullanır, kimlikler kayda yazılır.
+  const run = Date.now().toString(36);
+  state.labIds = Object.fromEntries(LABS.map((lab) => [lab.id, `${lab.id}-${run}`]));
+  writeFileSync(STATE, JSON.stringify(state, null, 2));
+  await addLabs(a, state.labIds);
   console.log(
     `Kuruldu: hasta "${PATIENT_NAME}", aile "${CAREGIVER_NAME}", ${MEDICATIONS.length} ilaç, ${LABS.length} tahlil.`,
   );
@@ -283,15 +322,15 @@ async function tearDown() {
     await a.db.from('medications').update({ deleted_at: now, updated_at: now }).in('id', medIds),
     'ilaçlar silinemedi',
   );
-  for (const lab of LABS) {
+  for (const id of Object.values(state.labIds ?? {})) {
     check(
-      await a.db.from('lab_results').update({ deleted_at: now, updated_at: now }).eq('id', lab.id),
+      await a.db.from('lab_results').update({ deleted_at: now, updated_at: now }).eq('id', id),
       'tahlil silinemedi',
     );
     check(
       await a.db.storage
         .from('lab-files')
-        .remove([`${a.id}/${lab.id}/s1.jpg`, `${a.id}/${lab.id}/s1-k.jpg`]),
+        .remove([`${a.id}/${id}/s1.jpg`, `${a.id}/${id}/s1-k.jpg`]),
       'tahlil dosyaları silinemedi',
     );
   }
@@ -311,6 +350,12 @@ async function tearDown() {
         )
         .is('seen_at', null),
       'uyarılar görüldü yapılamadı',
+    );
+  }
+  if (state.hiddenAlerts?.length) {
+    check(
+      await b.db.from('alert_deliveries').update({ seen_at: null }).in('id', state.hiddenAlerts),
+      'eski uyarılar geri getirilemedi',
     );
   }
   if (state.hadLink) {
@@ -345,10 +390,37 @@ async function tearDown() {
   console.log('Temizlendi: örnek veri silindi, hesapların önceki durumu geri getirildi.');
 }
 
+/** Hastanın telefonundaki `u:<kimlik>:doseLogs` anahtarına alınmış dozları yazar. */
+async function writeDeviceDoses(manifestPath) {
+  if (!manifestPath || !existsSync(manifestPath)) throw new Error('manifest.json yolu gerekli.');
+  const a = await signIn('A');
+  const key = `u:${a.id}:doseLogs`;
+  const logs = MEDICATIONS.flatMap((medication) =>
+    takenDoses(medication).map((dose) => ({
+      id: `${medication.id}_${dose.date}_${dose.time}`,
+      medicationId: medication.id,
+      date: dose.date,
+      time: dose.time,
+      takenAt: dose.takenAt,
+    })),
+  );
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  const value = JSON.stringify(logs);
+  if (manifest[key] === null) {
+    // Büyük değerler ayrı dosyadadır (adı anahtarın MD5'i).
+    writeFileSync(join(dirname(manifestPath), createHash('md5').update(key).digest('hex')), value);
+  } else {
+    manifest[key] = value;
+    writeFileSync(manifestPath, JSON.stringify(manifest));
+  }
+  console.log(`Telefona ${logs.length} alınmış doz yazıldı.`);
+}
+
 const command = process.argv[2];
 if (command === 'kur') await setUp();
 else if (command === 'temizle') await tearDown();
+else if (command === 'cihaz') await writeDeviceDoses(process.argv[3]);
 else {
-  console.error('Kullanım: node e2e/rapor-verisi.mjs kur|temizle');
+  console.error('Kullanım: node e2e/rapor-verisi.mjs kur|cihaz <manifest.json>|temizle');
   process.exit(1);
 }
