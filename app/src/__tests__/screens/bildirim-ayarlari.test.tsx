@@ -218,4 +218,10 @@ describe('Bildirim ayarları (aile)', () => {
     await fireEvent.press(screen.getByRole('radio', { name: /^Kapalı/ }));
     await waitFor(() => expect(mockEmail.setEnabled).toHaveBeenCalledWith(false));
   });
+
+  it('"Kapalı" seçeneği uyarının nerede kaldığını açıkça söyler: aile panelinde', async () => {
+    await render(<NotificationSettingsScreen />);
+    expect(screen.getByRole('radio', { name: /^Kapalı/ })).toBeTruthy();
+    expect(screen.getByText('Yalnızca aile panelinde')).toBeTruthy();
+  });
 });
