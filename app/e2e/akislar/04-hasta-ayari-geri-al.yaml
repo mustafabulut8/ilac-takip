@@ -1,0 +1,21 @@
+# B3 temizliği: hastanın uyarı ayarı eski hâline (Sesli uyarı) döner. Hesap: A (Sade).
+appId: com.mustafabulut.ilactakip
+name: B3 ayarı geri al
+---
+- runFlow: ortak/hasta-giris.yaml
+- tapOn: 'Ayarlar'
+- tapOn: 'Bildirimler, .*'
+- tapOn: 'Sesli uyarı, .*'
+- runFlow:
+    file: ortak/secili.yaml
+    env:
+      SECENEK: 'Sesli uyarı'
+- scrollUntilVisible:
+    element: 'Hatırlatma istemiyorum, .*'
+    direction: DOWN
+- runFlow:
+    file: ortak/secili-degil.yaml
+    env:
+      SECENEK: 'Hatırlatma istemiyorum'
+- tapOn: 'Geri'
+- tapOn: 'Geri'

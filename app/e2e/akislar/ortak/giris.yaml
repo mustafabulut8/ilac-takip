@@ -1,0 +1,39 @@
+# Oturum yoksa verilen test hesabıyla giriş yapar: env EMAIL, PASSWORD (calistir.mjs verir).
+appId: com.mustafabulut.ilactakip
+---
+- runFlow:
+    when:
+      notVisible: 'Ayarlar'
+    commands:
+      - tapOn: 'Zaten hesabım var Giriş yap'
+      - tapOn: 'ornek@mail.com'
+      - inputText: ${EMAIL}
+      - tapOn:
+          text: 'Şifreniz'
+      - inputText: ${PASSWORD}
+      - hideKeyboard
+      - tapOn:
+          text: 'Giriş yap'
+          index: 0
+      # iOS parolayı kaydetmeyi sorar: test parolası Anahtar Zinciri'ne yazılmaz.
+      - extendedWaitUntil:
+          visible: 'Sonra|Ayarlar|Kabul ediyorum'
+          timeout: 30000
+      - tapOn:
+          text: 'Sonra'
+          optional: true
+      # Yeni telefonda rıza durumu sorulur; test hesabının rızası zaten vardır.
+      - runFlow:
+          when:
+            visible: "İlaç bilgileriniz hesabınızda saklansın mı\\?"
+          commands:
+            - scrollUntilVisible:
+                element: 'Kabul ediyorum'
+                direction: DOWN
+            - tapOn: 'Kabul ediyorum'
+      - tapOn:
+          text: 'İzin Ver|Allow'
+          optional: true
+      - extendedWaitUntil:
+          visible: 'Ayarlar'
+          timeout: 30000

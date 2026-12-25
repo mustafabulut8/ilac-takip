@@ -1,0 +1,59 @@
+# B3: Sade hesapta "Hatırlatma istemiyorum" seçilince ortada büyük onay penceresi açılır,
+# "Vazgeç" ayarı değiştirmez, onaylayınca ayar değişir. Hesap: A (Sade). Ayar 04'te geri alınır.
+appId: com.mustafabulut.ilactakip
+name: B3 hatırlatma kapatma onayı
+---
+- runFlow: ortak/hasta-giris.yaml
+- tapOn: 'Ayarlar'
+- tapOn: 'Bildirimler, .*'
+- extendedWaitUntil:
+    visible: 'Sesli uyarı, .*'
+    timeout: 10000
+# Yeni telefonda Sade'nin varsayılanı sesli uyarıdır (ADR-045).
+- runFlow:
+    file: ortak/secili.yaml
+    env:
+      SECENEK: 'Sesli uyarı'
+- takeScreenshot: b3-bildirimler-once
+- scrollUntilVisible:
+    element: 'Hatırlatma istemiyorum, .*'
+    direction: DOWN
+- runFlow:
+    file: ortak/secili-degil.yaml
+    env:
+      SECENEK: 'Hatırlatma istemiyorum'
+- tapOn: 'Hatırlatma istemiyorum, .*'
+- assertVisible: "Hatırlatmalar kapatılsın mı\\?"
+- assertVisible: 'İlaç vaktinde uyarı almazsınız. Kaçırılan dozlar yine ailenize bildirilir.'
+- assertVisible: 'Evet, hatırlatmaları kapat'
+- assertVisible: 'Vazgeç'
+- takeScreenshot: b3-onay-penceresi
+- tapOn: 'Vazgeç'
+- assertNotVisible: "Hatırlatmalar kapatılsın mı\\?"
+- runFlow:
+    file: ortak/secili-degil.yaml
+    env:
+      SECENEK: 'Hatırlatma istemiyorum'
+- scrollUntilVisible:
+    element: 'Sesli uyarı, .*'
+    direction: UP
+- runFlow:
+    file: ortak/secili.yaml
+    env:
+      SECENEK: 'Sesli uyarı'
+- takeScreenshot: b3-vazgec-sonrasi-ayar-ayni
+- scrollUntilVisible:
+    element: 'Hatırlatma istemiyorum, .*'
+    direction: DOWN
+- tapOn: 'Hatırlatma istemiyorum, .*'
+- tapOn: 'Evet, hatırlatmaları kapat'
+- assertNotVisible: "Hatırlatmalar kapatılsın mı\\?"
+- runFlow:
+    file: ortak/secili.yaml
+    env:
+      SECENEK: 'Hatırlatma istemiyorum'
+- takeScreenshot: b3-onay-sonrasi-hatirlatma-kapali
+- tapOn: 'Geri'
+- tapOn: 'Geri'
+# Çıkış, kuyruktaki değişikliği (telefon durumu) sunucuya gönderir.
+- runFlow: ortak/cikis.yaml

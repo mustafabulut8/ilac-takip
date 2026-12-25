@@ -1,0 +1,6 @@
+# SECENEK ile başlayan seçenek kartı seçili mi? Maestro iOS'ta `checked` özelliğini okumaz;
+# durum öğenin değerindedir ("radio button, checked").
+appId: com.mustafabulut.ilactakip
+---
+- copyTextFrom: '${SECENEK}, .*'
+- assertTrue: ${maestro.copiedText == 'radio button, checked'}

@@ -1,0 +1,39 @@
+# D1: Sade ekranlarının görüntüsü (yazı boyu BOYUT: normal / en-buyuk). Hesap: A (Sade), oturum açık.
+appId: com.mustafabulut.ilactakip
+name: D1 Sade ekranları ${MAESTRO_BOYUT}
+---
+- runFlow: ortak/ac.yaml
+- extendedWaitUntil:
+    visible: 'Kolesterol ilacı'
+    timeout: 20000
+- takeScreenshot: d1-sade-doz-karti-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Tahlillerim'
+    direction: DOWN
+- takeScreenshot: d1-sade-ana-ekran-alt-${MAESTRO_BOYUT}
+- tapOn: 'Tahlillerim'
+- extendedWaitUntil:
+    visible: 'Hemogram.*'
+    timeout: 20000
+- takeScreenshot: d1-sade-tahlillerim-${MAESTRO_BOYUT}
+- tapOn: 'Geri'
+- scrollUntilVisible:
+    element: 'Ayarlar'
+    direction: UP
+- tapOn: 'Ayarlar'
+- takeScreenshot: d1-sade-ayarlar-ust-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Hesabımı sil'
+    direction: DOWN
+- takeScreenshot: d1-sade-ayarlar-alt-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Bildirimler, .*'
+    direction: UP
+- tapOn: 'Bildirimler, .*'
+- takeScreenshot: d1-sade-bildirim-ayarlari-ust-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Hatırlatma istemiyorum, .*'
+    direction: DOWN
+- takeScreenshot: d1-sade-bildirim-ayarlari-alt-${MAESTRO_BOYUT}
+- tapOn: 'Geri'
+- tapOn: 'Geri'

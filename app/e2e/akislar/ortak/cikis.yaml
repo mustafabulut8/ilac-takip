@@ -1,0 +1,12 @@
+# Oturumu kapatır (Ayarlar > Çıkış yap). Telefondaki veri silinmez (ADR-027).
+appId: com.mustafabulut.ilactakip
+---
+- tapOn: 'Ayarlar'
+- scrollUntilVisible:
+    element: 'Çıkış yap'
+    direction: DOWN
+- tapOn: 'Çıkış yap'
+- tapOn: 'Evet, çıkış yap|Yine de çıkış yap'
+- extendedWaitUntil:
+    visible: "Uygulamayı nasıl kullanacaksınız\\?"
+    timeout: 30000

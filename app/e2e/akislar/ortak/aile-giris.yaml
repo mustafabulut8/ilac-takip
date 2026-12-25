@@ -1,0 +1,9 @@
+# Aile test hesabıyla (B) giriş.
+appId: com.mustafabulut.ilactakip
+---
+- runFlow: ac.yaml
+- runFlow:
+    file: giris.yaml
+    env:
+      EMAIL: ${MAESTRO_B_EMAIL}
+      PASSWORD: ${MAESTRO_B_PASSWORD}

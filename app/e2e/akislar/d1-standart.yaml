@@ -1,0 +1,37 @@
+# D1: Standart ekranları (BOYUT: normal / en-buyuk). Hesap: A, Standart kullanıma geçirilmiş.
+appId: com.mustafabulut.ilactakip
+name: D1 Standart ekranları ${MAESTRO_BOYUT}
+---
+- runFlow: ortak/ac.yaml
+- extendedWaitUntil:
+    visible: 'Tansiyon ilacı.*'
+    timeout: 20000
+- scrollUntilVisible:
+    element: 'Tansiyon ilacı.*'
+    direction: DOWN
+    centerElement: true
+- takeScreenshot: d1-standart-bugun-doz-karti-${MAESTRO_BOYUT}
+- tapOn: 'İlaçlarım.*'
+- extendedWaitUntil:
+    visible: 'Tansiyon ilacı: düzenle'
+    timeout: 20000
+- takeScreenshot: d1-standart-ilaclarim-${MAESTRO_BOYUT}
+- tapOn: 'Tahlillerim.*'
+- extendedWaitUntil:
+    visible: 'Hemogram.*'
+    timeout: 20000
+- takeScreenshot: d1-standart-tahlillerim-${MAESTRO_BOYUT}
+- tapOn: 'Bugün.*'
+- tapOn: 'Ayarlar'
+- takeScreenshot: d1-standart-ayarlar-ust-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Hesabımı sil'
+    direction: DOWN
+- takeScreenshot: d1-standart-ayarlar-alt-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Bildirimler, .*'
+    direction: UP
+- tapOn: 'Bildirimler, .*'
+- takeScreenshot: d1-standart-bildirim-ayarlari-${MAESTRO_BOYUT}
+- tapOn: 'Geri'
+- tapOn: 'Geri'

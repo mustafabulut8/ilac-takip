@@ -1,0 +1,9 @@
+# Hasta test hesabıyla (A, Sade) giriş.
+appId: com.mustafabulut.ilactakip
+---
+- runFlow: ac.yaml
+- runFlow:
+    file: giris.yaml
+    env:
+      EMAIL: ${MAESTRO_A_EMAIL}
+      PASSWORD: ${MAESTRO_A_PASSWORD}

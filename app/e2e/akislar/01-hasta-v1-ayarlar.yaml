@@ -1,0 +1,32 @@
+# v1.0 (ADR-047): Ayarlar'daki bilgi pencereleri ve KVKK'da "Taslak" etiketi yok. Hesap: A (Sade).
+appId: com.mustafabulut.ilactakip
+name: v1.0 Ayarlar ve KVKK
+---
+- runFlow: ortak/hasta-giris.yaml
+- tapOn: 'Ayarlar'
+- tapOn: 'Yazı boyutu, Telefon ayarına uyar'
+- assertVisible: 'Yazı boyutu telefonun ayarlarından değiştirilir. Uygulama bu ayara 1,6 kata kadar uyar.'
+- assertVisible: 'Tamam'
+- assertNotVisible: 'Vazgeç'
+- takeScreenshot: v1-yazi-boyutu-penceresi
+- tapOn: 'Tamam'
+- assertNotVisible: 'Tamam'
+- scrollUntilVisible:
+    element: 'Uygulama hakkında, Sürüm .*'
+    direction: DOWN
+- tapOn: 'Uygulama hakkında, Sürüm .*'
+- assertVisible: "(?s)İlaç Takip ve Aile Bilgilendirme Sistemi.*Sürüm 1\\.0\\.0.*Geliştirici: Mustafa Bulut"
+- assertNotVisible: 'Vazgeç'
+- takeScreenshot: v1-uygulama-hakkinda-penceresi
+- tapOn: 'Tamam'
+- assertNotVisible: 'Tamam'
+- scrollUntilVisible:
+    element: 'Aydınlatma metni'
+    direction: UP
+- tapOn: 'Aydınlatma metni'
+- assertVisible: 'Aydınlatma Metni'
+- assertNotVisible: 'Taslak'
+- takeScreenshot: v1-kvkk-taslak-yok
+- tapOn: 'Geri'
+- tapOn: 'Geri'
+- assertVisible: 'Ayarlar'

@@ -1,0 +1,4 @@
+appId: com.mustafabulut.ilactakip
+---
+- runFlow: ../ortak/ac.yaml
+- runFlow: ../ortak/cikis.yaml

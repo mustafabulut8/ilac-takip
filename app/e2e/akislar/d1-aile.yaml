@@ -1,0 +1,28 @@
+# D1: Aile ekranları (BOYUT: normal / en-buyuk). Hesap: B (aile), oturum açık.
+appId: com.mustafabulut.ilactakip
+name: D1 Aile ekranları ${MAESTRO_BOYUT}
+---
+- runFlow: ortak/ac.yaml
+- extendedWaitUntil:
+    visible: 'Murat: tahliller'
+    timeout: 30000
+- takeScreenshot: d1-aile-paneli-kisi-karti-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Murat: tahliller'
+    direction: DOWN
+- takeScreenshot: d1-aile-paneli-kisi-karti-alt-${MAESTRO_BOYUT}
+- tapOn: 'Murat: ilaçları yönet'
+- extendedWaitUntil:
+    visible: 'Tansiyon ilacı: düzenle'
+    timeout: 20000
+- takeScreenshot: d1-aile-yakin-ilaclari-${MAESTRO_BOYUT}
+- tapOn: 'Geri'
+- tapOn: 'Murat: tahliller'
+- extendedWaitUntil:
+    visible: 'Hemogram.*'
+    timeout: 20000
+- takeScreenshot: d1-aile-yakin-tahlilleri-${MAESTRO_BOYUT}
+- tapOn: 'Geri'
+- tapOn: 'Ayarlar'
+- takeScreenshot: d1-aile-ayarlar-${MAESTRO_BOYUT}
+- tapOn: 'Geri'

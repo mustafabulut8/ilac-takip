@@ -1,0 +1,8 @@
+# Hastayı (A) Standart kullanıma geçirir (D1 için; rol-sade.yaml geri alır).
+appId: com.mustafabulut.ilactakip
+---
+- runFlow: ../ortak/ac.yaml
+- runFlow:
+    file: ../ortak/rol.yaml
+    env:
+      ROL: 'Standart kullanım'

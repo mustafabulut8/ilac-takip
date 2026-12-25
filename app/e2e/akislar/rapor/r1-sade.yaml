@@ -1,0 +1,8 @@
+# Rapor görüntüsü 2: Sade ana ekran. Hesap: A ("Murat", Sade), oturum açık. Veri: rapor-verisi.mjs.
+appId: com.mustafabulut.ilactakip
+---
+- runFlow: ../ortak/ac.yaml
+- extendedWaitUntil:
+    visible: 'Kolesterol ilacı'
+    timeout: 30000
+- takeScreenshot: rapor-02-sade-ana-ekran

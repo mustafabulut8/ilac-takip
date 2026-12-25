@@ -8,3 +8,5 @@ package-lock.json
 expo-env.d.ts
 assets
 .test-logs
+.e2e-durum.json
+.rapor-durum.json

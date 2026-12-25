@@ -1,0 +1,35 @@
+# Aile hesabı (B):
+#  B3: hasta hatırlatmaları kapatınca Aile Paneli'nde adıyla uyarı çıkar.
+#  A8: hastanın eklediği tahlili silerken onayda "Bu tahlili <ad> ekledi" yazar (silinmez, Vazgeç).
+#  v1.0: ilaç kartında "İlaç bilgisi" düğmesi yoktur.
+appId: com.mustafabulut.ilactakip
+name: Aile paneli A8, B3 ve v1.0 ilaç kartı
+---
+- runFlow: ortak/aile-giris.yaml
+- extendedWaitUntil:
+    visible: 'Test Sade ilaç hatırlatmalarını kapattı. Kaçırılan dozları size yine bildiririz.'
+    timeout: 60000
+- takeScreenshot: b3-aile-paneli-uyari
+# A8
+- tapOn: 'Test Sade: tahliller'
+- tapOn: 'Hemogram.*'
+- scrollUntilVisible:
+    element: 'Tahlili sil'
+    direction: DOWN
+- tapOn: 'Tahlili sil'
+- assertVisible: "Bu tahlili Test Sade ekledi. Silinsin mi\\?"
+- takeScreenshot: a8-silme-onayi-ekleyen-adi
+- tapOn: 'Vazgeç'
+- assertNotVisible: "Bu tahlili Test Sade ekledi. Silinsin mi\\?"
+- tapOn: 'Geri'
+- assertVisible: 'Hemogram.*'
+- tapOn: 'Geri'
+# v1.0
+- tapOn: 'Test Sade: ilaçları yönet'
+- assertVisible: 'Metformin: düzenle'
+- assertVisible: 'Metformin: sil'
+- assertNotVisible: 'İlaç bilgisi'
+- assertNotVisible: '.*ilaç bilgisi.*'
+- takeScreenshot: v1-ilac-karti-ilac-bilgisi-yok
+- tapOn: 'Geri'
+- runFlow: ortak/cikis.yaml

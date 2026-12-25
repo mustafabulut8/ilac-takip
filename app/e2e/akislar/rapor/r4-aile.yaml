@@ -1,0 +1,8 @@
+# Rapor görüntüsü 6: Aile Paneli. Hesap: B ("Mustafa"), oturum açık.
+appId: com.mustafabulut.ilactakip
+---
+- runFlow: ../ortak/ac.yaml
+- extendedWaitUntil:
+    visible: 'Murat: tahliller'
+    timeout: 30000
+- takeScreenshot: rapor-06-aile-paneli

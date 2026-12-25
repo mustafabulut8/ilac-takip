@@ -1,0 +1,15 @@
+# Ayarlar > Kullanım biçimi'nden rolü değiştirir: env ROL ("Sade kullanım" veya "Standart kullanım").
+appId: com.mustafabulut.ilactakip
+---
+- tapOn: 'Ayarlar'
+- tapOn: 'Kullanım biçimi, .*'
+- tapOn: '${ROL}, .*'
+- tapOn: 'Kaydet'
+- extendedWaitUntil:
+    visible: 'Ayarlar'
+    timeout: 20000
+- runFlow:
+    when:
+      visible: 'Geri'
+    commands:
+      - tapOn: 'Geri'

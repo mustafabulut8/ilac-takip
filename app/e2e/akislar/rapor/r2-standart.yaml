@@ -1,0 +1,45 @@
+# Rapor görüntüleri 3, 4, 5, 7, 8, 9, 10. Hesap: A, Standart kullanımda.
+appId: com.mustafabulut.ilactakip
+---
+- runFlow: ../ortak/ac.yaml
+- extendedWaitUntil:
+    visible: 'Tansiyon ilacı.*'
+    timeout: 30000
+- takeScreenshot: rapor-03-standart-bugun
+# Aldım onay ekranı: sıradaki doz (Kolesterol ilacı 22:00); onaylanmadan kapatılır.
+- scrollUntilVisible:
+    element: 'Kolesterol ilacı, .*'
+    direction: DOWN
+- tapOn: 'Kolesterol ilacı, .*'
+- extendedWaitUntil:
+    visible: 'Kolesterol ilacı'
+    timeout: 10000
+- takeScreenshot: rapor-05-aldim-onay
+- tapOn: 'Kapat|Geri'
+- scrollUntilVisible:
+    element: 'İlaç ekle'
+    direction: UP
+- tapOn: 'İlaç ekle'
+- tapOn: 'Örn. Tansiyon ilacı'
+- inputText: 'Aspirin'
+- hideKeyboard
+- takeScreenshot: rapor-04-ilac-ekleme-sihirbazi
+- tapOn: 'Kapat|Geri'
+- tapOn:
+    text: 'Çık'
+    optional: true
+- tapOn: 'Tahlillerim.*'
+- extendedWaitUntil:
+    visible: 'Hemogram.*'
+    timeout: 20000
+- takeScreenshot: rapor-07-tahlillerim
+- tapOn: 'Bugün.*'
+- tapOn: 'Ayarlar'
+- takeScreenshot: rapor-10-ayarlar
+- tapOn: 'Bildirimler, .*'
+- takeScreenshot: rapor-08-bildirim-ayarlari
+- tapOn: 'Geri'
+- tapOn: 'Doktor için rapor'
+- takeScreenshot: rapor-09-doktor-raporu
+- tapOn: 'Geri'
+- tapOn: 'Geri'

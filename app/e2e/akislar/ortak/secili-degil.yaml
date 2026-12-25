@@ -1,0 +1,5 @@
+# SECENEK ile başlayan seçenek kartı seçili değil mi? (bkz. secili.yaml)
+appId: com.mustafabulut.ilactakip
+---
+- copyTextFrom: '${SECENEK}, .*'
+- assertTrue: ${maestro.copiedText == 'radio button, unchecked'}

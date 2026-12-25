@@ -1,0 +1,48 @@
+# Uygulamayı açar ve geliştirme derlemesini Metro'ya (localhost:8081) bağlar. Geliştirme
+# istemcisi son adresi hatırlar; bağlantı yalnızca uygulama ekranı gelmezse açılır.
+appId: com.mustafabulut.ilactakip
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Reload|Uygulamayı nasıl kullanacaksınız\\?|Ayarlar|http://localhost:8081"
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      notVisible: "Reload|Uygulamayı nasıl kullanacaksınız\\?|Ayarlar"
+    commands:
+      - openLink: 'ilactakip://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081'
+      - tapOn:
+          text: 'Aç'
+          optional: true
+- tapOn:
+    text: 'Continue'
+    optional: true
+- extendedWaitUntil:
+    visible: "Reload|Uygulamayı nasıl kullanacaksınız\\?|Ayarlar"
+    timeout: 90000
+# Geliştirme menüsü açıldıysa kapatılır.
+- runFlow:
+    when:
+      visible: 'Reload'
+    commands:
+      - swipe:
+          direction: DOWN
+- extendedWaitUntil:
+    visible: "Uygulamayı nasıl kullanacaksınız\\?|Ayarlar"
+    timeout: 30000
+# Geliştirme araçlarının yüzen düğmesi uygulamanın Ayarlar düğmesinin üstüne biner ve ekran
+# görüntülerine girer; menüdeki "Tools button" anahtarıyla gizlenir (yalnızca Debug derleme).
+- runFlow:
+    when:
+      visible: 'Gear Shape, Filled'
+    commands:
+      - tapOn: 'Gear Shape, Filled'
+      - scrollUntilVisible:
+          element: 'Tools button'
+          direction: DOWN
+      - tapOn:
+          point: '84%,66%'
+      - tapOn: 'Close'
+- assertNotVisible: 'Gear Shape, Filled'

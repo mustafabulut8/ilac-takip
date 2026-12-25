@@ -1,0 +1,8 @@
+# Hastayı (A) yeniden Sade kullanıma alır.
+appId: com.mustafabulut.ilactakip
+---
+- runFlow: ../ortak/ac.yaml
+- runFlow:
+    file: ../ortak/rol.yaml
+    env:
+      ROL: 'Sade kullanım'

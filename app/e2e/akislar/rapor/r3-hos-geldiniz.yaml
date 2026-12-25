@@ -1,0 +1,6 @@
+# Rapor görüntüsü 1: hoş geldiniz / rol seçimi (oturum kapalı).
+appId: com.mustafabulut.ilactakip
+---
+- runFlow: ../ortak/ac.yaml
+- assertVisible: "Uygulamayı nasıl kullanacaksınız\\?"
+- takeScreenshot: rapor-01-hos-geldiniz
