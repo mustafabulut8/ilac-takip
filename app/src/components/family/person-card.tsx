@@ -1,10 +1,8 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { SIDE_BY_SIDE_MAX_FONT_SCALE } from '@/constants/layout';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import type { FamilyPerson } from '@/hooks/useFamilyDashboard';
-import { useFontScale } from '@/hooks/useFontScale';
 import { doseTimingLabel, type Dose, type UserRole } from '@/models';
 import { initialsOf, reminderOffWarningOf, reminderWarningOf } from '@/utils/family';
 
@@ -98,13 +96,11 @@ function Progress({ taken, total }: { taken: number; total: number }) {
 }
 
 /**
- * "İlaç ekle" tam genişlikte; altında “İlaçları yönet” ve “Tahlilleri yönet” yan yana. Yazı çok
- * büyükse ikisi de alt alta geçer; böylece hiçbir kelime ortadan bölünmez (D1).
+ * Üç düğme alt alta, tam genişlikte: “İlaçları yönet” ile “Tahlilleri yönet” yan yana varsayılan
+ * boyda bile tek satıra sığmaz (text-fit testi); alt altayken en büyük boyda da tek satırdır (D1).
  */
 function PersonActions({ person, online }: { person: FamilyPerson; online: boolean }) {
   const params = { kisiId: person.link.personId, ad: person.link.name };
-  const sideBySide = useFontScale() <= SIDE_BY_SIDE_MAX_FONT_SCALE;
-  const itemStyle = sideBySide ? styles.flex : undefined;
   return (
     <View style={styles.actions}>
       <PrimaryButton
@@ -114,20 +110,16 @@ function PersonActions({ person, online }: { person: FamilyPerson; online: boole
         accessibilityLabel={`${person.link.name} için ilaç ekle`}
         onPress={() => router.push({ pathname: '/yakin/[kisiId]/ilac-ekle', params })}
       />
-      <View
-        testID="kisi-ikincil-dugmeler"
-        style={[styles.secondary, { flexDirection: sideBySide ? 'row' : 'column' }]}>
+      <View testID="kisi-ikincil-dugmeler" style={styles.secondary}>
         <SecondaryButton
           label="İlaçları yönet"
           accessibilityLabel={`${person.link.name}: ilaçları yönet`}
           onPress={() => router.push({ pathname: '/yakin/[kisiId]', params })}
-          style={itemStyle}
         />
         <SecondaryButton
           label="Tahlilleri yönet"
           accessibilityLabel={`${person.link.name}: tahlilleri yönet`}
           onPress={() => router.push({ pathname: '/yakin/[kisiId]/tahliller', params })}
-          style={itemStyle}
         />
       </View>
     </View>
@@ -243,5 +235,5 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   actions: { gap: Spacing.three },
-  secondary: { gap: Spacing.three },
+  secondary: { flexDirection: 'column', gap: Spacing.three },
 });
