@@ -4,6 +4,16 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ## [Yayımlanmadı]
 
+## [v1.0.2], 26 Aralık 2026
+
+- Aile bildirim ayarında e-posta kapalı seçeneği: “Yalnızca panelde” yerine “Yalnızca aile panelinde”.
+- Hesap oluştur ekranında geri düğmesi var; rol seçimine döner.
+- Form başlıkları en büyük yazıda diğer ekran başlıkları gibi en çok 1,4 kat büyür.
+- Kullanım biçimi kaydedilince ekran kapanır, Ayarlar'a dönülür ve “Kullanım biçimi kaydedildi: …” onayı 5 saniye görünür.
+- Form ekranlarında (Giriş, Hesap oluştur, Şifremi unuttum, Profil, Tahlil ekle ve düzenle) geri düğmesi başlıkla aynı satırda, diğer ekranlardaki gibi.
+- En büyük yazı boyunda yazı kutuları da en çok 1,6 kat büyür (v1.0.1'deki düzeltme telefonda doğrulandı).
+- README, arayüz tasarımı (39 ekran), kalite raporu (RLS testleri) ve ilerleme belgesi güncellendi.
+
 ## [v1.0.1], 26 Aralık 2026
 
 ### Metin düzeni (`fix/metin-duzeni`, ADR-048)

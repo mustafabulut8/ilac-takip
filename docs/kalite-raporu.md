@@ -241,7 +241,29 @@ Her hata için önce başarısız test (`test: … (kırmızı)`), sonra düzelt
 | `profiles` | Oturumlu kullanıcı                      | Satır ekleyemez, silemez                                      | Kural ve izin yok; RLS açıkken reddedilir                                      |
 | `profiles` | Kayıt tetikleyicisi (`handle_new_user`) | Yeni kullanıcı için satır ekler                               | `security definer`, boş `search_path`; API'den çağrılamaz (`revoke execute`)   |
 
-İlaç ve doz verisi bu aşamada telefonda (AsyncStorage) kalıyor; Supabase'de başka tablo yok.
+Yukarıdaki tablo ilk turdaki `profiles` kurallarıdır. Sonraki parçalarda eklenen tablolar (bağlantılar, rıza, ilaçlar, doz kayıtları, tahliller, aile uyarıları) gerçek Supabase projesine karşı, `.env.test` test hesaplarıyla çalışan RLS testleriyle denetlenir.
+
+**RLS testleri (`npm run test:rls`, 26 Aralık 2026): 76 / 76 geçti, 5 dosya.**
+
+| Dosya                      | Alan                                                                            |   Test |
+| -------------------------- | ------------------------------------------------------------------------------- | -----: |
+| `rls.test.ts`              | Rıza ve eşleşme                                                                 |      5 |
+| `rls.test.ts`              | Eşleşmeden sonra (yakının verisini görme sınırları)                             |      4 |
+| `rls.test.ts`              | Profil: ad ve saat dilimi                                                       |      3 |
+| `rls.test.ts`              | İlaçlar                                                                         |      4 |
+| `rls.test.ts`              | İlaç sürümleri ve silme                                                         |      4 |
+| `rls.test.ts`              | Doz kayıtları                                                                   |      6 |
+| `rls.test.ts`              | Telefon durumu                                                                  |      2 |
+| `rls.test.ts`              | Fotoğraflar                                                                     |      1 |
+| `rls.test.ts`              | Tahliller (`lab_results`, ADR-041)                                              |     13 |
+| `rls.test.ts`              | Rızanın geri alınması                                                           |      1 |
+| `rls.test.ts`              | Aile uyarıları (`family_alerts`)                                                |      3 |
+| `rls.test.ts`              | Uyarı teslimatları ve bildirim tercihi                                          |      5 |
+| `anon.test.ts`             | Oturumsuz istemci: tablo okuma, 10 RPC, yardımcı fonksiyonlar                   |     12 |
+| `adapters.test.ts`         | Uygulamanın sunucu adaptörleri (eşitleme, davet, panel, foto, tahlil, Realtime) |      8 |
+| `account-deletion.test.ts` | Hesap silme (Edge Function `hesabi-sil`)                                        |      4 |
+| `rate-limit.test.ts`       | Davet kodu deneme sınırı                                                        |      1 |
+| **Toplam**                 |                                                                                 | **76** |
 
 **Supabase panelinde elle bakılacaklar:**
 

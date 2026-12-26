@@ -1,111 +1,72 @@
 # Yaşlılar için İlaç Takip ve Aile Bilgilendirme Sistemi
 
-Yaşlı bireylerin ilaçlarını zamanında ve doğru şekilde kullanmasına yardımcı olan, aile üyelerini de ilaç kullanım durumu hakkında bilgilendiren bir mobil uygulama. Bu depo, bitirme projesinin kaynak kodunu ve belgelerini içerir.
+Yaşlı bireylerin ilaçlarını zamanında almasına yardımcı olan ve kaçırılan dozlarda yakınlarını bilgilendiren bir mobil uygulama. Bu depo, bitirme projesinin kaynak kodunu ve belgelerini içerir.
 
-> **Proje durumu:** Sprint 1 geliştirildi: ilaç ekleme, günlük yerel bildirimler ve tam ekran "ALDIM" sayfası. Veriler şimdilik yalnızca cihazda tutulur; aile bilgilendirme ve yapay zekâ özellikleri sonraki sprintlerde gelecek. Kod, modüler ve nesne yönelimli bir yapıya geçirildi; birim testleri ve CI eklendi.
+> **Durum:** v1.0.1 (26 Aralık 2026). Kod dondurulmuştur; yapay zekâ ile ilaç bilgisi gelecek çalışmadır (ADR-047). Değişiklikler için [CHANGELOG.md](CHANGELOG.md), kararlar için [docs/kararlar.md](docs/kararlar.md).
 
-## Planlanan Özellikler
+## Özellikler
 
-- **İlaç yönetimi:** İlaç adı, doz ve kullanım saatlerinin kaydedilmesi
-- **Hatırlatmalar:** İlaç saatlerinde bildirim gönderilmesi
-- **Kullanım takibi:** İlacın alındığının işaretlenmesi ve geçmiş kayıtların tutulması
-- **Aile bilgilendirme:** Atlanan dozlarda aile üyelerine bildirim gönderilmesi
-- **Yapay zekâ desteği:** Kullanım alışkanlıklarının analiz edilmesi ve yapay zekâ destekli yardım sunulması
-- **Yaşlı dostu arayüz:** Büyük yazı tipleri, yüksek kontrast ve sade ekranlar
+- **Üç kullanım biçimi:** Sade (ileri yaş için büyük yazı, tek dokunuşla onay), Standart (ilaçlarını kendisi yöneten kullanıcı) ve Aile (yakınını takip eden kişi).
+- **İlaç yönetimi:** 9 adımlı ekleme sihirbazı, on ilaç şekli (tablet, şurup, damla…), stok takibi ve "bitmek üzere" uyarısı.
+- **Hatırlatmalar:** İlaç saatinde bildirim, 10 dakika erteleme, 30 dakika sonra ikinci hatırlatma, sesli uyarı.
+- **Aile bilgilendirme:** Kodla eşleşme; kaçırılan, çok erken ya da geç alınan dozlar aile panelinde ve isteğe bağlı e-postayla.
+- **Tahliller:** Tahlil sonucunun fotoğrafı saklanır ve yakınla paylaşılır; uygulama sonuçları yorumlamaz.
+- **Doktor için rapor:** Seçilen dönemin dozlarını PDF olarak hazırlar.
+- **Erişilebilirlik:** Gövde yazısı 18pt, düğmeler 56pt, dokunma alanı en az 48pt, kontrast en az 4,5:1; telefonun en büyük yazı boyunda da taşma yok.
+
+| Sade ana ekran                                                              | Aile paneli                                                           | Standart: Bugün                                                    |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| ![Sade ana ekran](docs/ekran-goruntuleri/rapor/rapor-02-sade-ana-ekran.png) | ![Aile paneli](docs/ekran-goruntuleri/rapor/rapor-06-aile-paneli.png) | ![Bugün](docs/ekran-goruntuleri/rapor/rapor-03-standart-bugun.png) |
+
+Bütün rapor görüntüleri `docs/ekran-goruntuleri/rapor/`, normal ve en büyük yazı boyundaki bütün ekranlar `docs/ekran-goruntuleri/tum-ekranlar/` klasöründedir.
 
 ## Teknolojiler
 
-| Alan | Teknoloji |
-| --- | --- |
-| Mobil uygulama | React Native, Expo, TypeScript |
-| Gezinme | Expo Router |
-| Arka uç ve veritabanı | Supabase |
-| Bildirimler | Expo Notifications |
+| Alan                        | Teknoloji                                                 |
+| --------------------------- | --------------------------------------------------------- |
+| Mobil uygulama              | React Native, Expo SDK 58, TypeScript                     |
+| Gezinme                     | Expo Router                                               |
+| Hesap, veritabanı, dosyalar | Supabase (Auth, Postgres ve RLS, Storage, Edge Functions) |
+| Bildirimler                 | Expo Notifications                                        |
+| Test                        | Jest, Testing Library, Deno test, Maestro                 |
 
-## Klasör Yapısı
-
-```text
-ilac-takip/
-├── app/                    # Expo mobil uygulaması
-│   ├── assets/             # Görseller ve simgeler
-│   ├── src/
-│   │   ├── app/            # Ekranlar (Expo Router); ince tutulur
-│   │   ├── components/     # Arayüz bileşenleri ve ErrorBoundary
-│   │   ├── hooks/          # useMedications, useTodayDoses gibi kancalar
-│   │   ├── context/        # Uygulama verisinin React durumu
-│   │   ├── services/       # İş mantığı sınıfları: depolama, ilaç, doz, bildirim, fotoğraf
-│   │   ├── models/         # Tipler ve ilaç formu sınıfları (Tablet, Şurup, Damla, Krem)
-│   │   ├── validation/     # Girdi ve kayıtlı veri doğrulama
-│   │   ├── errors/         # Hata sınıfları
-│   │   ├── utils/          # Saf fonksiyonlar (tarih, saat, JSON) ve logger
-│   │   ├── constants/      # Tema
-│   │   └── config.ts       # Ortam değişkenleri
-│   ├── .env.example        # Ortam değişkeni şablonu
-│   ├── app.json            # Expo yapılandırması
-│   └── package.json
-├── docs/                   # Raporlar, kararlar ve mimari (moduler-yapi.md)
-├── supabase/               # Veritabanı ve sunucu fonksiyonları (ileride)
-├── .github/workflows/      # CI: her push ve PR'da kontrol
-├── .gitignore
-└── README.md
-```
-
-Mimari, OOP ilkeleri ve diyagramlar için [docs/moduler-yapi.md](docs/moduler-yapi.md)'ye bakın.
+Mimari ve katmanlar için [docs/moduler-yapi.md](docs/moduler-yapi.md), kalite ölçümleri için [docs/kalite-raporu.md](docs/kalite-raporu.md).
 
 ## Kurulum
 
-### Gereksinimler
+Gereksinimler: Node.js (LTS) ve npm, Xcode (iOS) veya Android Studio. Uygulama yerel modüller kullandığı için Expo Go yerine geliştirme sürümüyle açılır. Hedef platformlar iOS ve Android'dir.
 
-- [Node.js](https://nodejs.org/) (LTS sürümü) ve npm
-- [Git](https://git-scm.com/)
-- Telefonda test için [Expo Go](https://expo.dev/go) veya bir iOS/Android emülatörü
-
-### Adımlar
-
-1. Depoyu bilgisayarınıza alın ve uygulama klasörüne geçin:
+1. Depoyu alın ve uygulama klasörüne geçin:
 
    ```bash
-   git clone <depo-adresi>
+   git clone https://github.com/mustafabulut8/ilac-takip.git
    cd ilac-takip/app
-   ```
-
-2. Bağımlılıkları yükleyin:
-
-   ```bash
    npm install
    ```
 
-3. Geliştirme sunucusunu başlatın:
+2. `.env.example` dosyasını `.env` adıyla kopyalayıp Supabase adresini ve herkese açık (anon) anahtarı yazın. `.env` asla commit edilmez.
+
+3. Geliştirme sürümünü kurup çalıştırın:
 
    ```bash
-   npx expo start
+   npm run ios       # ya da: npm run android
+   npx expo start --dev-client
    ```
 
-4. Uygulamayı açın:
+Veritabanı şeması `supabase/migrations/` altındadır; `npm run supabase -- db push --remote` ile uygulanır.
 
-   - **Telefon:** Terminaldeki QR kodu Expo Go ile okutun
-   - **iOS simülatörü:** `i` tuşuna basın
-   - **Android emülatörü:** `a` tuşuna basın
+## Testler
 
-## Kontrol ve Testler
-
-Her değişiklikten sonra `app/` klasöründe:
+Bütün komutlar `app/` klasöründe çalışır:
 
 ```bash
-npm run kontrol
+npm run kontrol   # tip, lint, katman kuralları, kullanılmayan kod, Deno testleri, Jest ve kapsam
+npm test          # yalnızca Jest ve kapsam raporu (app/coverage/)
+npm run test:rls  # veritabanı erişim kuralları, gerçek test projesinde (.env.test gerekir)
+npm run metinler  # arayüz metinleri tablosunu (docs/arayuz-metinleri.md) yeniden üretir
 ```
 
-Bu komut sırayla tip kontrolünü (`tsc --noEmit`), ESLint ve Prettier kontrolünü ve testleri çalıştırır. Aynı kontrol GitHub Actions'ta her push ve pull request'te otomatik çalışır.
-
-Yalnızca testler için:
-
-```bash
-npm test             # Jest birim testleri ve kapsam raporu
-npx jest DoseService # tek bir test dosyası
-```
-
-Kapsam raporu `app/coverage/lcov-report/index.html` dosyasında açılabilir. Bildirim, kamera ve titreşim yalnızca gerçek telefonda test edilebilir.
-
-## Ortam Değişkenleri
-
-`app/.env.example` dosyasını `app/.env` adıyla kopyalayın. `.env` asla commit edilmez. Claude API anahtarı uygulamaya hiç girmez; yalnızca Supabase Edge Function'da tutulur.
+- `npm run kontrol` her değişiklikten sonra çalıştırılır; GitHub Actions da her push ve pull request'te çalıştırır.
+- `npm run test:rls` için `.env.test.example` dosyasını `.env.test` adıyla kopyalayıp yalnızca test hesaplarını yazın.
+- Simülatörde ekran testleri Maestro ile çalışır; ayrıntılar [app/e2e/README.md](app/e2e/README.md) dosyasındadır.
+- Bildirim, kamera ve titreşim yalnızca gerçek telefonda denenebilir.

@@ -146,7 +146,25 @@ Alt menüde Bugün, İlaçlarım ve Geçmiş bulunur. Ayarlar profil ikonundan a
 
 ## Ekranlar
 
-Toplam 14 ekran; hepsi tasarlandı. 9-14 numaralı ekranların ayrıntısı aşağıdaki "2. Tur Ekranları" bölümündedir.
+Uygulamada bugün (v1.0.1) **39 ekran** var; listesi aşağıdaki "Koddaki ekranlar" tablosundadır. Ardından gelen "Tasarlanan ekranlar" tablosu Stitch'te tasarlanan 14 ekranı gösterir ve tasarım tarihçesi olarak korunur. 9-14 numaralı ekranların ayrıntısı aşağıdaki "2. Tur Ekranları" bölümündedir.
+
+### Koddaki ekranlar (v1.0.1, 39 ekran)
+
+Her ekran `app/src/app/` altında bir dosyadır (Expo Router). Bütün ekranların normal ve en büyük yazı boyundaki görüntüleri `docs/ekran-goruntuleri/tum-ekranlar/` klasöründedir.
+
+| Bölüm              | Sayı | Ekranlar (dosya)                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------ | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hesap ve başlangıç | 9    | Hoş geldiniz ve rol seçimi (`hos-geldiniz`), Giriş (`giris`), Hesap oluştur (`kayit`), Şifremi unuttum (`sifremi-unuttum`), Aydınlatma metni (`kvkk`), Bildirim izni (`bildirim-izni`), Sağlık verisi rızası (`saglik-verisi-rizasi`), Profil hatası (`profil-hatasi`), Kullanım biçimi (`kullanim-bicimi`)                                                                                                                                     |
+| Sade               | 1    | Sade ana ekran (`sade`)                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Standart sekmeler  | 4    | Bugün (`(tabs)/index`), İlaçlarım (`(tabs)/ilaclarim`), Geçmiş (`(tabs)/gecmis`), Tahlillerim (`(tabs)/tahlillerim`)                                                                                                                                                                                                                                                                                                                            |
+| İlaç ve doz        | 3    | İlaç ekle (`ilac-ekle`), İlacı düzenle (`ilac-duzenle/[id]`), Aldım onayı (`aldim/[id]`)                                                                                                                                                                                                                                                                                                                                                        |
+| Tahliller (hasta)  | 5    | Tahlil listesi (`tahlil/index`, Sade), Tahlil ekle (`tahlil/ekle`), Tahlil (`tahlil/[id]/index`), Bilgileri düzenle (`tahlil/[id]/duzenle`), Sayfa (`tahlil/[id]/sayfa`)                                                                                                                                                                                                                                                                        |
+| Ayarlar            | 6    | Ayarlar (`ayarlar`), Bildirimler (`bildirim-ayarlari`), Profil (`profil`), Doktor için rapor (`rapor`), Ailemi bağla (`ailemi-bagla`), Hesabımı sil (`hesabi-sil`)                                                                                                                                                                                                                                                                              |
+| Aile               | 11   | Aile paneli (`aile`), Yakınımı bağla (`kodla-baglan`), Yakının ilaçları (`yakin/[kisiId]/index`), İlaç ekle ve düzenle (`yakin/[kisiId]/ilac-ekle`, `yakin/[kisiId]/ilac-duzenle/[id]`), Doktor için rapor (`yakin/[kisiId]/rapor`), Tahlilleri yönet (`yakin/[kisiId]/tahliller/index`), Tahlil ekle (`…/tahliller/ekle`), Tahlil (`…/tahliller/[id]/index`), Bilgileri düzenle (`…/tahliller/[id]/duzenle`), Sayfa (`…/tahliller/[id]/sayfa`) |
+
+Tasarımdaki "İlaç bilgisi" (7. ekran) kodlanmadı; yapay zekâ bölümüyle birlikte gelecek çalışmadır (ADR-047).
+
+### Tasarlanan ekranlar (Stitch, 14 ekran)
 
 | #   | Ekran                   | Tasarlanan hâller                  | Durum                         | Tur                  |
 | --- | ----------------------- | ---------------------------------- | ----------------------------- | -------------------- |
