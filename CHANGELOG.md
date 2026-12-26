@@ -4,6 +4,10 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ## [Yayımlanmadı]
 
+## [v1.0.4], 26 Aralık 2026
+
+- Hoş geldiniz ekranı normal yazı boyunda kaydırmadan tek ekrana sığar (iPhone 18 Pro ve iPhone SE). Logo küçüldü ve başlığın yanına geçti, rol kartları sıkılaştı. Yazı boyları ve 48pt dokunma alanları değişmedi. Kısa ekranlarda (iPhone SE) tanıtım cümlesi gösterilmez. En büyük yazıda logo ve başlık alt alta durur, ekran kaydırılır.
+
 ## [v1.0.3], 26 Aralık 2026
 
 - Hoş geldiniz, Hesap oluştur ve Giriş ekranlarında "Zaten hesabım var · Giriş yap" (ve "Hesabınız yok mu? · Hesap oluştur") tek satırlık bağlantısı kaldırıldı. Üstte ortalanmış kısa soru, altında tam genişlikte çerçeveli düğme var. En büyük yazıda satır artık ortadan bölünmüyor.

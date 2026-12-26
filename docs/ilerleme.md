@@ -13,7 +13,8 @@
 - **v1.0.2 (TDD):** Hesap oluştur ekranına geri düğmesi (rol seçimine döner); Kullanım biçimi kaydedilince Ayarlar'a dönüş ve kısa onay; form ekranlarında geri düğmesi başlıkla aynı satırda (`FormScreen`, tarama: geri düğmeli diğer bütün ekranlar `ScreenHeader` kullanıyor); "Yalnızca aile panelinde" metni.
 - **Metro dersi:** Uzun açık kalan Metro'nun dosya izleyicisi değişiklikleri kaçırdı; yazı kutusu düzeltmesi telefona gitmedi ve görüntüler yanılttı. Ekran testinden önce `npx expo start --dev-client --clear`.
 - **v1.0.3 (TDD):** Hoş geldiniz, Hesap oluştur ve Giriş ekranlarındaki tek satırlık "soru · bağlantı" yerine kısa soru ve tam genişlikte çerçeveli düğme. Jest'e `@/assets` eşlemesi eklendi (tsconfig'teki yol; Hoş geldiniz ekranı testte açılabilsin diye).
-- **Etiketler:** `v1.0.1`, `v1.0.2` ve `v1.0.3` (26 Aralık).
+- **v1.0.4 (TDD):** Hoş geldiniz ekranı normal yazıda tek ekrana sığar (iPhone 18 Pro ve iPhone SE simülatöründe görüntüyle doğrulandı). Logo 56pt ve başlığın yanında; büyük yazıda alt alta. Rol kartlarının iç boşlukları azaldı (Kullanım biçimi ekranı da aynı kartları kullanır). 700pt'den kısa ekranda tanıtım cümlesi gizlenir.
+- **Etiketler:** `v1.0.1`, `v1.0.2`, `v1.0.3` ve `v1.0.4` (26 Aralık).
 
 ## Önceki Tamamlananlar (24 Aralık)
 
