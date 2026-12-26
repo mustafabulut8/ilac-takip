@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AlternativeAction } from '@/components/alternative-action';
@@ -14,6 +14,9 @@ import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useFontScale } from '@/hooks/useFontScale';
 import type { UserRole } from '@/models';
 
+/** Bu yükseklikten kısa ekranlar (iPhone SE: 667pt) sıkı düzenle gösterilir. */
+const SHORT_SCREEN_HEIGHT = 700;
+
 /** Hoş geldiniz ve rol seçimi (Stitch 09). Oturum yokken açılan ilk ekran. */
 export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
@@ -21,6 +24,8 @@ export default function WelcomeScreen() {
   // Normal yazıda logo başlığın yanında durur ki ekran kaydırmadan sığsın; büyük yazıda
   // başlık dar sütunda bölünmesin diye alt alta geçer.
   const stacked = useFontScale() > SIDE_BY_SIDE_MAX_FONT_SCALE;
+  // Kısa ekranda (iPhone SE) tanıtım cümlesi gizlenir ki "Giriş yap" kaydırmadan görünsün.
+  const short = useWindowDimensions().height < SHORT_SCREEN_HEIGHT;
 
   return (
     <ScrollView
@@ -42,9 +47,11 @@ export default function WelcomeScreen() {
           <AppText size="heading" weight="bold" accessibilityRole="header">
             İlaç Takip
           </AppText>
-          <AppText center={stacked} color={Colors.textSecondary}>
-            İlaçlarınızı zamanında almanıza yardımcı olur.
-          </AppText>
+          {!short && (
+            <AppText center={stacked} color={Colors.textSecondary}>
+              İlaçlarınızı zamanında almanıza yardımcı olur.
+            </AppText>
+          )}
         </View>
       </View>
 

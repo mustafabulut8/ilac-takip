@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.two + Spacing.one,
     paddingHorizontal: Spacing.two + Spacing.one,
-    paddingVertical: Spacing.two + Spacing.one,
+    paddingVertical: Spacing.two,
     borderRadius: Radius.card,
     borderWidth: 2,
     borderColor: Colors.card,
