@@ -12,7 +12,8 @@
 - **Rapor görüntüleri:** 10 ekran, gerçekçi örnek veriyle (`app/e2e/rapor-verisi.mjs kur|cihaz|temizle`), `docs/ekran-goruntuleri/rapor/`. E-posta adresi görüntülerde karartıldı.
 - **v1.0.2 (TDD):** Hesap oluştur ekranına geri düğmesi (rol seçimine döner); Kullanım biçimi kaydedilince Ayarlar'a dönüş ve kısa onay; form ekranlarında geri düğmesi başlıkla aynı satırda (`FormScreen`, tarama: geri düğmeli diğer bütün ekranlar `ScreenHeader` kullanıyor); "Yalnızca aile panelinde" metni.
 - **Metro dersi:** Uzun açık kalan Metro'nun dosya izleyicisi değişiklikleri kaçırdı; yazı kutusu düzeltmesi telefona gitmedi ve görüntüler yanılttı. Ekran testinden önce `npx expo start --dev-client --clear`.
-- **Etiketler:** `v1.0.1` ve `v1.0.2` (26 Aralık).
+- **v1.0.3 (TDD):** Hoş geldiniz, Hesap oluştur ve Giriş ekranlarındaki tek satırlık "soru · bağlantı" yerine kısa soru ve tam genişlikte çerçeveli düğme. Jest'e `@/assets` eşlemesi eklendi (tsconfig'teki yol; Hoş geldiniz ekranı testte açılabilsin diye).
+- **Etiketler:** `v1.0.1`, `v1.0.2` ve `v1.0.3` (26 Aralık).
 
 ## Önceki Tamamlananlar (24 Aralık)
 
@@ -282,7 +283,7 @@ Dal: `feature/kalite` (`feature/tur2-hesap`'tan açıldı; main'e birleştirilme
 - **İngilizce okumada doz Türkçe:** Doz metni ("1 tablet") girildiği gibi okunur (ADR-039).
 - **Sesli bildirim simülatörde sınırlı:** Simülatör bildirim sesini çalar ama sessiz mod düğmesi ve kilit ekranı davranışı gerçek telefonda denenmeli.
 - **Yarım dağıtım penceresi 6 saat:** Sunucu görevi 6 saatten uzun durursa o süreden eski uyarılar e-postayla gitmez; panelde son 24 saat görünür (ADR-034).
-- **Küçük arayüz kısıtı (v1.0.2'de kalıyor):** En büyük yazıda "Zaten hesabım var · Giriş yap" iki satıra bölünüyor. (Kayıt ekranında geri düğmesi, Kullanım biçimi kaydından sonra Ayarlar'a dönüş ve form ekranlarında başlık satırı v1.0.2'de düzeltildi.)
+- **Küçük arayüz kısıtları giderildi (v1.0.3):** "Zaten hesabım var · Giriş yap" bölünmesi de kaldırıldı; soru ayrı metin, eylem çerçeveli düğme (`AlternativeAction`). v1.0.2'de Kayıt'a geri düğmesi, Kullanım biçimi kaydından sonra Ayarlar'a dönüş ve form başlık satırı düzeltilmişti.
 - **Maestro testleri CI'da yok:** Simülatör ve test hesapları gerektirdiği için elle çalıştırılır (`app/e2e/README.md`); en büyük yazı boyu yalnızca iOS simülatöründe denendi, Android'de denenmedi.
 
 ## Elle Test Listesi

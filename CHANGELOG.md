@@ -4,6 +4,10 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini izle
 
 ## [Yayımlanmadı]
 
+## [v1.0.3], 26 Aralık 2026
+
+- Hoş geldiniz, Hesap oluştur ve Giriş ekranlarında "Zaten hesabım var · Giriş yap" (ve "Hesabınız yok mu? · Hesap oluştur") tek satırlık bağlantısı kaldırıldı. Üstte ortalanmış kısa soru, altında tam genişlikte çerçeveli düğme var. En büyük yazıda satır artık ortadan bölünmüyor.
+
 ## [v1.0.2], 26 Aralık 2026
 
 - Aile bildirim ayarında e-posta kapalı seçeneği: “Yalnızca panelde” yerine “Yalnızca aile panelinde”.
