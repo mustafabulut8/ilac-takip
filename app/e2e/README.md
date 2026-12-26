@@ -11,6 +11,8 @@ iOS simülatöründe, Debug derlemeyle, uygulamayı kullanıcı gibi kullanan ot
 
 ## Çalıştırma
 
+Önce Metro'yu önbelleği temizleyerek başlatın: `npx expo start --dev-client --clear`. Uzun açık kalan Metro'nun dosya izleyicisi değişiklikleri kaçırabilir; telefon eski kodu çalıştırır ve görüntüler yanıltır (26 Aralık'ta yazı kutusu düzeltmesi bu yüzden telefonda görünmedi).
+
 `app/` klasöründen:
 
 ```bash
@@ -19,15 +21,19 @@ E2E_DEVICE=<udid> node e2e/hepsi.mjs         # kontroller + D1 görüntüleri
 node e2e/test-verisi.mjs temizle             # veriyi siler, hesapların önceki durumunu geri getirir
 ```
 
-Rapor görüntüleri (`docs/ekran-goruntuleri/rapor/`) gerçekçi örnek veriyle çekilir: hasta "Murat", aile "Mustafa", dört ilaç ve bir haftalık doz geçmişi (bugün biri kaçırılmış), örnek tahlil görselleriyle (`e2e/ornek/`) iki tahlil. D1 görüntüleri de aynı veriyle yeniden alınır:
+Kesilen bir çalıştırma `E2E_BASLA=<akış>` ile o akıştan sürdürülür (ör. `E2E_BASLA=ekranlar/standart`).
+
+Rapor görüntüleri (`docs/ekran-goruntuleri/rapor/`) ve bütün ekranların görüntüleri (`docs/ekran-goruntuleri/tum-ekranlar/`) gerçekçi örnek veriyle çekilir: hasta "Murat", aile "Mustafa", dört ilaç ve bir haftalık doz geçmişi (bugün biri kaçırılmış), örnek tahlil görselleriyle (`e2e/ornek/`) iki tahlil:
 
 ```bash
 node e2e/rapor-verisi.mjs kur                # adları değiştirir, ilaç, doz ve tahlil ekler
-E2E_DEVICE=<udid> node e2e/hepsi.mjs rapor   # 10 rapor ekranı + v1.0 + D1 görüntüleri
+node e2e/rapor-verisi.mjs cihaz <manifest>   # alınmış dozları hastanın telefonuna yazar (uygulama kapalıyken)
+E2E_DEVICE=<udid> node e2e/hepsi.mjs rapor   # 10 rapor ekranı, normal yazı
+E2E_DEVICE=<udid> node e2e/hepsi.mjs ekranlar  # bütün ekranlar ve D1, normal ve en büyük yazı
 node e2e/rapor-verisi.mjs temizle            # örnek veriyi siler, adları ve ayarları geri getirir
 ```
 
-Kaçırılan doz için sunucu e-posta göndermesin diye kurulum aile hesabının e-posta uyarısını kapatır, temizlik eski hâline getirir. Ayarlar ekranındaki hesap e-postası rapor görüntülerinde karartılır.
+Kaçırılan doz için sunucu e-posta göndermesin diye kurulum aile hesabının e-posta uyarısını kapatır, temizlik eski hâline getirir. Hesap e-postası görüntülerde karartılır (Ayarlar ve aile Bildirimler ekranları).
 
 Tek akış: `E2E_DEVICE=<udid> node e2e/calistir.mjs e2e/akislar/01-hasta-v1-ayarlar.yaml`
 

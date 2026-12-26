@@ -14,14 +14,21 @@ name: Ekranlar Sade ${MAESTRO_BOYUT}
 - waitForAnimationToEnd
 - takeScreenshot: ekran-sade-ana-ekran-alt-${MAESTRO_BOYUT}
 - tapOn: 'Tahlillerim'
+# Büyük yazıda arama ve süzgeçler ilk ekranı doldurur; kart altta kalır. Sayı satırı listenin
+# yüklendiğini gösterir.
 - extendedWaitUntil:
-    visible: 'Hemogram.*'
+    visible: '[0-9]+ tahlil'
     timeout: 20000
 - waitForAnimationToEnd
 - takeScreenshot: ekran-sade-tahlillerim-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Hemogram.*'
+    direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: 'Hemogram.*'
 - extendedWaitUntil:
-    visible: 'Tahlili sil'
+    visible: 'Sayfalar.*'
     timeout: 20000
 - waitForAnimationToEnd
 - takeScreenshot: ekran-sade-tahlil-detay-${MAESTRO_BOYUT}
@@ -45,6 +52,12 @@ name: Ekranlar Sade ${MAESTRO_BOYUT}
 - takeScreenshot: ekran-sade-tahlil-duzenle-${MAESTRO_BOYUT}
 - runFlow: geri.yaml
 - runFlow: geri.yaml
+- scrollUntilVisible:
+    element: 'Tahlil ekle'
+    direction: UP
+    # Başlığın arkasında kalan düğme görünür sayılır; ortaya getirilmezse dokunuş başlığa gider.
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: 'Tahlil ekle'
 - waitForAnimationToEnd
 - takeScreenshot: ekran-sade-tahlil-ekle-${MAESTRO_BOYUT}

@@ -7,7 +7,8 @@ appId: com.mustafabulut.ilactakip
 - tapOn: 'Kullanım biçimi, .*'
 - tapOn: '${ROL}, .*'
 - tapOn: 'Kaydet'
+# Kayıttan sonra Ayarlar'a dönülür ve kısa onay görünür.
 - extendedWaitUntil:
-    notVisible: 'Kaydediliyor…'
+    visible: 'Kullanım biçimi kaydedildi.*'
     timeout: 20000
 - runFlow: ac.yaml

@@ -4,7 +4,7 @@ name: D1 Standart ekranları ${MAESTRO_BOYUT}
 ---
 - runFlow: ortak/ac.yaml
 - extendedWaitUntil:
-    visible: 'Tansiyon ilacı.*'
+    visible: 'Günün ilerlemesi.*|Bugün [0-9]+ / [0-9]+.*'
     timeout: 20000
 - scrollUntilVisible:
     element: 'Tansiyon ilacı.*'
@@ -12,14 +12,14 @@ name: D1 Standart ekranları ${MAESTRO_BOYUT}
     centerElement: true
 - waitForAnimationToEnd
 - takeScreenshot: d1-standart-bugun-doz-karti-${MAESTRO_BOYUT}
-- tapOn: 'İlaçlarım.*'
+- tapOn: 'İlaçlarım(, .*)?'
 - extendedWaitUntil:
     visible: 'Tansiyon ilacı: düzenle'
     timeout: 20000
 - takeScreenshot: d1-standart-ilaclarim-${MAESTRO_BOYUT}
 - tapOn: 'Tahlillerim.*'
 - extendedWaitUntil:
-    visible: 'Hemogram.*'
+    visible: '[0-9]+ tahlil'
     timeout: 20000
 - takeScreenshot: d1-standart-tahlillerim-${MAESTRO_BOYUT}
 - tapOn: 'Bugün.*'

@@ -20,7 +20,7 @@ name: D1 Aile ekranları ${MAESTRO_BOYUT}
 - tapOn: 'Geri'
 - tapOn: 'Murat: tahlilleri yönet'
 - extendedWaitUntil:
-    visible: 'Hemogram.*'
+    visible: '[0-9]+ tahlil'
     timeout: 20000
 - takeScreenshot: d1-aile-yakin-tahlilleri-${MAESTRO_BOYUT}
 - tapOn: 'Geri'

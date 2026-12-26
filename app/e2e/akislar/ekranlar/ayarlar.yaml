@@ -19,6 +19,8 @@ appId: com.mustafabulut.ilactakip
 - scrollUntilVisible:
     element: 'Bildirimler, .*'
     direction: UP
+    # Başlığın arkasında kalan satır görünür sayılır; ortaya getirilmezse dokunuş başlığa gider.
+    centerElement: true
 - tapOn: 'Bildirimler, .*'
 - waitForAnimationToEnd
 - takeScreenshot: ekran-${ROL}-bildirim-ayarlari-${MAESTRO_BOYUT}
@@ -47,11 +49,24 @@ appId: com.mustafabulut.ilactakip
 - scrollUntilVisible:
     element: 'Kullanım biçimi, .*'
     direction: UP
+    # Başlığın arkasında kalan satır görünür sayılır; ortaya getirilmezse dokunuş başlığa gider.
+    centerElement: true
 - tapOn: 'Kullanım biçimi, .*'
 - waitForAnimationToEnd
 - takeScreenshot: ekran-${ROL}-kullanim-bicimi-${MAESTRO_BOYUT}
 - runFlow: geri.yaml
-- tapOn: 'Profili düzenle'
+# Geçiş bitmeden dokunulursa Ayarlar'da kalınır; profil ekranı açılana kadar beklenir.
+- extendedWaitUntil:
+    visible: 'Profili düzenle'
+    timeout: 10000
+- waitForAnimationToEnd
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: 'Profili düzenle'
+      - extendedWaitUntil:
+          visible: 'Adınız selamlamada.*'
+          timeout: 5000
 - waitForAnimationToEnd
 - takeScreenshot: ekran-${ROL}-profil-${MAESTRO_BOYUT}
 - runFlow: geri.yaml

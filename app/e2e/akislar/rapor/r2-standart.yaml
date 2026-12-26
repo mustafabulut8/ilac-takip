@@ -20,7 +20,7 @@ appId: com.mustafabulut.ilactakip
 - waitForAnimationToEnd
 - takeScreenshot: rapor-05-aldim-onay
 - runFlow: ../ekranlar/geri.yaml
-- tapOn: 'İlaçlarım.*'
+- tapOn: 'İlaçlarım(, .*)?'
 - scrollUntilVisible:
     element: 'İlaç ekle'
     direction: UP

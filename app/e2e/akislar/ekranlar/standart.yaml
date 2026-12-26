@@ -24,7 +24,7 @@ name: Ekranlar Standart ${MAESTRO_BOYUT}
 - waitForAnimationToEnd
 - takeScreenshot: ekran-standart-aldim-${MAESTRO_BOYUT}
 - runFlow: geri.yaml
-- tapOn: 'İlaçlarım.*'
+- tapOn: 'İlaçlarım(, .*)?'
 - extendedWaitUntil:
     visible: 'Tansiyon ilacı: düzenle'
     timeout: 20000
@@ -62,8 +62,10 @@ name: Ekranlar Standart ${MAESTRO_BOYUT}
 - waitForAnimationToEnd
 - takeScreenshot: ekran-standart-gecmis-alt-${MAESTRO_BOYUT}
 - tapOn: 'Tahlillerim.*'
+# Büyük yazıda arama ve süzgeçler ilk ekranı doldurur; kart altta kalır. Sayı satırı listenin
+# yüklendiğini gösterir.
 - extendedWaitUntil:
-    visible: 'Hemogram.*'
+    visible: '[0-9]+ tahlil'
     timeout: 20000
 - waitForAnimationToEnd
 - takeScreenshot: ekran-standart-tahlillerim-${MAESTRO_BOYUT}

@@ -51,14 +51,21 @@ name: Ekranlar aile ${MAESTRO_BOYUT}
     element: 'Murat: tahlilleri yönet'
     direction: DOWN
 - tapOn: 'Murat: tahlilleri yönet'
+# Büyük yazıda arama ve süzgeçler ilk ekranı doldurur; kart altta kalır. Sayı satırı listenin
+# yüklendiğini gösterir.
 - extendedWaitUntil:
-    visible: 'Hemogram.*'
+    visible: '[0-9]+ tahlil'
     timeout: 20000
 - waitForAnimationToEnd
 - takeScreenshot: ekran-aile-yakin-tahlilleri-${MAESTRO_BOYUT}
+- scrollUntilVisible:
+    element: 'Hemogram.*'
+    direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: 'Hemogram.*'
 - extendedWaitUntil:
-    visible: 'Tahlili sil'
+    visible: 'Sayfalar.*'
     timeout: 20000
 - waitForAnimationToEnd
 - takeScreenshot: ekran-aile-yakin-tahlil-detay-${MAESTRO_BOYUT}

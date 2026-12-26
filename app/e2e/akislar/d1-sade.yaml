@@ -14,7 +14,7 @@ name: D1 Sade ekranları ${MAESTRO_BOYUT}
 - takeScreenshot: d1-sade-ana-ekran-alt-${MAESTRO_BOYUT}
 - tapOn: 'Tahlillerim'
 - extendedWaitUntil:
-    visible: 'Hemogram.*'
+    visible: '[0-9]+ tahlil'
     timeout: 20000
 - takeScreenshot: d1-sade-tahlillerim-${MAESTRO_BOYUT}
 - tapOn: 'Geri'
