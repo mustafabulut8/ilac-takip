@@ -5,7 +5,7 @@ appId: com.mustafabulut.ilactakip
     when:
       notVisible: 'Ayarlar'
     commands:
-      - tapOn: 'Zaten hesabım var Giriş yap'
+      - tapOn: 'Giriş yap'
       - tapOn: 'ornek@mail.com'
       - inputText: ${EMAIL}
       - tapOn:

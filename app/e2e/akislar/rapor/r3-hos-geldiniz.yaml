@@ -3,5 +3,10 @@ appId: com.mustafabulut.ilactakip
 ---
 - runFlow: ../ortak/ac.yaml
 - assertVisible: "Uygulamayı nasıl kullanacaksınız\\?"
+# Alttaki "Giriş yap" düğmesi kesilmesin diye tam görünene kadar kaydırılır.
+- scrollUntilVisible:
+    element: 'Giriş yap'
+    direction: DOWN
+    visibilityPercentage: 100
 - waitForAnimationToEnd
 - takeScreenshot: rapor-01-hos-geldiniz

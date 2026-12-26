@@ -7,7 +7,7 @@ name: Ekranlar oturumsuz ${MAESTRO_BOYUT}
 - waitForAnimationToEnd
 - takeScreenshot: ekran-oturumsuz-hos-geldiniz-${MAESTRO_BOYUT}
 - scrollUntilVisible:
-    element: 'Zaten hesabım var Giriş yap'
+    element: 'Giriş yap'
     direction: DOWN
 - waitForAnimationToEnd
 - takeScreenshot: ekran-oturumsuz-hos-geldiniz-alt-${MAESTRO_BOYUT}
@@ -36,7 +36,7 @@ name: Ekranlar oturumsuz ${MAESTRO_BOYUT}
 - waitForAnimationToEnd
 - takeScreenshot: ekran-oturumsuz-aydinlatma-metni-${MAESTRO_BOYUT}
 - runFlow: geri.yaml
-# Kayıt ekranında üstte geri düğmesi yok; giriş ekranına alttaki bağlantıyla geçilir.
+# Giriş ekranına kayıt ekranının altındaki "Giriş yap" düğmesiyle geçilir.
 - scrollUntilVisible:
     element: '.*Giriş yap'
     direction: DOWN
