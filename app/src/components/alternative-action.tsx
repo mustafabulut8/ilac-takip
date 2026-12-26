@@ -12,19 +12,27 @@ type AlternativeActionProps = {
   label: string;
   onPress: () => void;
   icon?: IconName;
+  /** Dar ekranlarda 48pt yükseklik (en küçük dokunma alanı). */
+  compact?: boolean;
 };
 
 /**
  * Ana düğmenin altındaki ikinci yol: ortalanmış küçük soru, altında tam genişlikte
  * çerçeveli düğme. Tek satırlık "soru · bağlantı" en büyük yazıda ortadan bölünüyordu.
  */
-export function AlternativeAction({ prompt, label, onPress, icon }: AlternativeActionProps) {
+export function AlternativeAction({
+  prompt,
+  label,
+  onPress,
+  icon,
+  compact,
+}: AlternativeActionProps) {
   return (
     <View style={styles.container}>
       <AppText size="small" center color={Colors.textSecondary}>
         {prompt}
       </AppText>
-      <SecondaryButton label={label} icon={icon} onPress={onPress} />
+      <SecondaryButton label={label} icon={icon} compact={compact} onPress={onPress} />
     </View>
   );
 }

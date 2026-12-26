@@ -98,11 +98,12 @@ export function RoleOption({ role, selected, onPress }: RoleOptionProps) {
 
 const styles = StyleSheet.create({
   card: {
-    minHeight: 88,
+    minHeight: 72,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.three,
-    padding: Spacing.three,
+    gap: Spacing.two + Spacing.one,
+    paddingHorizontal: Spacing.two + Spacing.one,
+    paddingVertical: Spacing.two + Spacing.one,
     borderRadius: Radius.card,
     borderWidth: 2,
     borderColor: Colors.card,
@@ -117,8 +118,8 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   circle: {
-    width: 48,
-    height: 48,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: Radius.pill,
@@ -129,7 +130,7 @@ const styles = StyleSheet.create({
   texts: {
     flex: 1,
     alignItems: 'flex-start',
-    gap: Spacing.one,
+    gap: 2,
   },
   badge: {
     paddingHorizontal: Spacing.three,

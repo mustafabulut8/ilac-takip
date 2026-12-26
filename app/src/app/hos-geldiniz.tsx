@@ -9,35 +9,43 @@ import { AppText } from '@/components/app-text';
 import { AccountDeletedNotice } from '@/components/account-deleted-notice';
 import { PrimaryButton } from '@/components/primary-button';
 import { RolePicker } from '@/components/role-picker';
+import { SIDE_BY_SIDE_MAX_FONT_SCALE } from '@/constants/layout';
 import { Colors, Radius, Spacing } from '@/constants/theme';
+import { useFontScale } from '@/hooks/useFontScale';
 import type { UserRole } from '@/models';
 
 /** Hoş geldiniz ve rol seçimi (Stitch 09). Oturum yokken açılan ilk ekran. */
 export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
   const [role, setRole] = useState<UserRole>('sade');
+  // Normal yazıda logo başlığın yanında durur ki ekran kaydırmadan sığsın; büyük yazıda
+  // başlık dar sütunda bölünmesin diye alt alta geçer.
+  const stacked = useFontScale() > SIDE_BY_SIDE_MAX_FONT_SCALE;
 
   return (
     <ScrollView
       style={styles.container}
       contentContainerStyle={[
         styles.content,
-        { paddingTop: insets.top + Spacing.three, paddingBottom: insets.bottom + Spacing.four },
+        { paddingTop: insets.top + Spacing.two, paddingBottom: insets.bottom + Spacing.three },
       ]}>
       <AccountDeletedNotice />
-      <View style={styles.brand}>
+      <View testID="welcome-brand" style={[styles.brand, !stacked && styles.brandRow]}>
         <Image
+          testID="welcome-logo"
           source={require('@/assets/images/icon.png')}
           style={styles.logo}
           accessibilityIgnoresInvertColors
           accessible={false}
         />
-        <AppText size="heading" weight="bold" accessibilityRole="header">
-          İlaç Takip
-        </AppText>
-        <AppText center color={Colors.textSecondary}>
-          İlaçlarınızı zamanında almanıza yardımcı olur.
-        </AppText>
+        <View style={[styles.brandTexts, stacked && styles.brandTextsStacked]}>
+          <AppText size="heading" weight="bold" accessibilityRole="header">
+            İlaç Takip
+          </AppText>
+          <AppText center={stacked} color={Colors.textSecondary}>
+            İlaçlarınızı zamanında almanıza yardımcı olur.
+          </AppText>
+        </View>
       </View>
 
       <RolePicker value={role} onChange={setRole} />
@@ -49,6 +57,7 @@ export default function WelcomeScreen() {
           onPress={() => router.push({ pathname: '/kayit', params: { rol: role } })}
         />
         <AlternativeAction
+          compact
           prompt="Zaten hesabım var"
           label="Giriş yap"
           onPress={() => router.push('/giris')}
@@ -64,16 +73,28 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
   },
   content: {
-    gap: Spacing.four,
+    gap: Spacing.two + Spacing.one,
     paddingHorizontal: Spacing.screen,
   },
   brand: {
     alignItems: 'center',
     gap: Spacing.two,
   },
+  brandRow: {
+    flexDirection: 'row',
+    gap: Spacing.three,
+  },
+  brandTexts: {
+    flex: 1,
+    gap: Spacing.one,
+  },
+  brandTextsStacked: {
+    flex: 0,
+    alignItems: 'center',
+  },
   logo: {
-    width: 72,
-    height: 72,
+    width: 56,
+    height: 56,
     borderRadius: Radius.button,
   },
   actions: {

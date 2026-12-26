@@ -33,6 +33,6 @@ export function RolePicker({
 
 const styles = StyleSheet.create({
   list: {
-    gap: Spacing.three,
+    gap: Spacing.two,
   },
 });
