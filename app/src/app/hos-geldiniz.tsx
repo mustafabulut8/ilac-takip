@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AlternativeAction } from '@/components/alternative-action';
 import { AppText } from '@/components/app-text';
 import { AccountDeletedNotice } from '@/components/account-deleted-notice';
 import { PrimaryButton } from '@/components/primary-button';
 import { RolePicker } from '@/components/role-picker';
-import { TextLink } from '@/components/text-link';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import type { UserRole } from '@/models';
 
@@ -48,8 +48,8 @@ export default function WelcomeScreen() {
           icon="arrowRight"
           onPress={() => router.push({ pathname: '/kayit', params: { rol: role } })}
         />
-        <TextLink
-          prefix="Zaten hesabım var"
+        <AlternativeAction
+          prompt="Zaten hesabım var"
           label="Giriş yap"
           onPress={() => router.push('/giris')}
         />

@@ -7,24 +7,19 @@ import { AppText } from './app-text';
 type TextLinkProps = {
   label: string;
   onPress: () => void;
-  /** Bağlantıdan önce düz yazı ("Hesabınız yok mu?" gibi). */
-  prefix?: string;
   align?: 'center' | 'flex-start' | 'flex-end';
 };
 
 /** Altı çizili turkuaz bağlantı; dokunma alanı en az 48pt. */
-export function TextLink({ label, onPress, prefix, align = 'center' }: TextLinkProps) {
+export function TextLink({ label, onPress, align = 'center' }: TextLinkProps) {
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel={prefix ? `${prefix} ${label}` : label}
+      accessibilityLabel={label}
       onPress={onPress}
       style={({ pressed }) => [styles.link, { alignSelf: align }, pressed && styles.pressed]}>
-      <AppText center color={Colors.primary}>
-        {prefix ? `${prefix} · ` : ''}
-        <AppText weight="bold" color={Colors.primary} style={styles.underline}>
-          {label}
-        </AppText>
+      <AppText center weight="bold" color={Colors.primary} style={styles.underline}>
+        {label}
       </AppText>
     </Pressable>
   );

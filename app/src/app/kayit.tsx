@@ -3,13 +3,13 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ConsentCheckbox } from '@/components/form/consent-checkbox';
+import { AlternativeAction } from '@/components/alternative-action';
 import { EmailField } from '@/components/form/email-field';
 import { FieldError } from '@/components/form/field-error';
 import { PasswordField } from '@/components/form/password-field';
 import { TextField } from '@/components/form/text-field';
 import { FormScreen } from '@/components/form-screen';
 import { PrimaryButton } from '@/components/primary-button';
-import { TextLink } from '@/components/text-link';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { useFormSubmit } from '@/hooks/useFormSubmit';
@@ -86,8 +86,8 @@ export default function SignUpScreen() {
           onPress={onSubmit}
           disabled={busy}
         />
-        <TextLink
-          prefix="Zaten hesabım var"
+        <AlternativeAction
+          prompt="Zaten hesabım var"
           label="Giriş yap"
           onPress={() => router.replace('/giris')}
         />

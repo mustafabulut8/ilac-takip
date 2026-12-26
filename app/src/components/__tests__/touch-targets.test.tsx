@@ -17,6 +17,7 @@ import { DateField } from '../form/date-field';
 import { NumberStepper } from '../number-stepper';
 import { RecentAlerts } from '../family/recent-alerts';
 import { OptionCard } from '../option-card';
+import { AlternativeAction } from '../alternative-action';
 import { PrimaryButton } from '../primary-button';
 import { RoleOption } from '../role-option';
 import { SecondaryButton } from '../secondary-button';
@@ -60,6 +61,10 @@ const CASES: [string, () => ReactElement][] = [
   ['Küçük ikincil buton', () => <SecondaryButton label="Vazgeç" compact onPress={noop} />],
   ['Simge butonu', () => <IconButton icon="close" accessibilityLabel="Kapat" onPress={noop} />],
   ['Metin bağlantısı', () => <TextLink label="Şifremi unuttum" onPress={noop} />],
+  [
+    'Alternatif eylem',
+    () => <AlternativeAction prompt="Zaten hesabım var" label="Giriş yap" onPress={noop} />,
+  ],
   ['Seçenek kartı', () => <OptionCard label="Tablet" selected={false} onPress={noop} />],
   ['Seçim çipi', () => <Chip label="Pzt" onPress={noop} />],
   ['Rol kartı', () => <RoleOption role="sade" selected={false} onPress={noop} />],

@@ -22,7 +22,7 @@ Yazım kuralı `src/test-utils/copy-style.ts`, kilidi `src/__tests__/ui-copy.tes
 | Rapor oluştur | Doktor için rapor |
 | Kodla bağlan | Yakınımı bağla |
 
-## Metinler (1017)
+## Metinler (1016)
 
 | Yer | Tür | Metin |
 | --- | --- | --- |
@@ -71,38 +71,39 @@ Yazım kuralı `src/test-utils/copy-style.ts`, kilidi `src/__tests__/ui-copy.tes
 | `app/ailemi-bagla.tsx:116` | Düğme/başlık | Bağlantıyı kaldır |
 | `app/ailemi-bagla.tsx:136` | Düğme/başlık | Ailemi bağla |
 | `app/ailemi-bagla.tsx:150` | Metin | Kodu yalnızca güvendiğiniz yakınınıza verin. Bağladığınız kişi ilaçlarınızı ve hangi dozu aldığınızı görür; başka hiç kimse göremez. |
-| `app/ayarlar.tsx:29` | Metin | Verilmedi |
-| `app/ayarlar.tsx:30` | Metin | Verildi |
-| `app/ayarlar.tsx:32` | Metin | Verildi · ${formatDayMonth(date)} ${date.getFullYear()} |
-| `app/ayarlar.tsx:50` | Düğme/başlık | Hesap |
-| `app/ayarlar.tsx:53` | Düğme/başlık | Kullanım biçimi |
-| `app/ayarlar.tsx:60` | Düğme/başlık | Yakınımı bağla |
-| `app/ayarlar.tsx:83` | Düğme/başlık | Sağlık verisi ve aile |
-| `app/ayarlar.tsx:86` | Düğme/başlık | Sağlık verisi rızası |
-| `app/ayarlar.tsx:92` | Düğme/başlık | Ailemi bağla |
-| `app/ayarlar.tsx:93` | Metin | Bunun için rıza gerekir |
-| `app/ayarlar.tsx:102` | Düğme/başlık | Rızamı geri al |
-| `app/ayarlar.tsx:128` | Düğme/başlık | Tamam |
-| `app/ayarlar.tsx:141` | Düğme/başlık | Uygulama |
-| `app/ayarlar.tsx:144` | Düğme/başlık | Bildirimler |
-| `app/ayarlar.tsx:145` | Metin | Kapalı |
-| `app/ayarlar.tsx:145` | Metin | Açık |
-| `app/ayarlar.tsx:150` | Düğme/başlık | Yazı boyutu |
-| `app/ayarlar.tsx:151` | Metin | Telefon ayarına uyar |
-| `app/ayarlar.tsx:172` | Düğme/başlık | Çıkış yapmak istiyor musunuz? |
-| `app/ayarlar.tsx:173` | Cümle | İlaçlarınız ve hatırlatmalarınız bu telefonda kalır. Yeniden giriş yaptığınızda kaldığınız yerden devam edersiniz. |
-| `app/ayarlar.tsx:175` | Düğme/başlık | Yine de çıkış yap |
-| `app/ayarlar.tsx:175` | Düğme/başlık | Evet, çıkış yap |
-| `app/ayarlar.tsx:195` | Düğme/başlık | Ayarlar |
-| `app/ayarlar.tsx:209` | Düğme/başlık | Rapor |
-| `app/ayarlar.tsx:212` | Düğme/başlık | Doktor için rapor |
-| `app/ayarlar.tsx:218` | Düğme/başlık | Gizlilik |
-| `app/ayarlar.tsx:221` | Düğme/başlık | Aydınlatma metni |
-| `app/ayarlar.tsx:225` | Düğme/başlık | Hakkında |
-| `app/ayarlar.tsx:228` | Düğme/başlık | Uygulama hakkında |
-| `app/ayarlar.tsx:229` | Metin | Sürüm ${APP_VERSION} |
-| `app/ayarlar.tsx:234` | Düğme/başlık | Çıkış yap |
-| `app/ayarlar.tsx:237` | Düğme/başlık | Hesabımı sil |
+| `app/ayarlar.tsx:30` | Metin | Verilmedi |
+| `app/ayarlar.tsx:31` | Metin | Verildi |
+| `app/ayarlar.tsx:33` | Metin | Verildi · ${formatDayMonth(date)} ${date.getFullYear()} |
+| `app/ayarlar.tsx:51` | Düğme/başlık | Hesap |
+| `app/ayarlar.tsx:54` | Düğme/başlık | Kullanım biçimi |
+| `app/ayarlar.tsx:61` | Düğme/başlık | Yakınımı bağla |
+| `app/ayarlar.tsx:84` | Düğme/başlık | Sağlık verisi ve aile |
+| `app/ayarlar.tsx:87` | Düğme/başlık | Sağlık verisi rızası |
+| `app/ayarlar.tsx:93` | Düğme/başlık | Ailemi bağla |
+| `app/ayarlar.tsx:94` | Metin | Bunun için rıza gerekir |
+| `app/ayarlar.tsx:103` | Düğme/başlık | Rızamı geri al |
+| `app/ayarlar.tsx:129` | Düğme/başlık | Tamam |
+| `app/ayarlar.tsx:142` | Düğme/başlık | Uygulama |
+| `app/ayarlar.tsx:145` | Düğme/başlık | Bildirimler |
+| `app/ayarlar.tsx:146` | Metin | Kapalı |
+| `app/ayarlar.tsx:146` | Metin | Açık |
+| `app/ayarlar.tsx:151` | Düğme/başlık | Yazı boyutu |
+| `app/ayarlar.tsx:152` | Metin | Telefon ayarına uyar |
+| `app/ayarlar.tsx:173` | Düğme/başlık | Çıkış yapmak istiyor musunuz? |
+| `app/ayarlar.tsx:174` | Cümle | İlaçlarınız ve hatırlatmalarınız bu telefonda kalır. Yeniden giriş yaptığınızda kaldığınız yerden devam edersiniz. |
+| `app/ayarlar.tsx:176` | Düğme/başlık | Yine de çıkış yap |
+| `app/ayarlar.tsx:176` | Düğme/başlık | Evet, çıkış yap |
+| `app/ayarlar.tsx:189` | Düğme/başlık | Rapor |
+| `app/ayarlar.tsx:192` | Düğme/başlık | Doktor için rapor |
+| `app/ayarlar.tsx:204` | Düğme/başlık | Kullanım biçimi kaydedildi: ${ROLE_OPTIONS[profile.role].label} |
+| `app/ayarlar.tsx:217` | Düğme/başlık | Ayarlar |
+| `app/ayarlar.tsx:233` | Düğme/başlık | Gizlilik |
+| `app/ayarlar.tsx:236` | Düğme/başlık | Aydınlatma metni |
+| `app/ayarlar.tsx:240` | Düğme/başlık | Hakkında |
+| `app/ayarlar.tsx:243` | Düğme/başlık | Uygulama hakkında |
+| `app/ayarlar.tsx:244` | Metin | Sürüm ${APP_VERSION} |
+| `app/ayarlar.tsx:249` | Düğme/başlık | Çıkış yap |
+| `app/ayarlar.tsx:252` | Düğme/başlık | Hesabımı sil |
 | `app/bildirim-ayarlari.tsx:28` | Düğme/başlık | Bildirimler |
 | `app/bildirim-ayarlari.tsx:35` | Metin | Bildirim izni |
 | `app/bildirim-ayarlari.tsx:39` | Metin | Bildirimler kapalı. Hatırlatmaların gelmesi için izin verin. |
@@ -121,14 +122,14 @@ Yazım kuralı `src/test-utils/copy-style.ts`, kilidi `src/__tests__/ui-copy.tes
 | `app/bildirim-izni.tsx:58` | Metin | İlaç saatiniz geldiğinde telefonunuz size bildirim gönderir. Bunun için bildirimlere izin vermeniz gerekir. |
 | `app/bildirim-izni.tsx:77` | Düğme/başlık | Bildirimlere izin ver |
 | `app/bildirim-izni.tsx:78` | Düğme/başlık | Şimdi değil |
-| `app/giris.tsx:24` | Düğme/başlık | Tekrar hoş geldiniz |
-| `app/giris.tsx:24` | Metin | E-posta adresiniz ve şifrenizle giriş yapın. |
-| `app/giris.tsx:40` | Metin | Şifreniz |
-| `app/giris.tsx:44` | Düğme/başlık | Şifremi unuttum |
-| `app/giris.tsx:53` | Düğme/başlık | Giriş yapılıyor… |
-| `app/giris.tsx:53` | Düğme/başlık | Giriş yap |
-| `app/giris.tsx:59` | Metin | Hesabınız yok mu? |
-| `app/giris.tsx:60` | Düğme/başlık | Hesap oluştur |
+| `app/giris.tsx:26` | Düğme/başlık | Tekrar hoş geldiniz |
+| `app/giris.tsx:28` | Metin | E-posta adresiniz ve şifrenizle giriş yapın. |
+| `app/giris.tsx:44` | Metin | Şifreniz |
+| `app/giris.tsx:48` | Düğme/başlık | Şifremi unuttum |
+| `app/giris.tsx:57` | Düğme/başlık | Giriş yapılıyor… |
+| `app/giris.tsx:57` | Düğme/başlık | Giriş yap |
+| `app/giris.tsx:63` | Metin | Hesabınız yok mu? |
+| `app/giris.tsx:64` | Düğme/başlık | Hesap oluştur |
 | `app/hesabi-sil.tsx:16` | Metin | Hesabınız |
 | `app/hesabi-sil.tsx:17` | Metin | İlaçlarınız ve doz geçmişiniz |
 | `app/hesabi-sil.tsx:18` | Metin | İlaç fotoğrafları |
@@ -148,16 +149,16 @@ Yazım kuralı `src/test-utils/copy-style.ts`, kilidi `src/__tests__/ui-copy.tes
 | `app/hos-geldiniz.tsx:52` | Metin | Zaten hesabım var |
 | `app/hos-geldiniz.tsx:53` | Düğme/başlık | Giriş yap |
 | `app/kayit.tsx:35` | Düğme/başlık | Hesap oluştur |
-| `app/kayit.tsx:36` | Metin | Adınızı uygulamada size seslenmek ve ilaç hatırlatmalarınızı kişiselleştirmek için kullanacağız. |
-| `app/kayit.tsx:39` | Düğme/başlık | Adınız |
-| `app/kayit.tsx:40` | Cümle | Gerekli |
-| `app/kayit.tsx:46` | Metin | Örn. Mustafa |
-| `app/kayit.tsx:51` | Cümle | Gerekli |
-| `app/kayit.tsx:66` | Metin | En az 8 karakter |
-| `app/kayit.tsx:83` | Düğme/başlık | Hesap oluşturuluyor… |
-| `app/kayit.tsx:83` | Düğme/başlık | Hesap oluştur |
-| `app/kayit.tsx:89` | Metin | Zaten hesabım var |
-| `app/kayit.tsx:90` | Düğme/başlık | Giriş yap |
+| `app/kayit.tsx:37` | Metin | Adınızı uygulamada size seslenmek ve ilaç hatırlatmalarınızı kişiselleştirmek için kullanacağız. |
+| `app/kayit.tsx:40` | Düğme/başlık | Adınız |
+| `app/kayit.tsx:41` | Cümle | Gerekli |
+| `app/kayit.tsx:47` | Metin | Örn. Mustafa |
+| `app/kayit.tsx:52` | Cümle | Gerekli |
+| `app/kayit.tsx:67` | Metin | En az 8 karakter |
+| `app/kayit.tsx:84` | Düğme/başlık | Hesap oluşturuluyor… |
+| `app/kayit.tsx:84` | Düğme/başlık | Hesap oluştur |
+| `app/kayit.tsx:90` | Metin | Zaten hesabım var |
+| `app/kayit.tsx:91` | Düğme/başlık | Giriş yap |
 | `app/kodla-baglan.tsx:18` | Metin | Diğer |
 | `app/kodla-baglan.tsx:40` | Düğme/başlık | Yakınımı bağla |
 | `app/kodla-baglan.tsx:45` | Metin | Yakınınız uygulamada Ayarlar &gt; “Ailemi bağla” bölümünden 6 haneli bir kod alır. O kodu buraya yazın. |
@@ -166,10 +167,10 @@ Yazım kuralı `src/test-utils/copy-style.ts`, kilidi `src/__tests__/ui-copy.tes
 | `app/kodla-baglan.tsx:78` | Düğme/başlık | Yakınlık |
 | `app/kodla-baglan.tsx:81` | Metin | Örneğin: Teyzem |
 | `app/kodla-baglan.tsx:89` | Düğme/başlık | Bağlan |
-| `app/kullanim-bicimi.tsx:36` | Düğme/başlık | Kullanım biçimi |
-| `app/kullanim-bicimi.tsx:40` | Metin | İlaçlarınız bu telefonda kalır; yalnızca ana ekranın görünümü değişir. |
-| `app/kullanim-bicimi.tsx:44` | Düğme/başlık | Kaydediliyor… |
-| `app/kullanim-bicimi.tsx:44` | Düğme/başlık | Kaydet |
+| `app/kullanim-bicimi.tsx:38` | Düğme/başlık | Kullanım biçimi |
+| `app/kullanim-bicimi.tsx:42` | Metin | İlaçlarınız bu telefonda kalır; yalnızca ana ekranın görünümü değişir. |
+| `app/kullanim-bicimi.tsx:46` | Düğme/başlık | Kaydediliyor… |
+| `app/kullanim-bicimi.tsx:46` | Düğme/başlık | Kaydet |
 | `app/kvkk.tsx:17` | Düğme/başlık | Aydınlatma metni |
 | `app/kvkk.tsx:23` | Metin | Kişisel verilerinizin nasıl işlendiğini aşağıda kısaca anlatıyoruz. |
 | `app/profil-hatasi.tsx:22` | Metin | Hesap bilgileri alınamadı |
@@ -177,12 +178,12 @@ Yazım kuralı `src/test-utils/copy-style.ts`, kilidi `src/__tests__/ui-copy.tes
 | `app/profil-hatasi.tsx:28` | Metin | İlaçlarınız bu telefonda duruyor; hatırlatmalar çalışmaya devam eder. |
 | `app/profil-hatasi.tsx:31` | Düğme/başlık | Yeniden dene |
 | `app/profil-hatasi.tsx:32` | Düğme/başlık | Çıkış yap |
-| `app/profil.tsx:25` | Düğme/başlık | Profil |
-| `app/profil.tsx:25` | Metin | Adınız selamlamada ve yakınlarınızın ekranında görünür. |
-| `app/profil.tsx:27` | Düğme/başlık | Adınız |
-| `app/profil.tsx:29` | Metin | Örn. Ayşe Yılmaz |
-| `app/profil.tsx:40` | Düğme/başlık | Kaydediliyor… |
-| `app/profil.tsx:40` | Düğme/başlık | Kaydet |
+| `app/profil.tsx:27` | Düğme/başlık | Profil |
+| `app/profil.tsx:28` | Metin | Adınız selamlamada ve yakınlarınızın ekranında görünür. |
+| `app/profil.tsx:30` | Düğme/başlık | Adınız |
+| `app/profil.tsx:32` | Metin | Örn. Ayşe Yılmaz |
+| `app/profil.tsx:43` | Düğme/başlık | Kaydediliyor… |
+| `app/profil.tsx:43` | Düğme/başlık | Kaydet |
 | `app/sade.tsx:65` | Düğme/başlık | ${home.lastTaken} alındı olarak kaydedildi |
 | `app/sade.tsx:77` | Düğme/başlık | Tahlillerim |
 | `app/sade.tsx:131` | Metin | Bugün için başka ilacınız yok. |
@@ -196,12 +197,12 @@ Yazım kuralı `src/test-utils/copy-style.ts`, kilidi `src/__tests__/ui-copy.tes
 | `app/saglik-verisi-rizasi.tsx:69` | Metin | ilaç ve doz geçmişi hesabınıza yüklenecek. |
 | `app/saglik-verisi-rizasi.tsx:76` | Düğme/başlık | Kabul ediyorum |
 | `app/saglik-verisi-rizasi.tsx:77` | Düğme/başlık | Şimdilik hayır |
-| `app/sifremi-unuttum.tsx:28` | Düğme/başlık | Şifremi unuttum |
-| `app/sifremi-unuttum.tsx:29` | Metin | E-posta adresinizi yazın. Şifrenizi yenilemeniz için size bir bağlantı göndereceğiz. |
-| `app/sifremi-unuttum.tsx:35` | Düğme/başlık | E-posta gönderildi |
-| `app/sifremi-unuttum.tsx:36` | Metin | Bu adresle bir hesap varsa birkaç dakika içinde bağlantı gelir. Gelen kutunuza ve gereksiz klasörüne bakın. |
-| `app/sifremi-unuttum.tsx:50` | Düğme/başlık | Gönderiliyor… |
-| `app/sifremi-unuttum.tsx:50` | Düğme/başlık | Bağlantı gönder |
+| `app/sifremi-unuttum.tsx:29` | Düğme/başlık | Şifremi unuttum |
+| `app/sifremi-unuttum.tsx:30` | Metin | E-posta adresinizi yazın. Şifrenizi yenilemeniz için size bir bağlantı göndereceğiz. |
+| `app/sifremi-unuttum.tsx:36` | Düğme/başlık | E-posta gönderildi |
+| `app/sifremi-unuttum.tsx:37` | Metin | Bu adresle bir hesap varsa birkaç dakika içinde bağlantı gelir. Gelen kutunuza ve gereksiz klasörüne bakın. |
+| `app/sifremi-unuttum.tsx:51` | Düğme/başlık | Gönderiliyor… |
+| `app/sifremi-unuttum.tsx:51` | Düğme/başlık | Bağlantı gönder |
 | `app/tahlil/index.tsx:17` | Düğme/başlık | Tahlillerim |
 | `app/yakin/[kisiId]/index.tsx:30` | Düğme/başlık | ${name} ilaçları |
 | `app/yakin/[kisiId]/index.tsx:36` | Düğme/başlık | İlaç ekle |
@@ -288,7 +289,7 @@ Yazım kuralı `src/test-utils/copy-style.ts`, kilidi `src/__tests__/ui-copy.tes
 | `components/form/password-field.tsx:19` | Metin | Şifre |
 | `components/form/password-field.tsx:36` | Metin | Şifreyi gizle |
 | `components/form/password-field.tsx:36` | Metin | Şifreyi göster |
-| `components/form-screen.tsx:35` | Metin | Geri |
+| `components/form-screen.tsx:47` | Metin | Geri |
 | `components/home-alerts.tsx:23` | Düğme/başlık | Bildirim izni kapalı |
 | `components/home-alerts.tsx:24` | Metin | İzin vermezseniz ilaç saatinde hatırlatma alamazsınız. |
 | `components/home-alerts.tsx:26` | Düğme/başlık | Ayarları aç |
@@ -422,8 +423,8 @@ Yazım kuralı `src/test-utils/copy-style.ts`, kilidi `src/__tests__/ui-copy.tes
 | `components/role-option.tsx:35` | Düğme/başlık | Yakınımı takip etmek istiyorum |
 | `components/role-option.tsx:36` | Metin | Yakınımın ilaçlarını eklerim, kaçırılan dozlardan haberdar olurum. |
 | `components/role-picker.tsx:20` | Metin | Uygulamayı nasıl kullanacaksınız? |
-| `components/screen-header.tsx:25` | Metin | Geri |
-| `components/screen-header.tsx:25` | Metin | Kapat |
+| `components/screen-header.tsx:26` | Metin | Geri |
+| `components/screen-header.tsx:26` | Metin | Kapat |
 | `components/settings/reminder-settings-cards.tsx:16` | Metin | Hatırlatmalar kapatılsın mı? |
 | `components/settings/reminder-settings-cards.tsx:17` | Metin | İlaç vaktinde uyarı almazsınız. Kaçırılan dozlar yine ailenize bildirilir. |
 | `components/settings/reminder-settings-cards.tsx:28` | Düğme/başlık | Sesli uyarı |
@@ -465,8 +466,6 @@ Yazım kuralı `src/test-utils/copy-style.ts`, kilidi `src/__tests__/ui-copy.tes
 | `components/status-chip.tsx:47` | Düğme/başlık | Atlandı |
 | `components/status-chip.tsx:54` | Düğme/başlık | Bekliyor |
 | `components/test-notification-button.tsx:15` | Düğme/başlık | 1 dakika sonra test bildirimi |
-| `components/text-link.tsx:20` | Metin | ${prefix} ${label} |
-| `components/text-link.tsx:24` | Metin | ${prefix} · |
 | `components/time-stepper.tsx:23` | Metin | ${label} artır |
 | `components/time-stepper.tsx:32` | Metin | ${label} azalt |
 | `components/time-stepper.tsx:50` | Düğme/başlık | Saat |

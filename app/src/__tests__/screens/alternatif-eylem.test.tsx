@@ -27,8 +27,10 @@ describe.each([
     await render(<Screen />);
     expect(screen.getByText(prompt)).toBeTruthy();
     expect(screen.queryByText(new RegExp(`·`))).toBeNull();
-    const buttons = screen.getAllByRole('button', { name: label });
-    await fireEvent.press(buttons[buttons.length - 1]);
+    // Giriş ekranında "Giriş yap" ana düğmedir; alternatif eylem en alttaki düğmedir.
+    const [button] = screen.getAllByRole('button', { name: label }).slice(-1);
+    if (!button) throw new Error(`${label} düğmesi yok`);
+    await fireEvent.press(button);
     const { router } = jest.requireMock('expo-router');
     expect(router[method]).toHaveBeenCalledWith(target);
   });

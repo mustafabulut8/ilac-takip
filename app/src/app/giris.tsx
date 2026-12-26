@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AlternativeAction } from '@/components/alternative-action';
 import { EmailField } from '@/components/form/email-field';
 import { FieldError } from '@/components/form/field-error';
 import { PasswordField } from '@/components/form/password-field';
@@ -58,8 +59,8 @@ export default function SignInScreen() {
           onPress={() => submit(() => signIn(email, password))}
           disabled={busy}
         />
-        <TextLink
-          prefix="Hesabınız yok mu?"
+        <AlternativeAction
+          prompt="Hesabınız yok mu?"
           label="Hesap oluştur"
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/hos-geldiniz'))}
         />
