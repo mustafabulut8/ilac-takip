@@ -45,6 +45,15 @@ describe('Hoş geldiniz: tek ekrana sığar', () => {
     expect(flat(brandOf()).flexDirection ?? 'column').toBe('column');
   });
 
+  it('kısa ekranda (iPhone SE) tanıtım cümlesi gizlenir, başlık kalır', async () => {
+    const dimensions = jest.spyOn(require('react-native'), 'useWindowDimensions');
+    dimensions.mockReturnValue({ width: 375, height: 667, scale: 2, fontScale: 1 });
+    await render(<WelcomeScreen />);
+    expect(screen.getByRole('header', { name: 'İlaç Takip' })).toBeTruthy();
+    expect(screen.queryByText('İlaçlarınızı zamanında almanıza yardımcı olur.')).toBeNull();
+    dimensions.mockRestore();
+  });
+
   it('yazı boyları ve dokunma alanları küçülmez', async () => {
     await render(<WelcomeScreen />);
     const subtitle = screen.getByText('İlaçlarınızı zamanında almanıza yardımcı olur.');
