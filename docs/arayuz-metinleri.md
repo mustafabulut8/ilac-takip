@@ -143,11 +143,11 @@ Yazım kuralı `src/test-utils/copy-style.ts`, kilidi `src/__tests__/ui-copy.tes
 | `app/hesabi-sil.tsx:68` | Düğme/başlık | Hesap siliniyor |
 | `app/hesabi-sil.tsx:68` | Düğme/başlık | Hesabımı kalıcı olarak sil |
 | `app/hesabi-sil.tsx:72` | Düğme/başlık | Vazgeç |
-| `app/hos-geldiniz.tsx:36` | Metin | İlaç Takip |
-| `app/hos-geldiniz.tsx:39` | Metin | İlaçlarınızı zamanında almanıza yardımcı olur. |
-| `app/hos-geldiniz.tsx:47` | Düğme/başlık | Devam |
-| `app/hos-geldiniz.tsx:52` | Metin | Zaten hesabım var |
-| `app/hos-geldiniz.tsx:53` | Düğme/başlık | Giriş yap |
+| `app/hos-geldiniz.tsx:48` | Metin | İlaç Takip |
+| `app/hos-geldiniz.tsx:52` | Metin | İlaçlarınızı zamanında almanıza yardımcı olur. |
+| `app/hos-geldiniz.tsx:62` | Düğme/başlık | Devam |
+| `app/hos-geldiniz.tsx:68` | Metin | Zaten hesabım var |
+| `app/hos-geldiniz.tsx:69` | Düğme/başlık | Giriş yap |
 | `app/kayit.tsx:35` | Düğme/başlık | Hesap oluştur |
 | `app/kayit.tsx:37` | Metin | Adınızı uygulamada size seslenmek ve ilaç hatırlatmalarınızı kişiselleştirmek için kullanacağız. |
 | `app/kayit.tsx:40` | Düğme/başlık | Adınız |
