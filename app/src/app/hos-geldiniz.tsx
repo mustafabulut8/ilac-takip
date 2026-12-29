@@ -79,7 +79,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
+  // Boş yer varsa içerik dikeyde ortalanır; sığmazsa kendi boyunda kalır ve kayar.
   content: {
+    flexGrow: 1,
+    justifyContent: 'center',
     gap: Spacing.two + Spacing.one,
     paddingHorizontal: Spacing.screen,
   },
