@@ -12,7 +12,10 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
-type Node = { props: { style?: unknown; testID?: string }; parent: Node | null };
+type Node = {
+  props: { style?: unknown; testID?: string; contentContainerStyle?: unknown };
+  parent: Node | null;
+};
 const flat = (node: Node) => StyleSheet.flatten(node.props.style as never) ?? {};
 
 /** Logo ile başlığı birlikte saran en yakın kap. */
@@ -21,6 +24,14 @@ function brandOf() {
   while (node && !node.props.testID) node = node.parent;
   if (!node) throw new Error('marka kabı yok');
   return node;
+}
+
+/** Ekranın kaydırma alanının içerik stili. */
+function scrollContentStyle() {
+  let node: Node | null = brandOf();
+  while (node && !node.props.contentContainerStyle) node = node.parent;
+  if (!node) throw new Error('kaydırma alanı yok');
+  return StyleSheet.flatten(node.props.contentContainerStyle as never) as Record<string, unknown>;
 }
 
 // Hoş geldiniz ekranı normal yazıda tek ekrana sığmıyordu: "Giriş yap" kaydırmadan
@@ -65,5 +76,18 @@ describe('Hoş geldiniz: tek ekrana sığar', () => {
       )[0] as unknown as Node;
       expect(flat(target).minHeight).toBeGreaterThanOrEqual(MinTouchSize);
     }
+  });
+});
+
+// İçerik üstte toplanıyor, "Giriş yap" düğmesinin altı boş kalıyordu.
+describe('Hoş geldiniz: içerik dikeyde ortalanır', () => {
+  // flexGrow: içerik kısaysa ekranı doldurur, uzunsa kendi boyunda kalır ve kayar.
+  // flex ya da sabit yükseklik verilirse taşan içerik kırpılır, kaydırma bozulur.
+  it.each([1, 3.1])('yazı ölçeği %s: ortada durur, uzun içerik kayar', async (scale) => {
+    mockScale = scale;
+    await render(<WelcomeScreen />);
+    const content = scrollContentStyle();
+    expect(content).toMatchObject({ flexGrow: 1, justifyContent: 'center' });
+    for (const key of ['flex', 'height', 'maxHeight']) expect(content).not.toHaveProperty(key);
   });
 });
